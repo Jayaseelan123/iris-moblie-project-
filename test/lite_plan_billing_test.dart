@@ -27,8 +27,8 @@ void main() {
     (tester) async {
       final state = AppState()..switchRole(UserRole.organizationAdmin);
       state.seedForTest(
-        Zones: [
-          Zone(
+        projects: [
+          Project(
             id: 'p1',
             name: 'chennai Zone',
             location: 'Chennai',
@@ -161,7 +161,7 @@ void main() {
       // Non-admin personas are blocked
       for (final blocked in const [
         LitePersona.designTeam,
-        LitePersona.ZoneManager,
+        LitePersona.projectManager,
         LitePersona.accountsManager,
         LitePersona.siteEngineer,
       ]) {

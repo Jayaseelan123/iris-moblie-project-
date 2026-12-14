@@ -12,7 +12,6 @@ import '../../../shared/design_system/app_tokens.dart';
 import '../lite_modules.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
-import '../reporting/enterprise_report_screen.dart';
 import '../reporting/fourteen_day_report_screen.dart';
 import '../reporting/monthly_report_screen.dart';
 import '../reporting/reporting_models.dart';
@@ -338,34 +337,6 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
     }
   }
 
-  Future<void> _openFourteenDayReport() async {
-    final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) =>
-            FourteenDayReportScreen(persona: widget.persona, api: _api),
-      ),
-    );
-    if (result == true && mounted) await _load();
-  }
-
-  Future<void> _openMonthlyReport() async {
-    final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => MonthlyReportScreen(persona: widget.persona, api: _api),
-      ),
-    );
-    if (result == true && mounted) await _load();
-  }
-
-  Future<void> _openEnterpriseReport() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            EnterpriseReportScreen(persona: widget.persona, api: _api),
-      ),
-    );
-  }
-
   Future<void> _transition(Map<String, dynamic> report, String action) async {
     if (action == 'edit') {
       await _openWizard(existingReport: report);
@@ -674,18 +645,6 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 14),
-                    _ReportingWorkflowHub(
-                      canEdit: _canEdit,
-                      canViewEnterprise: ReportingPermissions.resolve(
-                        state,
-                        widget.persona,
-                      ).canViewEnterprise,
-                      onWeekly: () => _openWizard(),
-                      onFourteenDay: _openFourteenDayReport,
-                      onMonthly: _openMonthlyReport,
-                      onEnterprise: _openEnterpriseReport,
-                    ),
                     const SizedBox(height: 16),
 
                     // 5. Reports Section & 6. Weekly Report Details
@@ -1335,77 +1294,6 @@ class _CompileWeeklyReportDialogState
           child: const Text('Compile Report'),
         ),
       ],
-    );
-  }
-}
-
-class _ReportingWorkflowHub extends StatelessWidget {
-  const _ReportingWorkflowHub({
-    required this.canEdit,
-    required this.canViewEnterprise,
-    required this.onWeekly,
-    required this.onFourteenDay,
-    required this.onMonthly,
-    required this.onEnterprise,
-  });
-
-  final bool canEdit;
-  final bool canViewEnterprise;
-  final VoidCallback onWeekly;
-  final VoidCallback onFourteenDay;
-  final VoidCallback onMonthly;
-  final VoidCallback onEnterprise;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Reporting Workflows',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (canEdit)
-                OutlinedButton.icon(
-                  onPressed: onWeekly,
-                  icon: const Icon(Icons.view_week_outlined, size: 18),
-                  label: const Text('Weekly Report'),
-                ),
-              if (canEdit)
-                OutlinedButton.icon(
-                  onPressed: onFourteenDay,
-                  icon: const Icon(Icons.date_range_outlined, size: 18),
-                  label: const Text('14 Days Report'),
-                ),
-              if (canEdit)
-                OutlinedButton.icon(
-                  onPressed: onMonthly,
-                  icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                  label: const Text('Monthly Report'),
-                ),
-              if (canViewEnterprise)
-                FilledButton.tonalIcon(
-                  onPressed: onEnterprise,
-                  icon: const Icon(Icons.apartment_outlined, size: 18),
-                  label: const Text('Enterprise Report'),
-                ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

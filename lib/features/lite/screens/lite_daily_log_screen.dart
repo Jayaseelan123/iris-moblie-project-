@@ -22,6 +22,7 @@ import '../lite_modules.dart';
 import '../lite_navigator.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
+import '../photos/site_photo_verification_screen.dart';
 
 class LiteDailyLogScreen extends StatefulWidget {
   const LiteDailyLogScreen({
@@ -129,7 +130,8 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
   void _applyTrades(Object? trades) {
     if (trades is! Map) return;
     for (final trade in LiteHeadcountTrades.trades) {
-      final value = trades[trade] ??
+      final value =
+          trades[trade] ??
           trades[trade.toLowerCase()] ??
           trades[trade.replaceAll(' ', '_').toLowerCase()];
       final parsed = int.tryParse('${value ?? 0}') ?? 0;
@@ -284,27 +286,29 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
         final dir = await getApplicationDocumentsDirectory();
         final file = File('${dir.path}/lite_outbox_$eventId.jpg');
         await file.writeAsBytes(bytes, flush: true);
-        await LiteOfflineStore.instance.enqueue(LiteOutboxEntry(
-          id: eventId,
-          kind: LiteOutboxKind.photo,
-          clientEventId: eventId,
-          endpoint: '/sites/${Uri.encodeComponent(site.id)}/photos',
-          method: 'POST',
-          body: {
-            'siteId': site.id,
-            'projectId': site.projectId,
-            'filePath': file.path,
-            'fileName': stampedName,
-            'category': 'work_progress',
-            'title': 'Daily site photo',
-            'caption': caption,
-            'latitude': gps.latitude,
-            'longitude': gps.longitude,
-            'capturedAt': capturedAt.toIso8601String(),
-          },
-          createdAt: DateTime.now().toUtc(),
-          localUpdatedAt: DateTime.now().toUtc(),
-        ));
+        await LiteOfflineStore.instance.enqueue(
+          LiteOutboxEntry(
+            id: eventId,
+            kind: LiteOutboxKind.photo,
+            clientEventId: eventId,
+            endpoint: '/sites/${Uri.encodeComponent(site.id)}/photos',
+            method: 'POST',
+            body: {
+              'siteId': site.id,
+              'projectId': site.projectId,
+              'filePath': file.path,
+              'fileName': stampedName,
+              'category': 'work_progress',
+              'title': 'Daily site photo',
+              'caption': caption,
+              'latitude': gps.latitude,
+              'longitude': gps.longitude,
+              'capturedAt': capturedAt.toIso8601String(),
+            },
+            createdAt: DateTime.now().toUtc(),
+            localUpdatedAt: DateTime.now().toUtc(),
+          ),
+        );
         if (!mounted) return;
         setState(() {
           _uploading = false;
@@ -313,8 +317,9 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content:
-                Text('Pending sync — photo queued offline with clientEventId.'),
+            content: Text(
+              'Pending sync — photo queued offline with clientEventId.',
+            ),
           ),
         );
         return;
@@ -336,7 +341,8 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       if (!mounted) return;
       setState(() => _uploading = false);
       if (uploaded == null) {
-        final msg = ApiService().lastMutationError ??
+        final msg =
+            ApiService().lastMutationError ??
             'Photo upload failed. GPS/timestamp validation may have rejected it.';
         setState(() {
           _photoError = msg;
@@ -378,8 +384,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       final value = int.tryParse(raw);
       if (value == null || value < 0) {
         setState(() {
-          _headcountError =
-              'Each trade count must be a non-negative whole integer (0 or more).';
+          _headcountError = 'Each trade count must be a non-negative whole integer (0 or more).';
         });
         return;
       }
@@ -412,17 +417,19 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
     await _store.saveHeadcountDraft(site.id, body);
     final online = await NetworkMonitor().checkOnline();
     if (!online) {
-      await _store.enqueue(LiteOutboxEntry(
-        id: eventId,
-        kind: LiteOutboxKind.headcount,
-        clientEventId: eventId,
-        endpoint: '/sites/${Uri.encodeComponent(site.id)}/daily-headcount',
-        method: 'PUT',
-        body: body,
-        createdAt: DateTime.now().toUtc(),
-        localUpdatedAt: DateTime.now().toUtc(),
-        status: LiteOutboxStatus.pending,
-      ));
+      await _store.enqueue(
+        LiteOutboxEntry(
+          id: eventId,
+          kind: LiteOutboxKind.headcount,
+          clientEventId: eventId,
+          endpoint: '/sites/${Uri.encodeComponent(site.id)}/daily-headcount',
+          method: 'PUT',
+          body: body,
+          createdAt: DateTime.now().toUtc(),
+          localUpdatedAt: DateTime.now().toUtc(),
+          status: LiteOutboxStatus.pending,
+        ),
+      );
       if (!mounted) return;
       setState(() {
         _savingHeadcount = false;
@@ -435,9 +442,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       await _api.putDailyHeadcount(site.id, body, clientEventId: eventId);
       final refreshed = await _api.dailyHeadcount(site.id);
       _applyTrades(
-        refreshed['trades'] ??
-            refreshed['trade_counts'] ??
-            refreshed['counts'],
+        refreshed['trades'] ?? refreshed['trade_counts'] ?? refreshed['counts'],
       );
       if (!mounted) return;
       setState(() {
@@ -449,16 +454,18 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       );
     } on AppFailure catch (e) {
       if (e is NetworkFailure) {
-        await _store.enqueue(LiteOutboxEntry(
-          id: eventId,
-          kind: LiteOutboxKind.headcount,
-          clientEventId: eventId,
-          endpoint: '/sites/${Uri.encodeComponent(site.id)}/daily-headcount',
-          method: 'PUT',
-          body: body,
-          createdAt: DateTime.now().toUtc(),
-          localUpdatedAt: DateTime.now().toUtc(),
-        ));
+        await _store.enqueue(
+          LiteOutboxEntry(
+            id: eventId,
+            kind: LiteOutboxKind.headcount,
+            clientEventId: eventId,
+            endpoint: '/sites/${Uri.encodeComponent(site.id)}/daily-headcount',
+            method: 'PUT',
+            body: body,
+            createdAt: DateTime.now().toUtc(),
+            localUpdatedAt: DateTime.now().toUtc(),
+          ),
+        );
         if (!mounted) return;
         setState(() {
           _savingHeadcount = false;
@@ -488,8 +495,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
     final used = _usedInt;
     if (opening == null || received == null || used == null) {
       setState(() {
-        _cementError =
-            'Opening, received, and used quantities must be valid whole integers.';
+        _cementError = 'Opening, received, and used quantities must be valid whole integers.';
       });
       return;
     }
@@ -500,8 +506,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
     final closing = opening + received - used;
     if (closing < 0) {
       setState(() {
-        _cementError =
-            'Closing Stock cannot be negative (Opening + Received − Used must be ≥ 0).';
+        _cementError = 'Closing Stock cannot be negative (Opening + Received − Used must be ≥ 0).';
       });
       return;
     }
@@ -528,16 +533,18 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
     await _store.saveCementDraft(site.id, body);
     final online = await NetworkMonitor().checkOnline();
     if (!online) {
-      await _store.enqueue(LiteOutboxEntry(
-        id: eventId,
-        kind: LiteOutboxKind.cement,
-        clientEventId: eventId,
-        endpoint: '/sites/${Uri.encodeComponent(site.id)}/cement-register',
-        method: 'PUT',
-        body: body,
-        createdAt: DateTime.now().toUtc(),
-        localUpdatedAt: DateTime.now().toUtc(),
-      ));
+      await _store.enqueue(
+        LiteOutboxEntry(
+          id: eventId,
+          kind: LiteOutboxKind.cement,
+          clientEventId: eventId,
+          endpoint: '/sites/${Uri.encodeComponent(site.id)}/cement-register',
+          method: 'PUT',
+          body: body,
+          createdAt: DateTime.now().toUtc(),
+          localUpdatedAt: DateTime.now().toUtc(),
+        ),
+      );
       if (!mounted) return;
       setState(() {
         _savingCement = false;
@@ -555,21 +562,22 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
         _savingCement = false;
         _cementStatus = 'Saved & verified from server.';
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cement balance saved.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Cement balance saved.')));
     } on AppFailure catch (e) {
       if (e is NetworkFailure) {
-        await _store.enqueue(LiteOutboxEntry(
-          id: eventId,
-          kind: LiteOutboxKind.cement,
-          clientEventId: eventId,
-          endpoint: '/sites/${Uri.encodeComponent(site.id)}/cement-register',
-          method: 'PUT',
-          body: body,
-          createdAt: DateTime.now().toUtc(),
-          localUpdatedAt: DateTime.now().toUtc(),
-        ));
+        await _store.enqueue(
+          LiteOutboxEntry(
+            id: eventId,
+            kind: LiteOutboxKind.cement,
+            clientEventId: eventId,
+            endpoint: '/sites/${Uri.encodeComponent(site.id)}/cement-register',
+            method: 'PUT',
+            body: body,
+            createdAt: DateTime.now().toUtc(),
+            localUpdatedAt: DateTime.now().toUtc(),
+          ),
+        );
         if (!mounted) return;
         setState(() {
           _savingCement = false;
@@ -625,176 +633,179 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       body: _loading
           ? const LiteStateView.loading()
           : (sites.isEmpty && syncError != null && syncError.isNotEmpty)
-              ? LiteStateView.error(syncError, onRetry: () => state.fetchLiveData(force: true))
-              : ListView(
-                  padding: const EdgeInsets.all(AppTokens.md),
-                  children: [
-                    // 2. Page Header
-                    const Text(
-                      'Daily Site Verification',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Daily Site Logs',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Verify live-camera GPS site photos, 14-trade integer headcounts (zero worker names), and daily cement balance.',
-                      style: AppTokens.caption,
-                    ),
-                    const SizedBox(height: 16),
+          ? LiteStateView.error(
+              syncError,
+              onRetry: () => state.fetchLiveData(force: true),
+            )
+          : ListView(
+              padding: const EdgeInsets.all(AppTokens.md),
+              children: [
+                // 2. Page Header
+                const Text(
+                  'Daily Site Verification',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Daily Site Logs',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Verify live-camera GPS site photos, 14-trade integer headcounts (zero worker names), and daily cement balance.',
+                  style: AppTokens.caption,
+                ),
+                const SizedBox(height: 16),
 
-                    // 3. Site Availability
-                    if (sites.isEmpty)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusMd),
-                          border: Border.all(color: AppColors.border),
+                // 3. Site Availability
+                if (sites.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.location_off_outlined,
+                          size: 32,
+                          color: AppColors.textMuted,
                         ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.location_off_outlined,
-                              size: 32,
-                              color: AppColors.textMuted,
-                            ),
-                            const SizedBox(height: 10),
-                            const Text(
-                              'No sites available yet. Create a site under Zones first.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            FilledButton.icon(
-                              onPressed: () => LiteNavigator.open(
-                                context,
-                                persona: widget.persona,
-                                module: LiteModule.projects,
-                              ),
-                              icon: const Icon(Icons.folder_outlined),
-                              label: const Text('Go to Zones'),
-                            ),
-                          ],
+                        const SizedBox(height: 10),
+                        const Text(
+                          'No sites available yet. Create a site under Zones first.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
-                      )
-                    else ...[
-                      DropdownButtonFormField<String>(
-                        initialValue: _site?.id,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Select Site',
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                          filled: true,
-                          fillColor: Colors.white,
+                        const SizedBox(height: 14),
+                        FilledButton.icon(
+                          onPressed: () => LiteNavigator.open(
+                            context,
+                            persona: widget.persona,
+                            module: LiteModule.projects,
+                          ),
+                          icon: const Icon(Icons.folder_outlined),
+                          label: const Text('Go to Zones'),
                         ),
-                        items: [
-                          for (final s in sites)
-                            DropdownMenuItem(
-                              value: s.id,
-                              child: Text(
-                                s.projectName.isNotEmpty
-                                    ? '${s.name} (${s.projectName})'
-                                    : s.name,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: (id) {
-                          final match = sites.where((s) => s.id == id).toList();
-                          if (match.isEmpty) return;
-                          setState(() => _site = match.first);
-                          _load();
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      if (_error != null) ...[
-                        LiteStateView.error(_error!, onRetry: _load),
-                        const SizedBox(height: 12),
                       ],
+                    ),
+                  )
+                else ...[
+                  DropdownButtonFormField<String>(
+                    initialValue: _site?.id,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Select Site',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                    items: [
+                      for (final s in sites)
+                        DropdownMenuItem(
+                          value: s.id,
+                          child: Text(
+                            s.projectName.isNotEmpty
+                                ? '${s.name} (${s.projectName})'
+                                : s.name,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (id) {
+                      final match = sites.where((s) => s.id == id).toList();
+                      if (match.isEmpty) return;
+                      setState(() => _site = match.first);
+                      _load();
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  if (_error != null) ...[
+                    LiteStateView.error(_error!, onRetry: _load),
+                    const SizedBox(height: 12),
+                  ],
 
-                      // 4. Daily Site Logs Summary
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusMd),
-                          border: Border.all(color: AppColors.border),
+                  // 4. Daily Site Logs Summary
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Daily Site Logs', style: AppTokens.h2),
+                        const SizedBox(height: 8),
+                        Text(
+                          summary.trim().isEmpty
+                              ? 'No daily log recorded for this site and date yet.'
+                              : summary,
+                          style: AppTokens.body,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Daily Site Logs', style: AppTokens.h2),
-                            const SizedBox(height: 8),
-                            Text(
-                              summary.trim().isEmpty
-                                  ? 'No daily log recorded for this site and date yet.'
-                                  : summary,
-                              style: AppTokens.body,
-                            ),
-                            if (activities is List &&
-                                activities.isNotEmpty) ...[
-                              const SizedBox(height: 10),
-                              for (final item in activities)
-                                if (item is Map)
-                                  ListTile(
-                                    dense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                    title: Text(
-                                      '${item['title'] ?? item['activity'] ?? item['name'] ?? 'Activity'}',
-                                    ),
-                                    subtitle: Text(
-                                      '${item['notes'] ?? item['description'] ?? ''}',
-                                      style: AppTokens.caption,
-                                    ),
-                                  ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 14),
+                        if (activities is List && activities.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          for (final item in activities)
+                            if (item is Map)
+                              ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  '${item['title'] ?? item['activity'] ?? item['name'] ?? 'Activity'}',
+                                ),
+                                subtitle: Text(
+                                  '${item['notes'] ?? item['description'] ?? ''}',
+                                  style: AppTokens.caption,
+                                ),
+                              ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
 
-                      // A. Site Photo Verification
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusMd),
-                          border: Border.all(color: AppColors.border),
+                  // A. Site Photo Verification
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Site Photo Verification',
+                          style: AppTokens.h2,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Live camera capture only with GPS coordinate verification.',
+                          style: AppTokens.caption,
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
                           children: [
-                            const Text(
-                              'Site Photo Verification',
-                              style: AppTokens.h2,
-                            ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'Live camera capture only with GPS coordinate verification.',
-                              style: AppTokens.caption,
-                            ),
-                            const SizedBox(height: 10),
                             FilledButton.icon(
                               onPressed: _uploading ? null : _capturePhoto,
                               icon: const Icon(Icons.photo_camera_outlined),
@@ -804,261 +815,270 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                                     : 'Capture Live-Camera GPS Photo',
                               ),
                             ),
-                            if (_photoStatus != null) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                _photoStatus!,
-                                style: const TextStyle(
-                                  color: AppColors.success,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                            if (_photoError != null) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                _photoError!,
-                                style: const TextStyle(
-                                  color: AppColors.danger,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                await Navigator.of(context).push<void>(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => SitePhotoVerificationScreen(
+                                      persona: widget.persona,
+                                      initialProjectId: _site?.projectId,
+                                      initialSiteId: _site?.id,
+                                    ),
+                                  ),
+                                );
+                                if (mounted) await _load();
+                              },
+                              icon: const Icon(Icons.verified_outlined),
+                              label: const Text('Guided Photo Verification'),
+                            ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 14),
+                        if (_photoStatus != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _photoStatus!,
+                            style: const TextStyle(
+                              color: AppColors.success,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                        if (_photoError != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _photoError!,
+                            style: const TextStyle(
+                              color: AppColors.danger,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
 
-                      // B. Daily Trade Headcount (14 trades, integer only, zero worker names)
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusMd),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  // B. Daily Trade Headcount (14 trades, integer only, zero worker names)
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            Row(
+                            const Expanded(
+                              child: Text(
+                                'Daily Trade Headcount',
+                                style: AppTokens.h2,
+                              ),
+                            ),
+                            Text(
+                              'Total: $totalHeadcount',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          '14 backend trade categories · Integer counts only · Zero worker names.',
+                          style: AppTokens.caption,
+                        ),
+                        const SizedBox(height: 12),
+                        for (final trade in LiteHeadcountTrades.trades)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Text(
-                                    'Daily Trade Headcount',
-                                    style: AppTokens.h2,
+                                    trade,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
-                                Text(
-                                  'Total: $totalHeadcount',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
+                                SizedBox(
+                                  width: 96,
+                                  child: TextField(
+                                    controller: _headcountCtrls[trade],
+                                    enabled: !_savingHeadcount,
+                                    keyboardType: TextInputType.number,
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    textAlign: TextAlign.right,
+                                    decoration: const InputDecoration(
+                                      isDense: true,
+                                      border: OutlineInputBorder(),
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
+                                    ),
+                                    onChanged: (_) => setState(() {}),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              '14 backend trade categories · Integer counts only · Zero worker names.',
-                              style: AppTokens.caption,
+                          ),
+                        if (_headcountStatus != null) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            _headcountStatus!,
+                            style: const TextStyle(
+                              color: AppColors.success,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
                             ),
-                            const SizedBox(height: 12),
-                            for (final trade in LiteHeadcountTrades.trades)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        trade,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 96,
-                                      child: TextField(
-                                        controller: _headcountCtrls[trade],
-                                        enabled: !_savingHeadcount,
-                                        keyboardType: TextInputType.number,
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter.digitsOnly,
-                                        ],
-                                        textAlign: TextAlign.right,
-                                        decoration: const InputDecoration(
-                                          isDense: true,
-                                          border: OutlineInputBorder(),
-                                          contentPadding: EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 8,
-                                          ),
-                                        ),
-                                        onChanged: (_) => setState(() {}),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            if (_headcountStatus != null) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                _headcountStatus!,
-                                style: const TextStyle(
-                                  color: AppColors.success,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                            if (_headcountError != null) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                _headcountError!,
-                                style: const TextStyle(
-                                  color: AppColors.danger,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 10),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton(
-                                onPressed:
-                                    _savingHeadcount ? null : _saveHeadcount,
-                                child: Text(
-                                  _savingHeadcount
-                                      ? 'Saving Headcount…'
-                                      : 'Save 14-Trade Headcount',
-                                ),
-                              ),
+                          ),
+                        ],
+                        if (_headcountError != null) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            _headcountError!,
+                            style: const TextStyle(
+                              color: AppColors.danger,
+                              fontSize: 12,
                             ),
-                          ],
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: _savingHeadcount ? null : _saveHeadcount,
+                            child: Text(
+                              _savingHeadcount
+                                  ? 'Saving Headcount…'
+                                  : 'Save 14-Trade Headcount',
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 14),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
 
-                      // C. Daily Cement Balance
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusMd),
-                          border: Border.all(color: AppColors.border),
+                  // C. Daily Cement Balance
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Daily Cement Balance', style: AppTokens.h2),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Closing Stock = Opening Stock + Received − Used',
+                          style: AppTokens.caption,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Daily Cement Balance',
-                              style: AppTokens.h2,
+                        const SizedBox(height: 12),
+                        _CementIntField(
+                          label: 'Opening Stock (bags)',
+                          controller: _openingCtrl,
+                          enabled: !_savingCement,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: 8),
+                        _CementIntField(
+                          label: 'Received (bags)',
+                          controller: _receivedCtrl,
+                          enabled: !_savingCement,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: 8),
+                        _CementIntField(
+                          label: 'Used (bags)',
+                          controller: _usedCtrl,
+                          enabled: !_savingCement,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: (closing != null && closing < 0)
+                                ? AppColors.dangerBg
+                                : AppColors.surface,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: (closing != null && closing < 0)
+                                  ? AppColors.danger
+                                  : AppColors.border,
                             ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'Closing Stock = Opening Stock + Received − Used',
-                              style: AppTokens.caption,
-                            ),
-                            const SizedBox(height: 12),
-                            _CementIntField(
-                              label: 'Opening Stock (bags)',
-                              controller: _openingCtrl,
-                              enabled: !_savingCement,
-                              onChanged: (_) => setState(() {}),
-                            ),
-                            const SizedBox(height: 8),
-                            _CementIntField(
-                              label: 'Received (bags)',
-                              controller: _receivedCtrl,
-                              enabled: !_savingCement,
-                              onChanged: (_) => setState(() {}),
-                            ),
-                            const SizedBox(height: 8),
-                            _CementIntField(
-                              label: 'Used (bags)',
-                              controller: _usedCtrl,
-                              enabled: !_savingCement,
-                              onChanged: (_) => setState(() {}),
-                            ),
-                            const SizedBox(height: 10),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: (closing != null && closing < 0)
-                                    ? AppColors.dangerBg
-                                    : AppColors.surface,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Closing Stock',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              Text(
+                                closing == null ? '—' : '$closing bags',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
                                   color: (closing != null && closing < 0)
                                       ? AppColors.danger
-                                      : AppColors.border,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(
-                                    'Closing Stock',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  Text(
-                                    closing == null ? '—' : '$closing bags',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      color: (closing != null && closing < 0)
-                                          ? AppColors.danger
-                                          : AppColors.primary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (_cementStatus != null) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                _cementStatus!,
-                                style: const TextStyle(
-                                  color: AppColors.success,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                      : AppColors.primary,
                                 ),
                               ),
                             ],
-                            if (_cementError != null) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                _cementError!,
-                                style: const TextStyle(
-                                  color: AppColors.danger,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 10),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton(
-                                onPressed: _savingCement ? null : _saveCement,
-                                child: Text(
-                                  _savingCement
-                                      ? 'Saving Cement Balance…'
-                                      : 'Save Cement Balance',
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ],
-                ),
+                        if (_cementStatus != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _cementStatus!,
+                            style: const TextStyle(
+                              color: AppColors.success,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                        if (_cementError != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _cementError!,
+                            style: const TextStyle(
+                              color: AppColors.danger,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: _savingCement ? null : _saveCement,
+                            child: Text(
+                              _savingCement
+                                  ? 'Saving Cement Balance…'
+                                  : 'Save Cement Balance',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
     );
   }
 
@@ -1085,69 +1105,68 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       body: _loading
           ? const LiteStateView.loading()
           : _error != null
-              ? LiteStateView.error(_error!, onRetry: _load)
-              : ListView(
-                  padding: const EdgeInsets.all(AppTokens.md),
-                  children: [
-                    DropdownButtonFormField<String>(
-                      // ignore: deprecated_member_use
-                      value: _site?.id,
-                      decoration: const InputDecoration(labelText: 'Site'),
-                      items: [
-                        for (final s in sites)
-                          DropdownMenuItem(value: s.id, child: Text(s.name)),
-                      ],
-                      onChanged: (id) {
-                        SiteItem? match;
-                        for (final s in sites) {
-                          if (s.id == id) match = s;
-                        }
-                        setState(() => _site = match);
-                        _load();
-                      },
+          ? LiteStateView.error(_error!, onRetry: _load)
+          : ListView(
+              padding: const EdgeInsets.all(AppTokens.md),
+              children: [
+                DropdownButtonFormField<String>(
+                  // ignore: deprecated_member_use
+                  value: _site?.id,
+                  decoration: const InputDecoration(labelText: 'Site'),
+                  items: [
+                    for (final s in sites)
+                      DropdownMenuItem(value: s.id, child: Text(s.name)),
+                  ],
+                  onChanged: (id) {
+                    SiteItem? match;
+                    for (final s in sites) {
+                      if (s.id == id) match = s;
+                    }
+                    setState(() => _site = match);
+                    _load();
+                  },
+                ),
+                if (_readOnly) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.infoBg,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusSm),
                     ),
-                    if (_readOnly) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.infoBg,
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusSm),
+                    child: const Text(
+                      'Design Team access is read-only for site updates.',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Text(
+                  summary.trim().isEmpty
+                      ? 'No daily summary returned for this site/date.'
+                      : summary,
+                  style: AppTokens.body,
+                ),
+                const SizedBox(height: 16),
+                if (activities is List && activities.isNotEmpty) ...[
+                  const Text('Activities', style: AppTokens.h2),
+                  const SizedBox(height: 8),
+                  for (final item in activities)
+                    if (item is Map)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          '${item['title'] ?? item['activity'] ?? item['name'] ?? 'Activity'}',
                         ),
-                        child: const Text(
-                          'Design Team access is read-only for site updates.',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                        subtitle: Text(
+                          '${item['notes'] ?? item['description'] ?? ''}',
+                          style: AppTokens.caption,
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 14),
-                    Text(
-                      summary.trim().isEmpty
-                          ? 'No daily summary returned for this site/date.'
-                          : summary,
-                      style: AppTokens.body,
-                    ),
-                    const SizedBox(height: 16),
-                    if (activities is List && activities.isNotEmpty) ...[
-                      const Text('Activities', style: AppTokens.h2),
-                      const SizedBox(height: 8),
-                      for (final item in activities)
-                        if (item is Map)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              '${item['title'] ?? item['activity'] ?? item['name'] ?? 'Activity'}',
-                            ),
-                            subtitle: Text(
-                              '${item['notes'] ?? item['description'] ?? ''}',
-                              style: AppTokens.caption,
-                            ),
-                          ),
-                    ],
-                  ],
-                ),
+                ],
+              ],
+            ),
     );
   }
 }

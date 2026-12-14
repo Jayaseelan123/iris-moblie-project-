@@ -46,9 +46,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text(
-          'No sites available yet. Create a site under Zones first.',
-        ),
+        find.text('No sites available yet. Create a site under Zones first.'),
         findsOneWidget,
       );
       expect(find.text('Go to Zones'), findsOneWidget);
@@ -60,8 +58,8 @@ void main() {
           SiteItem(
             id: 's1',
             name: 'Central Depot',
-            ZoneId: 'p1',
-            ZoneName: 'chennai Zone',
+            projectId: 'p1',
+            projectName: 'chennai Zone',
             location: 'Chennai',
             supervisor: '',
             progress: 40,
@@ -85,11 +83,7 @@ void main() {
               initialHeadcount: {
                 'trades': {'Mason': 5, 'Helper': 8},
               },
-              initialCement: {
-                'opening': 120,
-                'received': 30,
-                'used': 40,
-              },
+              initialCement: {'opening': 120, 'received': 30, 'used': 40},
             ),
           ),
         ),

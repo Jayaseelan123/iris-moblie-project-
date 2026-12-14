@@ -485,6 +485,22 @@ class _LitePlanBillingScreenState extends State<LitePlanBillingScreen> {
                     label: const Text('UPI Invoices & Renewal'),
                   ),
                 ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _loading
+                        ? null
+                        : () async {
+                            await context.read<AppState>().fetchLiveData(
+                              force: true,
+                            );
+                            if (mounted) await _load();
+                          },
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Refresh Entitlements & Plan Status'),
+                  ),
+                ),
                 const SizedBox(height: 24),
               ],
             ),

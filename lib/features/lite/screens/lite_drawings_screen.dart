@@ -46,6 +46,8 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
   String? _lastProjectId;
   String _searchQuery = '';
   String _statusFilter = 'All';
+  String _categoryFilter = 'All';
+  bool _sortNewestFirst = true;
 
   bool get _isOrgAdmin => widget.persona == LitePersona.organizationAdmin;
 
@@ -194,69 +196,7 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
     }
   }
 
-  Future<void> _uploadDrawing() async {
-    final projects = context.read<AppState>().projects;
-    if (projects.isEmpty) {
-      setState(() => _error = 'No Zone available for upload.');
-      return;
-    }
-    final picked = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg', 'webp'],
-    );
-    if (picked.isEmpty) return;
-    final file = picked.first;
-    final bytes = await file.readAsBytes();
-    if (bytes.isEmpty) {
-      setState(() => _error = 'Could not read the selected file.');
-      return;
-    }
-    final api = ApiService();
-    final validation = ApiService.validateDrawingFileBytes(file.name, bytes);
-    if (!validation.valid) {
-      setState(() => _error = validation.error);
-      return;
-    }
-    setState(() {
-      _uploading = true;
-      _progress = 0;
-      _error = null;
-    });
-    try {
-      final uploaded = await api.uploadProjectDocument(
-        projects.first.id,
-        title: file.name,
-        documentNumber: 'DRW-${DateTime.now().millisecondsSinceEpoch}',
-        category: 'drawing',
-        revision: 'A',
-        fileName: file.name,
-        bytes: bytes,
-        onProgress: (p) {
-          if (mounted) setState(() => _progress = p);
-        },
-      );
-      if (!mounted) return;
-      setState(() => _uploading = false);
-      if (uploaded == null) {
-        setState(() {
-          _error =
-              api.lastMutationError ??
-              'Upload failed. No duplicate record was created.';
-        });
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Drawing uploaded. Refreshing versions…')),
-      );
-      await _load();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _uploading = false;
-        _error = AppFailure.fromAny(e).userMessage;
-      });
-    }
-  }
+  Future<void> _uploadDrawing() => _openOrgAdminUploadModal();
 
   String _nextRevisionLabel(String current) {
     final trimmed = current.trim().toUpperCase();
@@ -1062,6 +1002,26 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
   }
 
   Widget _buildStandardDrawings(BuildContext context) {
+    final q = _searchQuery.trim().toLowerCase();
+    final filtered = _rows.where((row) {
+      if (q.isNotEmpty) {
+        final hay =
+            '${row.title} ${row.documentNumber} ${row.projectName} ${row.category}'
+                .toLowerCase();
+        if (!hay.contains(q)) return false;
+      }
+      if (_categoryFilter != 'All' &&
+          row.category.toLowerCase() != _categoryFilter.toLowerCase()) {
+        return false;
+      }
+      if (_statusFilter == 'Current' && row.superseded) return false;
+      if (_statusFilter == 'Superseded' && !row.superseded) return false;
+      return true;
+    }).toList();
+    if (!_sortNewestFirst) {
+      filtered.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    }
+
     return LiteScaffold(
       persona: widget.persona,
       title: 'Drawings',
@@ -1084,50 +1044,149 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
           ? LiteStateView.error(_error!, onRetry: _load)
           : _rows.isEmpty
           ? const LiteStateView.empty('No drawings assigned.')
-          : ListView.separated(
-              padding: const EdgeInsets.all(AppTokens.md),
-              itemCount: _rows.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final row = _rows[index];
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    border: Border.all(color: AppColors.border),
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTokens.md,
+                    AppTokens.md,
+                    AppTokens.md,
+                    8,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (row.superseded) const LiteSupersededBanner(),
-                      Text(
-                        row.title,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      TextField(
+                        onChanged: (v) => setState(() => _searchQuery = v),
+                        decoration: const InputDecoration(
+                          prefixIcon: Icon(Icons.search, size: 20),
+                          hintText: 'Search by drawing name or number…',
+                          isDense: true,
+                          border: OutlineInputBorder(),
+                        ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${row.projectName} · Version ${row.versionLabel}',
-                        style: AppTokens.caption,
+                      const SizedBox(height: 8),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final cat in const [
+                              'All',
+                              'Architectural',
+                              'Structural',
+                              'Electrical',
+                              'Plumbing',
+                              'Mechanical',
+                            ]) ...[
+                              FilterChip(
+                                label: Text(cat),
+                                selected: _categoryFilter == cat,
+                                onSelected: (_) =>
+                                    setState(() => _categoryFilter = cat),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 6),
                       Row(
                         children: [
-                          TextButton(
-                            onPressed: () => _openVersions(row),
-                            child: const Text('Revisions'),
-                          ),
+                          for (final st in const [
+                            'All',
+                            'Current',
+                            'Superseded',
+                          ]) ...[
+                            ChoiceChip(
+                              label: Text(st),
+                              selected: _statusFilter == st,
+                              onSelected: (_) =>
+                                  setState(() => _statusFilter = st),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
                           const Spacer(),
-                          FilledButton.tonal(
-                            onPressed: () => _openPreview(row),
-                            child: const Text('Preview'),
+                          TextButton.icon(
+                            onPressed: () => setState(
+                              () => _sortNewestFirst = !_sortNewestFirst,
+                            ),
+                            icon: const Icon(Icons.sort, size: 16),
+                            label: Text(_sortNewestFirst ? 'Newest' : 'Oldest'),
                           ),
                         ],
                       ),
                     ],
                   ),
-                );
-              },
+                ),
+                Expanded(
+                  child: filtered.isEmpty
+                      ? const LiteStateView.empty(
+                          'No drawings match the current filters.',
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppTokens.md,
+                            0,
+                            AppTokens.md,
+                            AppTokens.md,
+                          ),
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final row = filtered[index];
+                            return Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(
+                                  AppTokens.radiusMd,
+                                ),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (row.superseded)
+                                    const LiteSupersededBanner(),
+                                  Text(
+                                    row.title,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    [
+                                      row.projectName,
+                                      if (row.documentNumber.isNotEmpty)
+                                        row.documentNumber,
+                                      if (row.category.isNotEmpty) row.category,
+                                      'Version ${row.versionLabel}',
+                                    ].where((s) => s.isNotEmpty).join(' · '),
+                                    style: AppTokens.caption,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      TextButton(
+                                        onPressed: () => _openVersions(row),
+                                        child: const Text('Revisions'),
+                                      ),
+                                      const Spacer(),
+                                      FilledButton.tonal(
+                                        onPressed: () => _openPreview(row),
+                                        child: const Text('Open Viewer'),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
     );
   }
@@ -1559,6 +1618,10 @@ class _DrawingRow {
   final String statusLabel;
   final bool superseded;
   final Map<String, dynamic> raw;
+
+  String get category => '${raw['category'] ?? raw['discipline'] ?? ''}'.trim();
+  String get createdAt =>
+      '${raw['created_at'] ?? raw['createdAt'] ?? ''}'.trim();
 
   factory _DrawingRow.fromApi({
     required String projectId,

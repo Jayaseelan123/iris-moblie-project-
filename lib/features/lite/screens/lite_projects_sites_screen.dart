@@ -4,11 +4,13 @@ import 'package:provider/provider.dart';
 
 import '../../../core/auth/rbac_permissions.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/lite/lite_plan.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
 import '../lite_modules.dart';
+import '../../projects/project_plan_upgrade_screen.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 
@@ -59,10 +61,8 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
   void _openManageProjectTeam(Project project) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => _ManageProjectTeamScreen(
-          persona: widget.persona,
-          project: project,
-        ),
+        builder: (_) =>
+            _ManageProjectTeamScreen(persona: widget.persona, project: project),
       ),
     );
   }
@@ -70,10 +70,8 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
   void _openAddSite(Project project) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => _AddSiteScreen(
-          persona: widget.persona,
-          project: project,
-        ),
+        builder: (_) =>
+            _AddSiteScreen(persona: widget.persona, project: project),
       ),
     );
   }
@@ -105,7 +103,9 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
               ListTile(
                 leading: const Icon(Icons.business_center_outlined),
                 title: Text(p.name),
-                subtitle: p.location.trim().isNotEmpty ? Text(p.location) : null,
+                subtitle: p.location.trim().isNotEmpty
+                    ? Text(p.location)
+                    : null,
                 onTap: () => Navigator.of(ctx).pop(p),
               ),
           ],
@@ -121,13 +121,14 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
     final state = context.watch<AppState>();
     final projects = state.projects;
     final sites = state.sites;
-    final isOrgAdmin = widget.persona == LitePersona.organizationAdmin ||
-        state.isOrgAdmin;
+    final isOrgAdmin =
+        widget.persona == LitePersona.organizationAdmin || state.isOrgAdmin;
     final canCreateProject =
         isOrgAdmin || state.hasPermission(AppPermission.projectCreate);
     final canEditProject =
         isOrgAdmin || state.hasPermission(AppPermission.projectUpdate);
-    final canCreateSite = isOrgAdmin ||
+    final canCreateSite =
+        isOrgAdmin ||
         state.hasPermission(AppPermission.projectCreate) ||
         state.hasPermission(AppPermission.projectUpdate);
     final loadErr = state.membershipError;
@@ -148,10 +149,19 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
       activeModule: LiteModule.projects,
       onRefresh: _refresh,
       actions: [
-        IconButton(
-          icon: Icon(
-            _showSearch ? Icons.close_rounded : Icons.search_rounded,
+        if (isOrgAdmin)
+          IconButton(
+            tooltip: 'Plan & Upgrade',
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    ProjectPlanUpgradeScreen(persona: widget.persona),
+              ),
+            ),
+            icon: const Icon(Icons.workspace_premium_outlined),
           ),
+        IconButton(
+          icon: Icon(_showSearch ? Icons.close_rounded : Icons.search_rounded),
           tooltip: _showSearch ? 'Close search' : 'Search Zones',
           onPressed: () {
             setState(() {
@@ -169,172 +179,216 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
       body: state.isLoading && projects.isEmpty
           ? const LiteStateView.loading()
           : (loadErr != null && projects.isEmpty)
-              ? LiteStateView.error(loadErr, onRetry: _refresh)
-              : ListView(
-                  padding: const EdgeInsets.all(AppTokens.md),
-                  children: [
-                    const Text(
-                      'Unlimited Zones & Sites',
-                      style: AppTokens.sectionLabel,
-                    ),
-                    const SizedBox(height: 4),
-                    const Text('Zones & Sites', style: AppTokens.h1),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Manage Zone schedules, site start & end dates, and assigned teams.',
-                      style: AppTokens.caption,
-                    ),
-                    const SizedBox(height: 14),
-                    if (canCreateProject || canCreateSite)
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 8,
-                        children: [
-                          if (canCreateProject)
-                            FilledButton.icon(
-                              onPressed: _openNewProject,
-                              icon: const Icon(Icons.add),
-                              label: const Text('+ New Zone'),
-                            ),
-                          if (canCreateSite)
-                            OutlinedButton.icon(
-                              onPressed: () => _openAddSiteFromHeader(projects),
-                              icon: const Icon(Icons.add, size: 18),
-                              label: const Text('Add Sites'),
-                            ),
-                        ],
-                      ),
-                    if (_showSearch) ...[
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _searchController,
-                        autofocus: true,
-                        onChanged: (v) => setState(() => _searchQuery = v),
-                        decoration: InputDecoration(
-                          hintText: 'Search by Zone, client, or location…',
-                          prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                          suffixIcon: _searchQuery.isNotEmpty
-                              ? IconButton(
-                                  icon: const Icon(Icons.clear_rounded, size: 18),
-                                  tooltip: 'Clear search',
-                                  onPressed: () {
-                                    setState(() {
-                                      _searchQuery = '';
-                                      _searchController.clear();
-                                    });
-                                  },
-                                )
-                              : null,
-                          isDense: true,
-                          filled: true,
-                          fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppTokens.radiusMd),
-                            borderSide: const BorderSide(color: AppColors.border),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppTokens.radiusMd),
-                            borderSide: const BorderSide(color: AppColors.border),
-                          ),
+          ? LiteStateView.error(loadErr, onRetry: _refresh)
+          : ListView(
+              padding: const EdgeInsets.all(AppTokens.md),
+              children: [
+                const Text(
+                  'Unlimited Zones & Sites',
+                  style: AppTokens.sectionLabel,
+                ),
+                const SizedBox(height: 4),
+                const Text('Zones & Sites', style: AppTokens.h1),
+                const SizedBox(height: 6),
+                const Text(
+                  'Manage Zone schedules, site start & end dates, and assigned teams.',
+                  style: AppTokens.caption,
+                ),
+                const SizedBox(height: 14),
+                if (canCreateProject || canCreateSite)
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      if (canCreateProject)
+                        FilledButton.icon(
+                          onPressed: _openNewProject,
+                          icon: const Icon(Icons.add),
+                          label: const Text('+ New Zone'),
                         ),
-                      ),
+                      if (canCreateSite)
+                        OutlinedButton.icon(
+                          onPressed: () => _openAddSiteFromHeader(projects),
+                          icon: const Icon(Icons.add, size: 18),
+                          label: const Text('Add Sites'),
+                        ),
                     ],
-                    const SizedBox(height: 16),
-                    if (projects.isEmpty)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusMd),
-                          border: Border.all(color: AppColors.border),
+                  ),
+                if (isOrgAdmin) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.workspace_premium_outlined,
+                          color: AppColors.primary,
                         ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.business_center_outlined,
-                              size: 32,
-                              color: AppColors.textMuted,
-                            ),
-                            const SizedBox(height: 10),
-                            const Text(
-                              'No Zones created in this organization yet.',
-                              textAlign: TextAlign.center,
-                              style: AppTokens.body,
-                            ),
-                            if (canCreateProject) ...[
-                              const SizedBox(height: 12),
-                              FilledButton(
-                                onPressed: _openNewProject,
-                                child: const Text('+ New Zone'),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Subscription: ${LitePlan.planId} (${LitePlan.monthlyLabel}/mo)',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              Text(
+                                'Zones: ${projects.length} · Sites: ${sites.length} · Team: ${state.activeMembers.length} · 0 AI credits',
+                                style: AppTokens.caption,
                               ),
                             ],
-                          ],
+                          ),
                         ),
-                      )
-                    else if (filteredProjects.isEmpty)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusMd),
-                          border: Border.all(color: AppColors.border),
+                        FilledButton.tonal(
+                          onPressed: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ProjectPlanUpgradeScreen(
+                                persona: widget.persona,
+                              ),
+                            ),
+                          ),
+                          child: const Text('Plan & Upgrade'),
                         ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.search_off_rounded,
-                              size: 32,
-                              color: AppColors.textMuted,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              'No Zones match "$_searchQuery".',
-                              textAlign: TextAlign.center,
-                              style: AppTokens.body,
-                            ),
-                            const SizedBox(height: 12),
-                            OutlinedButton(
+                      ],
+                    ),
+                  ),
+                ],
+                if (_showSearch) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _searchController,
+                    autofocus: true,
+                    onChanged: (v) => setState(() => _searchQuery = v),
+                    decoration: InputDecoration(
+                      hintText: 'Search by Zone, client, or location…',
+                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear_rounded, size: 18),
+                              tooltip: 'Clear search',
                               onPressed: () {
                                 setState(() {
                                   _searchQuery = '';
                                   _searchController.clear();
                                 });
                               },
-                              child: const Text('Clear Search'),
-                            ),
-                          ],
+                            )
+                          : null,
+                      isDense: true,
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                        borderSide: const BorderSide(color: AppColors.border),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                        borderSide: const BorderSide(color: AppColors.border),
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                if (projects.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.business_center_outlined,
+                          size: 32,
+                          color: AppColors.textMuted,
                         ),
-                      )
-                    else
-                      for (var i = 0; i < filteredProjects.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 12),
-                        _projectCard(
-                          project: filteredProjects[i],
-                          siteCount: sites
-                              .where((s) => s.projectId == filteredProjects[i].id)
-                              .length,
-                          onOpenProject: () =>
-                              _openProjectDetails(filteredProjects[i]),
-                          onManageTeam: canEditProject
-                              ? () => _openManageProjectTeam(filteredProjects[i])
-                              : null,
-                          onAddSite: canCreateSite
-                              ? () => _openAddSite(filteredProjects[i])
-                              : null,
+                        const SizedBox(height: 10),
+                        const Text(
+                          'No Zones created in this organization yet.',
+                          textAlign: TextAlign.center,
+                          style: AppTokens.body,
+                        ),
+                        if (canCreateProject) ...[
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            onPressed: _openNewProject,
+                            child: const Text('+ New Zone'),
+                          ),
+                        ],
+                      ],
+                    ),
+                  )
+                else if (filteredProjects.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.search_off_rounded,
+                          size: 32,
+                          color: AppColors.textMuted,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'No Zones match "$_searchQuery".',
+                          textAlign: TextAlign.center,
+                          style: AppTokens.body,
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () {
+                            setState(() {
+                              _searchQuery = '';
+                              _searchController.clear();
+                            });
+                          },
+                          child: const Text('Clear Search'),
                         ),
                       ],
+                    ),
+                  )
+                else
+                  for (var i = 0; i < filteredProjects.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    _projectCard(
+                      project: filteredProjects[i],
+                      siteCount: sites
+                          .where((s) => s.projectId == filteredProjects[i].id)
+                          .length,
+                      onOpenProject: () =>
+                          _openProjectDetails(filteredProjects[i]),
+                      onManageTeam: canEditProject
+                          ? () => _openManageProjectTeam(filteredProjects[i])
+                          : null,
+                      onAddSite: canCreateSite
+                          ? () => _openAddSite(filteredProjects[i])
+                          : null,
+                    ),
                   ],
-                ),
+              ],
+            ),
     );
   }
 }
@@ -356,8 +410,9 @@ class _projectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusUpper =
-        project.status.trim().isEmpty ? 'ACTIVE' : project.status.toUpperCase();
+    final statusUpper = project.status.trim().isEmpty
+        ? 'ACTIVE'
+        : project.status.toUpperCase();
     final client = project.clientName.trim().isNotEmpty
         ? project.clientName.trim()
         : 'Client not recorded';
@@ -375,10 +430,7 @@ class _projectCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '${project.name} — $statusUpper',
-            style: AppTokens.cardTitle,
-          ),
+          Text('${project.name} — $statusUpper', style: AppTokens.cardTitle),
           const SizedBox(height: 4),
           Text(
             'Client: $client · $location · $siteCount site(s)',
@@ -523,15 +575,14 @@ class _NewProjectScreenState extends State<_NewProjectScreen> {
     setState(() => _saving = false);
     if (!ok) {
       setState(() {
-        _error = state.lastMutationError ??
-            'Could not create zone. Please retry.';
+        _error =
+            state.lastMutationError ?? 'Could not create zone. Please retry.';
       });
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Zone "$name" created.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Zone "$name" created.')));
     final created = state.projects
         .where((p) => p.name.toLowerCase() == name.toLowerCase())
         .toList();
@@ -601,8 +652,9 @@ class _NewProjectScreenState extends State<_NewProjectScreen> {
             TextField(
               controller: _valueCtrl,
               enabled: !_saving,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Contract Value (optional)',
                 border: OutlineInputBorder(),
@@ -652,10 +704,7 @@ class _NewProjectScreenState extends State<_NewProjectScreen> {
 }
 
 class _projectDetailsScreen extends StatelessWidget {
-  const _projectDetailsScreen({
-    required this.persona,
-    required this.projectId,
-  });
+  const _projectDetailsScreen({required this.persona, required this.projectId});
 
   final LitePersona persona;
   final String projectId;
@@ -673,13 +722,15 @@ class _projectDetailsScreen extends StatelessWidget {
       );
     }
     final project = match.first;
-    final projectSites =
-        state.sites.where((s) => s.projectId == project.id).toList();
+    final projectSites = state.sites
+        .where((s) => s.projectId == project.id)
+        .toList();
     final isOrgAdmin =
         persona == LitePersona.organizationAdmin || state.isOrgAdmin;
     final canEdit =
         isOrgAdmin || state.hasPermission(AppPermission.projectUpdate);
-    final canAddSite = isOrgAdmin ||
+    final canAddSite =
+        isOrgAdmin ||
         state.hasPermission(AppPermission.projectCreate) ||
         state.hasPermission(AppPermission.projectUpdate);
 
@@ -829,8 +880,12 @@ class _ManageProjectTeamScreenState extends State<_ManageProjectTeamScreen> {
     super.initState();
     _nameCtrl = TextEditingController(text: widget.project.name);
     _locationCtrl = TextEditingController(text: widget.project.location);
-    _status = const ['active', 'on_hold', 'completed']
-            .contains(widget.project.status.toLowerCase())
+    _status =
+        const [
+          'active',
+          'on_hold',
+          'completed',
+        ].contains(widget.project.status.toLowerCase())
         ? widget.project.status.toLowerCase()
         : 'active';
   }
@@ -915,8 +970,8 @@ class _ManageProjectTeamScreenState extends State<_ManageProjectTeamScreen> {
     final ProjectInvites = state.invitations
         .where((i) => i.projectId == widget.project.id)
         .toList();
-    final isOrgAdmin = widget.persona == LitePersona.organizationAdmin ||
-        state.isOrgAdmin;
+    final isOrgAdmin =
+        widget.persona == LitePersona.organizationAdmin || state.isOrgAdmin;
     final canInvite =
         isOrgAdmin || state.hasPermission(AppPermission.membershipInvite);
 
@@ -997,8 +1052,10 @@ class _ManageProjectTeamScreenState extends State<_ManageProjectTeamScreen> {
             Text('Organization Team (${members.length})', style: AppTokens.h2),
             const SizedBox(height: 8),
             if (members.isEmpty)
-              const Text('No active organization members loaded.',
-                  style: AppTokens.caption)
+              const Text(
+                'No active organization members loaded.',
+                style: AppTokens.caption,
+              )
             else
               for (final m in members)
                 ListTile(
@@ -1009,8 +1066,10 @@ class _ManageProjectTeamScreenState extends State<_ManageProjectTeamScreen> {
                 ),
             if (ProjectInvites.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text('Zone Invitations (${ProjectInvites.length})',
-                  style: AppTokens.cardTitle),
+              Text(
+                'Zone Invitations (${ProjectInvites.length})',
+                style: AppTokens.cardTitle,
+              ),
               for (final inv in ProjectInvites)
                 ListTile(
                   dense: true,
@@ -1024,8 +1083,7 @@ class _ManageProjectTeamScreenState extends State<_ManageProjectTeamScreen> {
             ],
             if (canInvite) ...[
               const SizedBox(height: 14),
-              const Text('Assign / Invite to Zone',
-                  style: AppTokens.cardTitle),
+              const Text('Assign / Invite to Zone', style: AppTokens.cardTitle),
               const SizedBox(height: 8),
               TextField(
                 controller: _inviteEmailCtrl,
@@ -1078,7 +1136,8 @@ class _ManageProjectTeamScreenState extends State<_ManageProjectTeamScreen> {
               FilledButton.tonal(
                 onPressed: _sendingInvite ? null : _inviteToProject,
                 child: Text(
-                    _sendingInvite ? 'Assigning…' : 'Send Zone Invitation'),
+                  _sendingInvite ? 'Assigning…' : 'Send Zone Invitation',
+                ),
               ),
             ],
           ],
@@ -1089,10 +1148,7 @@ class _ManageProjectTeamScreenState extends State<_ManageProjectTeamScreen> {
 }
 
 class _AddSiteScreen extends StatefulWidget {
-  const _AddSiteScreen({
-    required this.persona,
-    required this.project,
-  });
+  const _AddSiteScreen({required this.persona, required this.project});
 
   final LitePersona persona;
   final Project project;
@@ -1274,17 +1330,13 @@ class _AddSiteScreenState extends State<_AddSiteScreen> {
                       const Text('End Date', style: AppTokens.caption),
                       const SizedBox(height: 6),
                       InkWell(
-                        onTap:
-                            _saving ? null : () => _pickDate(isStart: false),
+                        onTap: _saving ? null : () => _pickDate(isStart: false),
                         borderRadius: BorderRadius.circular(8),
                         child: InputDecorator(
                           decoration: const InputDecoration(
                             border: OutlineInputBorder(),
                             isDense: true,
-                            suffixIcon: Icon(
-                              Icons.event_outlined,
-                              size: 16,
-                            ),
+                            suffixIcon: Icon(Icons.event_outlined, size: 16),
                           ),
                           child: Text(
                             _fmtDate(_endDate),
@@ -1314,8 +1366,9 @@ class _AddSiteScreenState extends State<_AddSiteScreen> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed:
-                        _saving ? null : () => Navigator.of(context).pop(),
+                    onPressed: _saving
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     child: const Text('Cancel'),
                   ),
                 ),

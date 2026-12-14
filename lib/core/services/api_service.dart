@@ -1,12 +1,15 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
+
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart' as dio;
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show debugPrint, kIsWeb, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../api/api_client.dart';
 import '../api/backend_api.dart';
 import '../../app/config/app_config.dart';
@@ -91,7 +94,10 @@ class ApiService {
   UserProfile? get currentUser => _currentUser;
 
   Map<String, String> get authHeaders {
-    final token = (hasSupabaseSession ? supabase.auth.currentSession?.accessToken : null) ??
+    final token =
+        (hasSupabaseSession
+            ? supabase.auth.currentSession?.accessToken
+            : null) ??
         _authToken;
     return {
       'Content-Type': 'application/json',
@@ -117,7 +123,9 @@ class ApiService {
   /// Checks if a string is a valid UUID
   bool isValidUuid(String? val) {
     if (val == null || val.isEmpty) return false;
-    final uuidRegex = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+    final uuidRegex = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+    );
     return uuidRegex.hasMatch(val);
   }
 
@@ -143,11 +151,13 @@ class ApiService {
     if (decoded is Map) {
       final nestedError = decoded['error'];
       if (nestedError is Map) {
-        errorMsg = nestedError['message']?.toString() ??
+        errorMsg =
+            nestedError['message']?.toString() ??
             nestedError['code']?.toString() ??
             errorMsg;
       } else {
-        errorMsg = decoded['message']?.toString() ??
+        errorMsg =
+            decoded['message']?.toString() ??
             nestedError?.toString() ??
             decoded['msg']?.toString() ??
             errorMsg;
@@ -158,15 +168,35 @@ class ApiService {
       case 400:
         throw ApiException(400, 'Bad Request: $errorMsg', decoded);
       case 401:
-        throw ApiException(401, 'Unauthorized: Session expired or invalid credentials', decoded);
+        throw ApiException(
+          401,
+          'Unauthorized: Session expired or invalid credentials',
+          decoded,
+        );
       case 403:
-        throw ApiException(403, 'Forbidden: Insufficient permissions for this resource', decoded);
+        throw ApiException(
+          403,
+          'Forbidden: Insufficient permissions for this resource',
+          decoded,
+        );
       case 404:
-        throw ApiException(404, 'Not Found: The requested resource does not exist', decoded);
+        throw ApiException(
+          404,
+          'Not Found: The requested resource does not exist',
+          decoded,
+        );
       case 409:
-        throw ApiException(409, 'Conflict: Resource already exists or conflict occurred', decoded);
+        throw ApiException(
+          409,
+          'Conflict: Resource already exists or conflict occurred',
+          decoded,
+        );
       case 422:
-        throw ApiException(422, 'Unprocessable Entity: Validation failed ($errorMsg)', decoded);
+        throw ApiException(
+          422,
+          'Unprocessable Entity: Validation failed ($errorMsg)',
+          decoded,
+        );
       case 500:
         throw ApiException(500, 'Internal Server Error: $errorMsg', decoded);
       default:
@@ -184,8 +214,10 @@ class ApiService {
         _authToken = session.accessToken;
         _currentUser = _profileFromSupabaseUser(supaUser);
         // Do not hold up start-up on a slow network; sync retries it.
-        await refreshMemberships()
-            .timeout(const Duration(seconds: 8), onTimeout: () => const MembershipLookup());
+        await refreshMemberships().timeout(
+          const Duration(seconds: 8),
+          onTimeout: () => const MembershipLookup(),
+        );
         await _persistSession(refreshToken: session.refreshToken);
         return;
       }
@@ -230,9 +262,14 @@ class ApiService {
       _authToken = session.accessToken;
       _currentUser = _profileFromSupabaseUser(user);
       await _persistSession(refreshToken: session.refreshToken ?? refresh);
-      await refreshMemberships()
-          .timeout(const Duration(seconds: 8), onTimeout: () => const MembershipLookup());
-      AppLogger.info('ApiService', 'Restored Supabase session from secure backup');
+      await refreshMemberships().timeout(
+        const Duration(seconds: 8),
+        onTimeout: () => const MembershipLookup(),
+      );
+      AppLogger.info(
+        'ApiService',
+        'Restored Supabase session from secure backup',
+      );
       return true;
     } catch (e) {
       AppLogger.warn('ApiService', 'Session restore failed: $e');
@@ -267,7 +304,11 @@ class ApiService {
     return UserProfile(
       id: user.id,
       email: user.email ?? '',
-      fullName: (meta['full_name'] ?? meta['fullName'] ?? (user.email ?? 'User').split('@').first).toString(),
+      fullName:
+          (meta['full_name'] ??
+                  meta['fullName'] ??
+                  (user.email ?? 'User').split('@').first)
+              .toString(),
       role: UserRole.teamMember,
       organizationName: '',
       avatarUrl: (meta['avatar_url'] ?? meta['avatarUrl'])?.toString(),
@@ -283,7 +324,11 @@ class ApiService {
   }) async {
     final cleanEmail = email.trim().toLowerCase();
     if (cleanEmail.isEmpty || password.isEmpty) {
-      return {'success': false, 'statusCode': 400, 'message': 'Email and password are required.'};
+      return {
+        'success': false,
+        'statusCode': 400,
+        'message': 'Email and password are required.',
+      };
     }
     if (!cleanEmail.contains('@')) {
       return {
@@ -344,8 +389,8 @@ class ApiService {
           'statusCode': 403,
           'code': lookup.code,
           'registrationPaymentRequired': paymentRequired,
-          'paymentAccessToken':
-              await _secureStorage.readRegistrationPaymentToken(),
+          'paymentAccessToken': await _secureStorage
+              .readRegistrationPaymentToken(),
           'message': lookup.error ?? 'Account disabled',
         };
       }
@@ -367,7 +412,11 @@ class ApiService {
       if (lower.contains('disabled') ||
           lower.contains('banned') ||
           lower.contains('inactive')) {
-        return {'success': false, 'statusCode': 403, 'message': 'Account disabled'};
+        return {
+          'success': false,
+          'statusCode': 403,
+          'message': 'Account disabled',
+        };
       }
       if (lower.contains('rate') || lower.contains('too many')) {
         return {
@@ -418,8 +467,11 @@ class ApiService {
     );
     final verificationPending = result.data['verificationPending'] != false;
     final paymentAccessToken = result.data['paymentAccessToken']?.toString();
-    final paymentStatus = result.data['paymentStatus']?.toString().toUpperCase();
-    final paymentRequired = result.data['paymentRequired'] == true ||
+    final paymentStatus = result.data['paymentStatus']
+        ?.toString()
+        .toUpperCase();
+    final paymentRequired =
+        result.data['paymentRequired'] == true ||
         result.data['registrationPaymentRequired'] == true ||
         (paymentAccessToken != null &&
             paymentAccessToken.isNotEmpty &&
@@ -447,10 +499,10 @@ class ApiService {
       'organizationName': organizationName.trim(),
       'message': result.ok
           ? (paymentRequired
-              ? 'Registration successful. Complete the ₹500 registration payment to continue.'
-              : verificationPending
-                  ? 'Registration received. Confirm your email, then sign in.'
-                  : 'Your account has been registered.')
+                ? 'Registration successful. Complete the ₹500 registration payment to continue.'
+                : verificationPending
+                ? 'Registration received. Confirm your email, then sign in.'
+                : 'Your account has been registered.')
           : result.message,
     };
   }
@@ -458,14 +510,17 @@ class ApiService {
   Future<Map<String, dynamic>> createRegistrationPaymentOrder({
     String? paymentAccessToken,
   }) async {
-    final token = paymentAccessToken ??
+    final token =
+        paymentAccessToken ??
         await _secureStorage.readRegistrationPaymentToken();
-    final result =
-        await backend.createRegistrationPaymentOrder(paymentAccessToken: token);
+    final result = await backend.createRegistrationPaymentOrder(
+      paymentAccessToken: token,
+    );
     if (result.ok) {
       final refreshed = result.data['paymentAccessToken']?.toString();
       if (refreshed != null && refreshed.isNotEmpty) {
-        final email = result.data['email']?.toString() ??
+        final email =
+            result.data['email']?.toString() ??
             await _secureStorage.readRegistrationPaymentEmail() ??
             '';
         await _secureStorage.saveRegistrationPaymentToken(
@@ -489,12 +544,14 @@ class ApiService {
     required String razorpaySignature,
     String? paymentAccessToken,
   }) async {
-    final token = paymentAccessToken ??
+    final token =
+        paymentAccessToken ??
         await _secureStorage.readRegistrationPaymentToken();
     if (token == null || token.isEmpty) {
       return {
         'success': false,
-        'message': 'Missing payment session. Please restart registration payment.',
+        'message':
+            'Missing payment session. Please restart registration payment.',
       };
     }
     final result = await backend.verifyRegistrationPayment(
@@ -518,17 +575,20 @@ class ApiService {
   Future<Map<String, dynamic>> getRegistrationPaymentStatus({
     String? paymentAccessToken,
   }) async {
-    final token = paymentAccessToken ??
+    final token =
+        paymentAccessToken ??
         await _secureStorage.readRegistrationPaymentToken();
-    final result =
-        await backend.registrationPaymentStatus(paymentAccessToken: token);
+    final result = await backend.registrationPaymentStatus(
+      paymentAccessToken: token,
+    );
     // Production may not have deployed `/registration-payment/status` yet (HTML 404).
     // Soft-fail only when we are not holding a pending payment token:
     // - signed-out / no session → not required
     // - signed-in with org membership already → already past registration fee
     // Authenticated unpaid users with a paymentAccessToken must not be treated as paid.
     final hasPendingToken = token != null && token.isNotEmpty;
-    final endpointMissing = !result.ok &&
+    final endpointMissing =
+        !result.ok &&
         (result.statusCode == 404 ||
             result.statusCode == 501 ||
             result.statusCode == 503);
@@ -539,8 +599,7 @@ class ApiService {
         'registrationPaymentRequired': false,
         'status': hasOrg ? 'SUCCESS' : null,
         'statusCode': result.statusCode,
-        'message':
-            'Registration payment endpoint unavailable; treating as not required.',
+        'message': 'Registration payment endpoint unavailable; treating as not required.',
       };
     }
     final data = Map<String, dynamic>.from(result.data);
@@ -563,7 +622,8 @@ class ApiService {
     String? reason,
     String? paymentAccessToken,
   }) async {
-    final token = paymentAccessToken ??
+    final token =
+        paymentAccessToken ??
         await _secureStorage.readRegistrationPaymentToken();
     if (token == null || token.isEmpty) {
       return {'success': false, 'message': 'Missing payment session.'};
@@ -595,7 +655,10 @@ class ApiService {
     String success,
   ) async {
     if (!isSupabaseInitialized) {
-      return {'success': false, 'message': 'Authentication service is currently unavailable.'};
+      return {
+        'success': false,
+        'message': 'Authentication service is currently unavailable.',
+      };
     }
     try {
       await send();
@@ -603,7 +666,10 @@ class ApiService {
     } on AuthException catch (e) {
       return {'success': false, 'message': e.message};
     } catch (_) {
-      return {'success': false, 'message': 'The email could not be requested. Please try again.'};
+      return {
+        'success': false,
+        'message': 'The email could not be requested. Please try again.',
+      };
     }
   }
 
@@ -625,23 +691,29 @@ class ApiService {
   }) async {
     final clean = token.trim();
     if (clean.isEmpty || newPassword.isEmpty) {
-      return {'success': false, 'message': 'Reset token and new password are required.'};
+      return {
+        'success': false,
+        'message': 'Reset token and new password are required.',
+      };
     }
     if (isSupabaseInitialized) {
       try {
-        await supabase.auth.verifyOTP(
-          token: clean,
-          type: OtpType.recovery,
-        );
+        await supabase.auth.verifyOTP(token: clean, type: OtpType.recovery);
         await supabase.auth.updateUser(UserAttributes(password: newPassword));
-        return {'success': true, 'message': 'Password updated. You can sign in now.'};
+        return {
+          'success': true,
+          'message': 'Password updated. You can sign in now.',
+        };
       } on AuthException catch (e) {
         return {'success': false, 'message': e.message};
       } catch (_) {
         // Fall through to backend when Supabase recovery is unavailable.
       }
     }
-    final result = await backend.resetPassword(token: clean, newPassword: newPassword);
+    final result = await backend.resetPassword(
+      token: clean,
+      newPassword: newPassword,
+    );
     return {'success': result.ok, 'message': result.message};
   }
 
@@ -651,7 +723,10 @@ class ApiService {
     required String newPassword,
   }) async {
     if (currentPassword.isEmpty || newPassword.isEmpty) {
-      return {'success': false, 'message': 'Current and new password are required.'};
+      return {
+        'success': false,
+        'message': 'Current and new password are required.',
+      };
     }
     if (isSupabaseInitialized) {
       final email = _currentUser?.email ?? supabase.auth.currentUser?.email;
@@ -668,11 +743,17 @@ class ApiService {
       } on AuthException catch (e) {
         final lower = e.message.toLowerCase();
         if (lower.contains('invalid') || lower.contains('credentials')) {
-          return {'success': false, 'message': 'Current password is incorrect.'};
+          return {
+            'success': false,
+            'message': 'Current password is incorrect.',
+          };
         }
         return {'success': false, 'message': e.message};
       } catch (_) {
-        return {'success': false, 'message': 'Could not change password. Please try again.'};
+        return {
+          'success': false,
+          'message': 'Could not change password. Please try again.',
+        };
       }
     }
     final result = await backend.changePassword(
@@ -697,10 +778,8 @@ class ApiService {
   Future<void> logout() async {
     _logoutIntentional = true;
     // Keep unpaid registration payment session so the user can resume ₹500 pay.
-    final pendingPayToken =
-        await _secureStorage.readRegistrationPaymentToken();
-    final pendingPayEmail =
-        await _secureStorage.readRegistrationPaymentEmail();
+    final pendingPayToken = await _secureStorage.readRegistrationPaymentToken();
+    final pendingPayEmail = await _secureStorage.readRegistrationPaymentEmail();
     // Clear the encrypted backup first so signedOut listeners cannot restore it.
     try {
       await _secureStorage.clearAll();
@@ -808,19 +887,22 @@ class ApiService {
     final running = _membershipRefresh;
     if (running != null) return running;
     late final Future<MembershipLookup> future;
-    future = MembershipResolver(backend: backend).resolve(uid).then((lookup) async {
-      // Ignore a reply that arrives after sign-out or an account switch.
-      if (supabase.auth.currentUser?.id == uid) {
-        applyLookup(lookup);
-        final activeOrg = activeOrganizationId;
-        if (activeOrg != null && activeOrg.isNotEmpty) {
-          await refreshPermissionsForOrg(activeOrg);
-        }
-      }
-      return lookup;
-    }).whenComplete(() {
-      if (identical(_membershipRefresh, future)) _membershipRefresh = null;
-    });
+    future = MembershipResolver(backend: backend)
+        .resolve(uid)
+        .then((lookup) async {
+          // Ignore a reply that arrives after sign-out or an account switch.
+          if (supabase.auth.currentUser?.id == uid) {
+            applyLookup(lookup);
+            final activeOrg = activeOrganizationId;
+            if (activeOrg != null && activeOrg.isNotEmpty) {
+              await refreshPermissionsForOrg(activeOrg);
+            }
+          }
+          return lookup;
+        })
+        .whenComplete(() {
+          if (identical(_membershipRefresh, future)) _membershipRefresh = null;
+        });
     return _membershipRefresh = future;
   }
 
@@ -869,10 +951,12 @@ class ApiService {
       return;
     }
     final current = _currentUser?.organizationId;
-    _applyMembership(_memberships.firstWhere(
-      (m) => m.organizationId == current,
-      orElse: () => _memberships.first,
-    ));
+    _applyMembership(
+      _memberships.firstWhere(
+        (m) => m.organizationId == current,
+        orElse: () => _memberships.first,
+      ),
+    );
   }
 
   void _applyMembership(OrgMembership? m) {
@@ -943,7 +1027,8 @@ class ApiService {
 
   bool isModuleDisabled(String label) {
     final orgId = activeOrganizationId;
-    if (orgId != null && _disabledModulesByOrg[orgId]?.contains(label) == true) {
+    if (orgId != null &&
+        _disabledModulesByOrg[orgId]?.contains(label) == true) {
       return true;
     }
     if (orgId != null) {
@@ -1012,7 +1097,8 @@ class ApiService {
   }
 
   Future<Map<String, String>> _names(
-      Future<List<Map<String, dynamic>>?>? load) async {
+    Future<List<Map<String, dynamic>>?>? load,
+  ) async {
     final rows = await load ?? const [];
     return {for (final r in rows) '${r['id']}': '${r['name'] ?? ''}'};
   }
@@ -1030,8 +1116,14 @@ class ApiService {
         : (row['vendor_name'] == null ? null : {'name': row['vendor_name']});
     return {
       ...row,
-      if (project != null) ...{'project_name': project, 'projects': {'name': project}},
-      if (site != null) ...{'site_name': site, 'sites': {'name': site}},
+      if (project != null) ...{
+        'project_name': project,
+        'projects': {'name': project},
+      },
+      if (site != null) ...{
+        'site_name': site,
+        'sites': {'name': site},
+      },
       'vendors': ?vendor,
     }..remove('vendor');
   }
@@ -1073,7 +1165,8 @@ class ApiService {
   ) async {
     if (scopes.length > maxScopes) {
       throw UnknownFailure(
-          'Not totalled for more than $maxScopes $kind; use the web console.');
+        'Not totalled for more than $maxScopes $kind; use the web console.',
+      );
     }
     AppFailure? refused;
     var answered = 0;
@@ -1102,25 +1195,27 @@ class ApiService {
             : i + perScopeConcurrency,
       );
       try {
-        final batchResults = await Future.wait(batch.map((scope) async {
-          try {
-            final rows = await read(scope);
-            answered++;
-            return rows;
-          } on AppFailure catch (f) {
-            if (f.statusCode == 429 || f is RateLimitFailure) rethrow;
-            if (f.statusCode != 403 && f.statusCode != 404) rethrow;
-            refused = f;
-            return const <Map<String, dynamic>>[];
-          }
-        }));
+        final batchResults = await Future.wait(
+          batch.map((scope) async {
+            try {
+              final rows = await read(scope);
+              answered++;
+              return rows;
+            } on AppFailure catch (f) {
+              if (f.statusCode == 429 || f is RateLimitFailure) rethrow;
+              if (f.statusCode != 403 && f.statusCode != 404) rethrow;
+              refused = f;
+              return const <Map<String, dynamic>>[];
+            }
+          }),
+        );
         results.addAll(batchResults);
       } on AppFailure catch (f) {
-        if ((f.statusCode == 429 || f is RateLimitFailure) && !rateLimitRetried) {
+        if ((f.statusCode == 429 || f is RateLimitFailure) &&
+            !rateLimitRetried) {
           rateLimitRetried = true;
-          final wait = f.retryAfterSeconds ??
-              iris.rateLimitRetryAfterSeconds ??
-              15;
+          final wait =
+              f.retryAfterSeconds ?? iris.rateLimitRetryAfterSeconds ?? 15;
           await Future<void>.delayed(Duration(seconds: wait.clamp(1, 60)));
           i -= perScopeConcurrency; // retry this batch
           continue;
@@ -1146,14 +1241,23 @@ class ApiService {
   ]) {
     return _read(label, (_) async {
       final sites = await (_siteLoad ?? fetchLiveSites());
-      if (sites == null) throw const UnknownFailure('Sites could not be loaded.');
+      if (sites == null)
+        throw const UnknownFailure('Sites could not be loaded.');
       final projects = await _names(_projectLoad);
       final rows = await _perScope('sites', sites, (site) async {
-        final found = await iris.list('/sites/${site['id']}/$resource', key, query);
+        final found = await iris.list(
+          '/sites/${site['id']}/$resource',
+          key,
+          query,
+        );
         return [
           for (final r in found)
             _named(
-              {...r, 'site_id': site['id'], 'project_id': r['project_id'] ?? site['project_id']},
+              {
+                ...r,
+                'site_id': site['id'],
+                'project_id': r['project_id'] ?? site['project_id'],
+              },
               projects,
               {'${site['id']}': '${site['name'] ?? ''}'},
             ),
@@ -1178,11 +1282,18 @@ class ApiService {
       final wanted = projectIds == null
           ? projects
           : projects.where((p) => projectIds.contains(p['id'])).toList();
-      final capped = wanted.length > maxScopes ? wanted.sublist(0, maxScopes) : wanted;
+      final capped = wanted.length > maxScopes
+          ? wanted.sublist(0, maxScopes)
+          : wanted;
       final rows = await _perScope('Projects', capped, (project) async {
         try {
-          final found = await iris.list('/projects/${project['id']}/$resource', key);
-          return [for (final r in found) {...r, 'project_id': project['id']}];
+          final found = await iris.list(
+            '/projects/${project['id']}/$resource',
+            key,
+          );
+          return [
+            for (final r in found) {...r, 'project_id': project['id']},
+          ];
         } on AppFailure catch (f) {
           // Missing/forbidden Project resources are skipped; rate limits and
           // other failures must propagate so we stop the request storm.
@@ -1196,10 +1307,12 @@ class ApiService {
     });
   }
 
-  Future<List<Map<String, dynamic>>?> _loadProjects() => _projectLoad = _read(
-      'Projects', (orgId) async {
+  Future<List<Map<String, dynamic>>?> _loadProjects() =>
+      _projectLoad = _read('Projects', (orgId) async {
         try {
-          return await iris.list('/projects', 'Projects', {'organizationId': orgId});
+          return await iris.list('/projects', 'Projects', {
+            'organizationId': orgId,
+          });
         } catch (_) {
           // Direct Supabase fallback if Next.js API is rate-limited (429)
           try {
@@ -1221,7 +1334,9 @@ class ApiService {
 
   Future<List<Map<String, dynamic>>?> fetchLiveSites() =>
       _siteLoad = _read('Sites', (orgId) async {
-        final rows = await iris.list('/sites', 'sites', {'organizationId': orgId});
+        final rows = await iris.list('/sites', 'sites', {
+          'organizationId': orgId,
+        });
         final projects = await _names(_projectLoad);
         return [for (final r in rows) _named(r, projects, const {})];
       });
@@ -1233,8 +1348,10 @@ class ApiService {
 
   Future<List<ClientInvoice>?> fetchLiveClientInvoices() =>
       _read('Client invoices', (orgId) async {
-        final data = await iris.read('/organizations/$orgId/client-invoices',
-            const {'limit': '500'});
+        final data = await iris.read(
+          '/organizations/$orgId/client-invoices',
+          const {'limit': '500'},
+        );
         final map = data is Map ? data : const {};
         final rows = map['clientInvoices'];
         if (rows is! List) {
@@ -1249,34 +1366,54 @@ class ApiService {
           for (final r in rows)
             if (r is Map)
               ClientInvoice.fromJson(
-                  _named(IrisApi.toColumns(r), projects, const {})),
+                _named(IrisApi.toColumns(r), projects, const {}),
+              ),
         ];
       });
 
   Future<List<ProcurementItem>?> fetchLivePurchaseOrders() => _orgList(
-      'Purchase orders', 'purchase-orders', 'purchaseOrders',
-      ProcurementItem.fromJson,
-      paged: true);
+    'Purchase orders',
+    'purchase-orders',
+    'purchaseOrders',
+    ProcurementItem.fromJson,
+    paged: true,
+  );
 
   Future<List<VendorItem>?> fetchLiveVendors() async {
-    final vendors =
-        await _orgList('Vendors', 'vendors', 'vendors', VendorItem.fromJson);
+    final vendors = await _orgList(
+      'Vendors',
+      'vendors',
+      'vendors',
+      VendorItem.fromJson,
+    );
     return vendors
       ?..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
   Future<List<WagePayable>?> fetchLiveWagePayables() => _orgList(
-      'Wage payables', 'wage-payables', 'wagePayables', WagePayable.fromJson,
-      paged: true);
+    'Wage payables',
+    'wage-payables',
+    'wagePayables',
+    WagePayable.fromJson,
+    paged: true,
+  );
 
   Future<List<ClaimItem>?> fetchLiveClaims() => _orgList(
-      'Subcontractor claims', 'subcontractor-claims', 'claims', ClaimItem.fromJson,
-      paged: true);
+    'Subcontractor claims',
+    'subcontractor-claims',
+    'claims',
+    ClaimItem.fromJson,
+    paged: true,
+  );
 
-  Future<List<SubcontractorInvoice>?> fetchLiveSubcontractorInvoices() => _orgList(
-      'Subcontractor invoices', 'subcontractor-invoices', 'invoices',
-      SubcontractorInvoice.fromJson,
-      paged: true);
+  Future<List<SubcontractorInvoice>?> fetchLiveSubcontractorInvoices() =>
+      _orgList(
+        'Subcontractor invoices',
+        'subcontractor-invoices',
+        'invoices',
+        SubcontractorInvoice.fromJson,
+        paged: true,
+      );
 
   Future<List<SupplierBill>?> fetchLiveSupplierBills() =>
       _read('Supplier bills', (orgId) async {
@@ -1284,11 +1421,11 @@ class ApiService {
         final rawRows = data is List
             ? data
             : (data is Map
-                ? (data['supplierBills'] ??
-                    data['bills'] ??
-                    data['items'] ??
-                    data['data'])
-                : null);
+                  ? (data['supplierBills'] ??
+                        data['bills'] ??
+                        data['items'] ??
+                        data['data'])
+                  : null);
         if (rawRows is! List) {
           throw const UnknownFailure('The server sent an unexpected reply.');
         }
@@ -1308,12 +1445,12 @@ class ApiService {
         final rawRows = data is List
             ? data
             : (data is Map
-                ? (data['entries'] ??
-                    data['pettyCash'] ??
-                    data['pettyCashEntries'] ??
-                    data['items'] ??
-                    data['data'])
-                : null);
+                  ? (data['entries'] ??
+                        data['pettyCash'] ??
+                        data['pettyCashEntries'] ??
+                        data['items'] ??
+                        data['data'])
+                  : null);
         if (rawRows is! List) {
           throw const UnknownFailure('The server sent an unexpected reply.');
         }
@@ -1334,11 +1471,11 @@ class ApiService {
         final rawRows = data is List
             ? data
             : (data is Map
-                ? (data['payments'] ??
-                    data['settlements'] ??
-                    data['items'] ??
-                    data['data'])
-                : null);
+                  ? (data['payments'] ??
+                        data['settlements'] ??
+                        data['items'] ??
+                        data['data'])
+                  : null);
         if (rawRows is! List) {
           throw const UnknownFailure('The server sent an unexpected reply.');
         }
@@ -1426,8 +1563,11 @@ class ApiService {
           'paymentBasis': paymentBasis.trim(),
           'wageRate': wageRate,
           if (paymentBasis.trim() == 'daily') 'dailyRate': wageRate,
-          if (status != null && status.trim().isNotEmpty) 'status': status.trim(),
-          'projectId': (projectId != null && projectId.isNotEmpty) ? projectId : null,
+          if (status != null && status.trim().isNotEmpty)
+            'status': status.trim(),
+          'projectId': (projectId != null && projectId.isNotEmpty)
+              ? projectId
+              : null,
           'siteId': (siteId != null && siteId.isNotEmpty) ? siteId : null,
           'phone': cleanPhone.isNotEmpty ? cleanPhone : null,
           'emergencyContactName': emergencyContactName.trim().isNotEmpty
@@ -1456,21 +1596,32 @@ class ApiService {
 
   /// Today's attendance; the backend returns one day at a time.
   Future<List<AttendanceRecord>?> fetchLiveAttendance() => _perSite(
-      'Attendance', 'attendance', 'attendance', AttendanceRecord.fromJson,
-      {'date': DateTime.now().toIso8601String().split('T').first});
+    'Attendance',
+    'attendance',
+    'attendance',
+    AttendanceRecord.fromJson,
+    {'date': DateTime.now().toIso8601String().split('T').first},
+  );
 
   Future<List<ActivityRecord>?> fetchLiveActivities() =>
       _perSite('Activities', 'progress', 'activities', ActivityRecord.fromJson);
 
   Future<List<ProgressUpdate>?> fetchLiveProgressUpdates() => _perSite(
-      'Progress updates', 'progress', 'progressUpdates', ProgressUpdate.fromJson);
+    'Progress updates',
+    'progress',
+    'progressUpdates',
+    ProgressUpdate.fromJson,
+  );
 
   Future<List<IssueRecord>?> fetchLiveIssues() =>
       _perSite('Issues', 'issues', 'issues', IssueRecord.fromJson);
 
-  Future<List<InspectionRecord>?> fetchLiveInspections() =>
-      _perSite('Field inspections', 'inspections', 'inspections',
-          InspectionRecord.fromJson);
+  Future<List<InspectionRecord>?> fetchLiveInspections() => _perSite(
+    'Field inspections',
+    'inspections',
+    'inspections',
+    InspectionRecord.fromJson,
+  );
 
   Future<List<RfiRecord>?> fetchLiveRfis() =>
       _perSite('RFIs', 'rfis', 'rfis', RfiRecord.fromJson);
@@ -1480,9 +1631,15 @@ class ApiService {
 
   Future<List<MaterialItem>?> fetchLiveMaterials() async {
     final rows = await _perSite<Map<String, dynamic>>(
-        'Materials', 'materials/catalog', 'materials', (r) => r);
+      'Materials',
+      'materials/catalog',
+      'materials',
+      (r) => r,
+    );
     return rows
-        ?.map((r) => MaterialItem.fromJson({...r, 'quantity': r['current_stock']}))
+        ?.map(
+          (r) => MaterialItem.fromJson({...r, 'quantity': r['current_stock']}),
+        )
         .toList();
   }
 
@@ -1505,13 +1662,15 @@ class ApiService {
             if (singular == null &&
                 !data.containsKey('dailyReport') &&
                 !data.containsKey('daily_report')) {
-              final listed = data['reports'] ??
+              final listed =
+                  data['reports'] ??
                   data['dailyReports'] ??
                   data['items'] ??
                   data['data'];
               if (listed is! List) {
                 throw const UnknownFailure(
-                    'The server sent an unexpected reply.');
+                  'The server sent an unexpected reply.',
+                );
               }
               rawRows = listed;
             } else if (singular is Map) {
@@ -1540,17 +1699,27 @@ class ApiService {
         return rows.map(DailyReportRecord.fromJson).toList();
       });
 
-  Future<List<BudgetRecord>?> fetchLiveBudgets() => _unavailable('Budgets',
-      'Not loaded: requesting a budget from the backend can generate one.');
+  Future<List<BudgetRecord>?> fetchLiveBudgets() => _unavailable(
+    'Budgets',
+    'Not loaded: requesting a budget from the backend can generate one.',
+  );
 
   Future<List<ProjectArtifact>?> fetchLiveEstimates() => _perProject(
-      'Estimates', 'estimates', 'estimates', ProjectArtifact.fromJson);
+    'Estimates',
+    'estimates',
+    'estimates',
+    ProjectArtifact.fromJson,
+  );
 
   Future<List<ProjectArtifact>?> fetchLiveTakeoffs() =>
       _perProject('Takeoffs', 'takeoffs', 'takeoffs', ProjectArtifact.fromJson);
 
-  Future<List<ProjectArtifact>?> fetchLiveDocuments() =>
-      _perProject('Documents', 'documents', 'documents', ProjectArtifact.fromJson);
+  Future<List<ProjectArtifact>?> fetchLiveDocuments() => _perProject(
+    'Documents',
+    'documents',
+    'documents',
+    ProjectArtifact.fromJson,
+  );
 
   static const int maxDrawingFileBytes = 25 * 1024 * 1024;
 
@@ -1564,10 +1733,8 @@ class ApiService {
     String formatLabel,
     String detectedExt,
     String mimeType,
-  }) validateDrawingFileBytes(
-    String fileName,
-    List<int> bytes,
-  ) {
+  })
+  validateDrawingFileBytes(String fileName, List<int> bytes) {
     if (bytes.isEmpty) {
       return (
         valid: false,
@@ -1588,7 +1755,8 @@ class ApiService {
       );
     }
 
-    final isPdf = bytes.length >= 5 &&
+    final isPdf =
+        bytes.length >= 5 &&
         bytes[0] == 0x25 && // %
         bytes[1] == 0x50 && // P
         bytes[2] == 0x44 && // D
@@ -1604,7 +1772,8 @@ class ApiService {
       );
     }
 
-    final isPng = bytes.length >= 8 &&
+    final isPng =
+        bytes.length >= 8 &&
         bytes[0] == 0x89 &&
         bytes[1] == 0x50 &&
         bytes[2] == 0x4E &&
@@ -1623,7 +1792,8 @@ class ApiService {
       );
     }
 
-    final isJpeg = bytes.length >= 3 &&
+    final isJpeg =
+        bytes.length >= 3 &&
         bytes[0] == 0xFF &&
         bytes[1] == 0xD8 &&
         bytes[2] == 0xFF;
@@ -1638,7 +1808,8 @@ class ApiService {
     }
 
     // WEBP: RIFF....WEBP
-    final isWebp = bytes.length >= 12 &&
+    final isWebp =
+        bytes.length >= 12 &&
         bytes[0] == 0x52 && // R
         bytes[1] == 0x49 && // I
         bytes[2] == 0x46 && // F
@@ -1665,7 +1836,7 @@ class ApiService {
       error: ext.isEmpty
           ? 'Unsupported or corrupted file. Use PDF, PNG, JPG, JPEG, or WEBP.'
           : 'File content does not match a supported type (.$ext). '
-              'Use a real PDF, PNG, JPG, JPEG, or WEBP file.',
+                'Use a real PDF, PNG, JPG, JPEG, or WEBP file.',
       formatLabel: '',
       detectedExt: '',
       mimeType: '',
@@ -1673,7 +1844,9 @@ class ApiService {
   }
 
   static dio.DioMediaType _mediaTypeForFileName(String fileName) {
-    final ext = fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
+    final ext = fileName.contains('.')
+        ? fileName.split('.').last.toLowerCase()
+        : '';
     return switch (ext) {
       'pdf' => dio.DioMediaType('application', 'pdf'),
       'png' => dio.DioMediaType('image', 'png'),
@@ -1703,7 +1876,9 @@ class ApiService {
     final digest = sha256.convert(bytes).toString();
     if (digest == 'sha256-mock-hash' ||
         !RegExp(r'^[0-9a-f]{64}$').hasMatch(digest)) {
-      throw StateError('SHA-256 checksum generation produced an invalid digest.');
+      throw StateError(
+        'SHA-256 checksum generation produced an invalid digest.',
+      );
     }
     return digest;
   }
@@ -1829,8 +2004,7 @@ class ApiService {
       checksum = computeDrawingFileChecksum(payload);
     } catch (e, st) {
       debugPrint('[IRIS][upload] checksum failed: $e\n$st');
-      lastMutationError =
-          'Could not compute a valid file checksum. Please reselect the file and try again.';
+      lastMutationError = 'Could not compute a valid file checksum. Please reselect the file and try again.';
       return null;
     }
 
@@ -1840,7 +2014,7 @@ class ApiService {
       AppLogger.info(
         'ApiService',
         'Uploading "$fileName" as "$uploadName" (${payload.length} bytes, '
-        'mime=${validation.mimeType}, sha256=${checksum.substring(0, 8)}...)',
+            'mime=${validation.mimeType}, sha256=${checksum.substring(0, 8)}...)',
       );
 
       // Multipart fields: real SHA-256 first (aliases for backends that use
@@ -1870,15 +2044,14 @@ class ApiService {
       if (metaFields['checksum'] != checksum ||
           metaFields['checksum'] == 'sha256-mock-hash' ||
           !RegExp(r'^[0-9a-f]{64}$').hasMatch(metaFields['checksum']!)) {
-        lastMutationError =
-            'Could not prepare a valid file checksum. Please reselect the file and try again.';
+        lastMutationError = 'Could not prepare a valid file checksum. Please reselect the file and try again.';
         return null;
       }
 
       AppLogger.info(
         'ApiService',
         'Upload prepared name=$uploadName mime=${validation.mimeType} '
-        'byteLength=${payload.length} sha256=${checksum.substring(0, 8)}…',
+            'byteLength=${payload.length} sha256=${checksum.substring(0, 8)}…',
       );
 
       // Production/web: hand-built multipart body (proxy-safe). Test fakes keep Dio.
@@ -1971,9 +2144,7 @@ class ApiService {
 
     for (final e in fields.entries) {
       writeAscii('--$boundary\r\n');
-      writeAscii(
-        'Content-Disposition: form-data; name="${e.key}"\r\n\r\n',
-      );
+      writeAscii('Content-Disposition: form-data; name="${e.key}"\r\n\r\n');
       writeAscii('${e.value}\r\n');
     }
 
@@ -1998,17 +2169,16 @@ class ApiService {
     required Map<String, String> fields,
     void Function(double progress)? onProgress,
   }) async {
-    final base = AppConfig.fromEnvironment()
-        .effectiveApiBaseUrl
-        .replaceAll(RegExp(r'/+$'), '');
+    final base = AppConfig.fromEnvironment().effectiveApiBaseUrl.replaceAll(
+      RegExp(r'/+$'),
+      '',
+    );
     final uri = Uri.parse(
       '$base/api/v1/projects/${Uri.encodeComponent(projectId)}/documents',
-    ).replace(queryParameters: {
-      'checksum': checksum,
-      'sha256': checksum,
-    });
+    ).replace(queryParameters: {'checksum': checksum, 'sha256': checksum});
 
-    final token = (hasSupabaseSession
+    final token =
+        (hasSupabaseSession
             ? supabase.auth.currentSession?.accessToken
             : null) ??
         _authToken ??
@@ -2043,8 +2213,7 @@ class ApiService {
       request.headers['Authorization'] = 'Bearer $token';
     }
     request.headers['Accept'] = 'application/json';
-    request.headers['Content-Type'] =
-        'multipart/form-data; boundary=$boundary';
+    request.headers['Content-Type'] = 'multipart/form-data; boundary=$boundary';
     request.headers['Content-Length'] = '${body.length}';
     // Integrity backups if any hop drops multipart text fields.
     request.headers['X-File-SHA256'] = checksum;
@@ -2059,7 +2228,7 @@ class ApiService {
     AppLogger.info(
       'ApiService',
       'HTTP multipart upload → $uri '
-      '(checksum=${checksum.substring(0, 8)}..., fields=${fields.keys.join(",")})',
+          '(checksum=${checksum.substring(0, 8)}..., fields=${fields.keys.join(",")})',
     );
 
     final streamed = await request.send().timeout(const Duration(minutes: 2));
@@ -2122,7 +2291,8 @@ class ApiService {
     required String projectId,
     String? siteId,
   }) async {
-    final prompt = '''
+    final prompt =
+        '''
 You are verifying an uploaded construction drawing sheet. Return ONLY compact JSON
 (no markdown) with keys:
 documentType, title, documentNumber, revision, discipline, ProjectHints, siteHints,
@@ -2156,7 +2326,10 @@ status=${document.status}
   /// falling back to `GET /api/v1/projects/{projectId}/documents/{id}/download`.
   String documentDownloadUrl(ProjectArtifact doc) {
     final raw = doc.fileUrl.trim();
-    final base = AppConfig.fromEnvironment().effectiveApiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    final base = AppConfig.fromEnvironment().effectiveApiBaseUrl.replaceAll(
+      RegExp(r'/+$'),
+      '',
+    );
     if (raw.startsWith('http://') || raw.startsWith('https://')) {
       return raw;
     }
@@ -2217,19 +2390,31 @@ status=${document.status}
   }
 
   Future<List<BoqItemRecord>?> fetchLiveBoqItems(List<String> projectIds) =>
-      _perProject('BOQ items', 'boq', 'boqItems', BoqItemRecord.fromJson, projectIds);
+      _perProject(
+        'BOQ items',
+        'boq',
+        'boqItems',
+        BoqItemRecord.fromJson,
+        projectIds,
+      );
 
   /// The newest [auditLogWindow] entries.
   Future<List<AuditLogItem>?> fetchLiveAuditLogs() {
     _auditCount = null;
     return _read('Audit logs', (orgId) async {
-      final rows = await iris.list('/organizations/$orgId/audit-logs', 'entries',
-          const {'limit': '$auditLogWindow'});
+      final rows = await iris.list(
+        '/organizations/$orgId/audit-logs',
+        'entries',
+        const {'limit': '$auditLogWindow'},
+      );
       // Only a short page tells how many entries there are in all.
       if (rows.length < auditLogWindow) _auditCount = rows.length;
       return [
         for (final r in rows)
-          AuditLogItem.fromJson({...r, 'details': r['after'] ?? r['after_json']}),
+          AuditLogItem.fromJson({
+            ...r,
+            'details': r['after'] ?? r['after_json'],
+          }),
       ];
     });
   }
@@ -2239,7 +2424,8 @@ status=${document.status}
 
   // Invitations API cache, deduplication & 429 rate-limit backoff state
   static const Duration _invitationsCacheTtl = Duration(seconds: 60);
-  static const String _prefInvitationsCooldownKey = 'iris_invitations_rate_limit_until';
+  static const String _prefInvitationsCooldownKey =
+      'iris_invitations_rate_limit_until';
   Future<List<TeamInvitation>?>? _inFlightInvitations;
   List<TeamInvitation>? _cachedInvitations;
   String? _invitationsCachedOrgId;
@@ -2270,16 +2456,24 @@ status=${document.status}
   }
 
   void _recordInvitationsRateLimit(RateLimitFailure f) {
-    final expSeconds = math.min(300, 15 * math.pow(2, _invitationsBackoffAttempt).toInt());
+    final expSeconds = math.min(
+      300,
+      15 * math.pow(2, _invitationsBackoffAttempt).toInt(),
+    );
     final waitSeconds = f.retryAfterSeconds != null && f.retryAfterSeconds! > 0
         ? math.min(f.retryAfterSeconds!, 3600)
         : expSeconds;
     final until = DateTime.now().add(Duration(seconds: waitSeconds));
     _invitationsRateLimitedUntil = until;
     _invitationsBackoffAttempt = math.min(_invitationsBackoffAttempt + 1, 6);
-    SharedPreferences.getInstance().then((prefs) {
-      prefs.setInt(_prefInvitationsCooldownKey, until.millisecondsSinceEpoch);
-    }).catchError((_) {});
+    SharedPreferences.getInstance()
+        .then((prefs) {
+          prefs.setInt(
+            _prefInvitationsCooldownKey,
+            until.millisecondsSinceEpoch,
+          );
+        })
+        .catchError((_) {});
   }
 
   String _formatInvitationsCooldown() {
@@ -2320,7 +2514,9 @@ status=${document.status}
     });
   }
 
-  Future<List<TeamInvitation>?> _fetchInvitationsWithBackoff({bool force = false}) async {
+  Future<List<TeamInvitation>?> _fetchInvitationsWithBackoff({
+    bool force = false,
+  }) async {
     final orgId = await resolveOrganizationId();
     if (orgId == null) return null;
 
@@ -2336,7 +2532,8 @@ status=${document.status}
     await _ensureInvitationsCooldownLoaded();
 
     // Respect active HTTP 429 Retry-After / exponential backoff cooldown
-    if (_invitationsRateLimitedUntil != null && now.isBefore(_invitationsRateLimitedUntil!)) {
+    if (_invitationsRateLimitedUntil != null &&
+        now.isBefore(_invitationsRateLimitedUntil!)) {
       readErrors.remove('Invitations');
       return _cachedInvitations ?? <TeamInvitation>[];
     }
@@ -2351,7 +2548,10 @@ status=${document.status}
     }
 
     try {
-      final rows = await iris.list('/organizations/$orgId/invitations', 'invitations');
+      final rows = await iris.list(
+        '/organizations/$orgId/invitations',
+        'invitations',
+      );
       final list = [
         for (final r in rows)
           TeamInvitation.fromJson({
@@ -2376,7 +2576,10 @@ status=${document.status}
       readErrors.remove('Invitations');
       return _cachedInvitations ?? <TeamInvitation>[];
     } on AppFailure catch (f) {
-      AppLogger.warn('ApiService', 'Invitations read failed (${f.statusCode} ${f.code})');
+      AppLogger.warn(
+        'ApiService',
+        'Invitations read failed (${f.statusCode} ${f.code})',
+      );
       if (_cachedInvitations != null) {
         readErrors.remove('Invitations');
         return _cachedInvitations;
@@ -2421,7 +2624,8 @@ status=${document.status}
     try {
       final orgId = await resolveOrganizationId();
       if (orgId == null) {
-        lastMutationError = 'Sign in with an organization account to save changes.';
+        lastMutationError =
+            'Sign in with an organization account to save changes.';
         return false;
       }
       await run(orgId);
@@ -2429,12 +2633,17 @@ status=${document.status}
     } on InvalidWrite catch (e) {
       lastMutationError = e.message;
     } on RateLimitFailure catch (f) {
-      AppLogger.warn('ApiService', '$label rate-limited (${f.statusCode} ${f.code})');
+      AppLogger.warn(
+        'ApiService',
+        '$label rate-limited (${f.statusCode} ${f.code})',
+      );
       _recordInvitationsRateLimit(f);
       lastMutationError = _formatInvitationsCooldown();
     } on AppFailure catch (f) {
       AppLogger.warn('ApiService', '$label failed (${f.statusCode} ${f.code})');
-      if (f is NetworkFailure || f is ServerFailure || f.code == 'UNEXPECTED_RESPONSE') {
+      if (f is NetworkFailure ||
+          f is ServerFailure ||
+          f.code == 'UNEXPECTED_RESPONSE') {
         // The change may have been made before the reply was lost.
         lastMutationUnconfirmed = true;
         lastMutationError = 'No confirmation from the server. Check your connection and refresh before trying again.';
@@ -2452,87 +2661,99 @@ status=${document.status}
     return false;
   }
 
-  Future<bool> _post(String key, String label, String Function(String orgId) path,
-          Map<String, dynamic> Function(String orgId) body) =>
-      singleFlight(
-        key,
-        () => _write(label, (orgId) async {
-          await iris.send('POST', path(orgId), body(orgId));
-        }),
-      );
+  Future<bool> _post(
+    String key,
+    String label,
+    String Function(String orgId) path,
+    Map<String, dynamic> Function(String orgId) body,
+  ) => singleFlight(
+    key,
+    () => _write(label, (orgId) async {
+      await iris.send('POST', path(orgId), body(orgId));
+    }),
+  );
 
   Future<bool> createLiveProject(Project project) => _post(
-        'Project|${project.name}|${project.location}|${project.contractValue}',
-        'create Project',
-        (_) => '/projects',
-        (orgId) => ApiBodies.project(project, organizationId: orgId),
-      );
+    'Project|${project.name}|${project.location}|${project.contractValue}',
+    'create Project',
+    (_) => '/projects',
+    (orgId) => ApiBodies.project(project, organizationId: orgId),
+  );
 
   Future<bool> updateLiveProject(Project project) =>
       _write('update Project', (_) async {
-        await iris.send('PATCH', '/projects/${Uri.encodeComponent(project.id)}',
-            ApiBodies.projectUpdate(project));
+        await iris.send(
+          'PATCH',
+          '/projects/${Uri.encodeComponent(project.id)}',
+          ApiBodies.projectUpdate(project),
+        );
       });
 
   /// The backend archives the Project.
-  Future<bool> deleteLiveProject(String id) => _write('archive Project', (_) async {
+  Future<bool> deleteLiveProject(String id) =>
+      _write('archive Project', (_) async {
         await iris.send('DELETE', '/projects/${Uri.encodeComponent(id)}');
       });
 
   Future<bool> createLiveSite(SiteItem site) => _post(
-        'site|${site.projectId}|${site.name}|${site.location}',
-        'create site',
-        (_) => '/projects/${Uri.encodeComponent(site.projectId)}/sites',
-        (_) => ApiBodies.site(site),
-      );
+    'site|${site.projectId}|${site.name}|${site.location}',
+    'create site',
+    (_) => '/projects/${Uri.encodeComponent(site.projectId)}/sites',
+    (_) => ApiBodies.site(site),
+  );
 
   Future<bool> updateLiveSite(String id, Map<String, dynamic> updates) =>
       _write('update site', (_) async {
-        await iris.send('PATCH', '/sites/${Uri.encodeComponent(id)}',
-            ApiBodies.siteUpdate(updates));
+        await iris.send(
+          'PATCH',
+          '/sites/${Uri.encodeComponent(id)}',
+          ApiBodies.siteUpdate(updates),
+        );
       });
 
-  Future<bool> deleteLiveSite(String id) => _unsupported(
-      'Sites cannot be deleted. Mark the site inactive instead.');
+  Future<bool> deleteLiveSite(String id) =>
+      _unsupported('Sites cannot be deleted. Mark the site inactive instead.');
 
   Future<bool> createLiveClientInvoice(ClientInvoice invoice) => _post(
-        'invoice|${invoice.projectId}|${invoice.clientName}|${invoice.amount}',
-        'create client invoice',
-        (orgId) => '/organizations/$orgId/client-invoices',
-        (_) => ApiBodies.clientInvoice(invoice),
-      );
+    'invoice|${invoice.projectId}|${invoice.clientName}|${invoice.amount}',
+    'create client invoice',
+    (orgId) => '/organizations/$orgId/client-invoices',
+    (_) => ApiBodies.clientInvoice(invoice),
+  );
 
-  Future<bool> updateLiveClientInvoiceStatus(String id, String status,
-          {double? paidAmount}) =>
-      _unsupported('Record invoice payments in the web console.');
+  Future<bool> updateLiveClientInvoiceStatus(
+    String id,
+    String status, {
+    double? paidAmount,
+  }) => _unsupported('Record invoice payments in the web console.');
 
   Future<bool> createLiveSupplierBill(SupplierBill bill) => _post(
-        'supplier-bill|${bill.vendorId}|${bill.billNumber}|${bill.totalAmount}',
-        'record supplier bill',
-        (orgId) => '/organizations/$orgId/supplier-bills',
-        (_) => ApiBodies.supplierBill(bill),
-      );
+    'supplier-bill|${bill.vendorId}|${bill.billNumber}|${bill.totalAmount}',
+    'record supplier bill',
+    (orgId) => '/organizations/$orgId/supplier-bills',
+    (_) => ApiBodies.supplierBill(bill),
+  );
 
   Future<bool> createLivePettyCashEntry(PettyCashEntry entry) => _post(
-        'petty-cash|${entry.projectId}|${entry.siteId}|${entry.normalizedType}|${entry.title}|${entry.amount}',
-        'record float entry',
-        (orgId) => '/organizations/$orgId/petty-cash',
-        (_) => ApiBodies.pettyCashEntry(entry),
-      );
+    'petty-cash|${entry.projectId}|${entry.siteId}|${entry.normalizedType}|${entry.title}|${entry.amount}',
+    'record float entry',
+    (orgId) => '/organizations/$orgId/petty-cash',
+    (_) => ApiBodies.pettyCashEntry(entry),
+  );
 
   Future<bool> createLivePayment(PaymentRecord payment) => _post(
-        'payment|${payment.targetType}|${payment.targetId}|${payment.amount}',
-        'record payment',
-        (orgId) => '/organizations/$orgId/payments',
-        (_) => ApiBodies.paymentRecord(payment),
-      );
+    'payment|${payment.targetType}|${payment.targetId}|${payment.amount}',
+    'record payment',
+    (orgId) => '/organizations/$orgId/payments',
+    (_) => ApiBodies.paymentRecord(payment),
+  );
 
   Future<bool> createLivePurchaseOrder(ProcurementItem item) => _post(
-        'po|${item.projectId}|${item.vendorId}|${item.title}|${item.amount}',
-        'create purchase order',
-        (orgId) => '/organizations/$orgId/purchase-orders',
-        (_) => ApiBodies.purchaseOrder(item),
-      );
+    'po|${item.projectId}|${item.vendorId}|${item.title}|${item.amount}',
+    'create purchase order',
+    (orgId) => '/organizations/$orgId/purchase-orders',
+    (_) => ApiBodies.purchaseOrder(item),
+  );
 
   /// Only the steps the backend exposes: submit a draft, or close an order.
   Future<bool> updateLivePurchaseOrderStatus(String id, String status) {
@@ -2542,37 +2763,43 @@ status=${document.status}
       _ => null,
     };
     if (action == null) {
-      return _unsupported('Approve or reject purchase orders in the web console.');
+      return _unsupported(
+        'Approve or reject purchase orders in the web console.',
+      );
     }
     return _write('$action purchase order', (orgId) async {
-      await iris.send('POST',
-          '/organizations/$orgId/purchase-orders/${Uri.encodeComponent(id)}/$action', {});
+      await iris.send(
+        'POST',
+        '/organizations/$orgId/purchase-orders/${Uri.encodeComponent(id)}/$action',
+        {},
+      );
     });
   }
 
   Future<bool> createLiveVendor(VendorItem vendor) => _post(
-        'vendor|${vendor.name}|${vendor.gstin}',
-        'create vendor',
-        (orgId) => '/organizations/$orgId/vendors',
-        (_) => ApiBodies.vendor(vendor),
-      );
+    'vendor|${vendor.name}|${vendor.gstin}',
+    'create vendor',
+    (orgId) => '/organizations/$orgId/vendors',
+    (_) => ApiBodies.vendor(vendor),
+  );
 
   Future<bool> deleteLiveVendor(String id) => _unsupported(
-      'Vendors cannot be deleted. Set the vendor inactive in the web console.');
+    'Vendors cannot be deleted. Set the vendor inactive in the web console.',
+  );
 
   Future<bool> createLiveWagePayable(WagePayable payable) => _post(
-        'wage|${payable.workerId}|${payable.periodStart}|${payable.periodEnd}',
-        'create wage payable',
-        (orgId) => '/organizations/$orgId/wage-payables',
-        (_) => ApiBodies.wagePayable(payable),
-      );
+    'wage|${payable.workerId}|${payable.periodStart}|${payable.periodEnd}',
+    'create wage payable',
+    (orgId) => '/organizations/$orgId/wage-payables',
+    (_) => ApiBodies.wagePayable(payable),
+  );
 
   Future<bool> createLiveClaim(ClaimItem claim) => _post(
-        'claim|${claim.projectId}|${claim.vendorId}|${claim.title}|${claim.amount}',
-        'create claim',
-        (orgId) => '/organizations/$orgId/subcontractor-claims',
-        (_) => ApiBodies.claim(claim),
-      );
+    'claim|${claim.projectId}|${claim.vendorId}|${claim.title}|${claim.amount}',
+    'create claim',
+    (orgId) => '/organizations/$orgId/subcontractor-claims',
+    (_) => ApiBodies.claim(claim),
+  );
 
   /// Maps UI/legacy attendance status labels onto the API enum.
   static String mapAttendanceStatus(String raw) {
@@ -2606,26 +2833,25 @@ status=${document.status}
     String shift = '',
     String remarks = '',
     String status = 'present',
-  }) =>
-      _post(
-        'attendance|$siteId|$date|$trade|${contractor.trim()}|$workerCount|$hours',
-        'record headcount',
-        (_) => '/sites/${Uri.encodeComponent(siteId)}/attendance',
-        (orgId) => {
-          'organizationId': orgId,
-          if (projectId.isNotEmpty) 'projectId': projectId,
-          'trade': trade.trim(),
-          // Backend reads `count` (web QuickCapture). `workerCount` alone was ignored → always 1.
-          'count': workerCount,
-          'hours': hours,
-          'date': date,
-          'status': mapAttendanceStatus(status),
-          if (workerName.trim().isNotEmpty) 'workerName': workerName.trim(),
-          if (contractor.trim().isNotEmpty) 'contractor': contractor.trim(),
-          if (shift.trim().isNotEmpty) 'shift': shift.trim(),
-          if (remarks.trim().isNotEmpty) 'remarks': remarks.trim(),
-        },
-      );
+  }) => _post(
+    'attendance|$siteId|$date|$trade|${contractor.trim()}|$workerCount|$hours',
+    'record headcount',
+    (_) => '/sites/${Uri.encodeComponent(siteId)}/attendance',
+    (orgId) => {
+      'organizationId': orgId,
+      if (projectId.isNotEmpty) 'projectId': projectId,
+      'trade': trade.trim(),
+      // Backend reads `count` (web QuickCapture). `workerCount` alone was ignored → always 1.
+      'count': workerCount,
+      'hours': hours,
+      'date': date,
+      'status': mapAttendanceStatus(status),
+      if (workerName.trim().isNotEmpty) 'workerName': workerName.trim(),
+      if (contractor.trim().isNotEmpty) 'contractor': contractor.trim(),
+      if (shift.trim().isNotEmpty) 'shift': shift.trim(),
+      if (remarks.trim().isNotEmpty) 'remarks': remarks.trim(),
+    },
+  );
 
   Future<bool> updateSiteHeadcount(
     String siteId,
@@ -2639,33 +2865,34 @@ status=${document.status}
     String remarks = '',
     String workerName = '',
     String status = 'present',
-  }) =>
-      _write('update headcount', (_) async {
-        await iris.send(
-          'PATCH',
-          '/sites/${Uri.encodeComponent(siteId)}/attendance/${Uri.encodeComponent(recordId)}',
-          {
-            'trade': trade.trim(),
-            'count': workerCount,
-            'hours': hours,
-            'date': date,
-            'status': mapAttendanceStatus(status),
-            if (workerName.trim().isNotEmpty) 'workerName': workerName.trim(),
-            if (contractor.trim().isNotEmpty) 'contractor': contractor.trim(),
-            if (shift.trim().isNotEmpty) 'shift': shift.trim(),
-            if (remarks.trim().isNotEmpty) 'remarks': remarks.trim(),
-          },
-        );
-      });
+  }) => _write('update headcount', (_) async {
+    await iris.send(
+      'PATCH',
+      '/sites/${Uri.encodeComponent(siteId)}/attendance/${Uri.encodeComponent(recordId)}',
+      {
+        'trade': trade.trim(),
+        'count': workerCount,
+        'hours': hours,
+        'date': date,
+        'status': mapAttendanceStatus(status),
+        if (workerName.trim().isNotEmpty) 'workerName': workerName.trim(),
+        if (contractor.trim().isNotEmpty) 'contractor': contractor.trim(),
+        if (shift.trim().isNotEmpty) 'shift': shift.trim(),
+        if (remarks.trim().isNotEmpty) 'remarks': remarks.trim(),
+      },
+    );
+  });
 
-  Future<bool> deleteSiteHeadcount(String siteId, String recordId) =>
-      _write('delete headcount', (_) async {
-        await iris.send(
-          'DELETE',
-          '/sites/${Uri.encodeComponent(siteId)}/attendance/${Uri.encodeComponent(recordId)}',
-          const {},
-        );
-      });
+  Future<bool> deleteSiteHeadcount(
+    String siteId,
+    String recordId,
+  ) => _write('delete headcount', (_) async {
+    await iris.send(
+      'DELETE',
+      '/sites/${Uri.encodeComponent(siteId)}/attendance/${Uri.encodeComponent(recordId)}',
+      const {},
+    );
+  });
 
   Future<bool> recordSiteProgress(
     String siteId, {
@@ -2676,24 +2903,23 @@ status=${document.status}
     required String unit,
     String remarks = '',
     String? projectId,
-  }) =>
-      _post(
-        'progress|$siteId|$activityId|$quantity|${progressPercent ?? ''}',
-        'record progress update',
-        (_) => '/sites/${Uri.encodeComponent(siteId)}/progress',
-        (orgId) => {
-          'organizationId': orgId,
-          if (activityId.isNotEmpty) 'activityId': activityId,
-          if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
-          'activityName': activityName.trim(),
-          'quantity': quantity,
-          // Backend field is `percentComplete` (web QuickCapture).
-          'percentComplete': ?progressPercent,
-          if (unit.trim().isNotEmpty) 'unit': unit.trim(),
-          // Backend field is `note`.
-          if (remarks.trim().isNotEmpty) 'note': remarks.trim(),
-        },
-      );
+  }) => _post(
+    'progress|$siteId|$activityId|$quantity|${progressPercent ?? ''}',
+    'record progress update',
+    (_) => '/sites/${Uri.encodeComponent(siteId)}/progress',
+    (orgId) => {
+      'organizationId': orgId,
+      if (activityId.isNotEmpty) 'activityId': activityId,
+      if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
+      'activityName': activityName.trim(),
+      'quantity': quantity,
+      // Backend field is `percentComplete` (web QuickCapture).
+      'percentComplete': ?progressPercent,
+      if (unit.trim().isNotEmpty) 'unit': unit.trim(),
+      // Backend field is `note`.
+      if (remarks.trim().isNotEmpty) 'note': remarks.trim(),
+    },
+  );
 
   /// Uploads a delivery photo or note to the authorized site photos endpoint
   /// and returns the confirmed server reference (`id` and/or `url`).
@@ -2707,6 +2933,11 @@ status=${document.status}
     String? caption,
     double? latitude,
     double? longitude,
+    double? gpsAccuracyMeters,
+    double? distanceMeters,
+    String? sha256Hex,
+    String? verificationStatus,
+    bool? isMockLocation,
     DateTime? capturedAt,
     String? clientEventId,
     void Function(double progress)? onProgress,
@@ -2725,8 +2956,9 @@ status=${document.status}
         'safety',
         'work_progress',
       };
-      final safeCategory =
-          allowedCategories.contains(category) ? category : 'general';
+      final safeCategory = allowedCategories.contains(category)
+          ? category
+          : 'general';
       final stamp = (capturedAt ?? DateTime.now().toUtc()).toIso8601String();
       final eventId = (clientEventId == null || clientEventId.isEmpty)
           ? generateUuidV4()
@@ -2738,14 +2970,23 @@ status=${document.status}
           contentType: _mediaTypeForFileName(fileName),
         ),
         'category': safeCategory,
-        'title': (title == null || title.trim().isEmpty) ? 'Site Photo' : title.trim(),
-        if (caption != null && caption.trim().isNotEmpty) 'caption': caption.trim(),
+        'title': (title == null || title.trim().isEmpty)
+            ? 'Site Photo'
+            : title.trim(),
+        if (caption != null && caption.trim().isNotEmpty)
+          'caption': caption.trim(),
         'capturedAt': stamp,
         'captured_at': stamp,
         'clientEventId': eventId,
         'client_event_id': eventId,
         'latitude': ?latitude,
         'longitude': ?longitude,
+        'gpsAccuracyMeters': ?gpsAccuracyMeters,
+        'distanceMeters': ?distanceMeters,
+        if (sha256Hex != null && sha256Hex.isNotEmpty) 'sha256': sha256Hex,
+        if (verificationStatus != null && verificationStatus.isNotEmpty)
+          'verificationStatus': verificationStatus,
+        'isMockLocation': ?isMockLocation,
         if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
         if ((_currentUser?.organizationId ?? '').isNotEmpty)
           'organizationId': _currentUser!.organizationId,
@@ -2753,7 +2994,10 @@ status=${document.status}
       final data = await iris.uploadMultipart(
         '/sites/${Uri.encodeComponent(siteId)}/photos',
         formData,
-        extraHeaders: {'x-client-event-id': eventId, 'Idempotency-Key': eventId},
+        extraHeaders: {
+          'x-client-event-id': eventId,
+          'Idempotency-Key': eventId,
+        },
         onSendProgress: (sent, total) {
           if (total > 0 && onProgress != null) {
             onProgress((sent / total).clamp(0.0, 1.0));
@@ -2762,13 +3006,24 @@ status=${document.status}
       );
       if (data is Map) {
         final photo = data['photo'] is Map ? data['photo'] as Map : data;
-        final id = (photo['id'] ?? photo['photoId'] ?? photo['documentId'] ?? '').toString().trim();
-        final url = (photo['url'] ?? photo['publicUrl'] ?? photo['fileUrl'] ?? photo['storagePath'] ?? '').toString().trim();
+        final id =
+            (photo['id'] ?? photo['photoId'] ?? photo['documentId'] ?? '')
+                .toString()
+                .trim();
+        final url =
+            (photo['url'] ??
+                    photo['publicUrl'] ??
+                    photo['fileUrl'] ??
+                    photo['storagePath'] ??
+                    '')
+                .toString()
+                .trim();
         if (id.isNotEmpty || url.isNotEmpty) {
           return (id: id, url: url);
         }
       }
-      lastMutationError = 'Upload did not return a confirmed document reference.';
+      lastMutationError =
+          'Upload did not return a confirmed document reference.';
       return null;
     } on AppFailure catch (f) {
       lastMutationError = f.message;
@@ -2850,8 +3105,8 @@ status=${document.status}
     final adjustReason = reason.trim().isNotEmpty
         ? reason.trim()
         : (mappedType == 'adjust' && remarks.trim().isNotEmpty
-            ? remarks.trim()
-            : '');
+              ? remarks.trim()
+              : '');
     return _post(
       'material-tx|$siteId|$materialId|$mappedType|$quantity|${reference.trim()}',
       'record material transaction',
@@ -2918,56 +3173,60 @@ status=${document.status}
     required String description,
     String paymentMode = '',
     String paidTo = '',
-  }) =>
-      _write('update field expense', (_) async {
-        await iris.send(
-          'PATCH',
-          '/sites/${Uri.encodeComponent(siteId)}/expenses/${Uri.encodeComponent(expenseId)}',
-          {
-            'category': mapExpenseCategory(category),
-            'amount': amount,
-            'expenseDate': expenseDate,
-            'description': description.trim(),
-            if (paymentMode.trim().isNotEmpty) 'paymentMode': paymentMode.trim(),
-            if (paidTo.trim().isNotEmpty) 'paidTo': paidTo.trim(),
-          },
-        );
-      });
+  }) => _write('update field expense', (_) async {
+    await iris.send(
+      'PATCH',
+      '/sites/${Uri.encodeComponent(siteId)}/expenses/${Uri.encodeComponent(expenseId)}',
+      {
+        'category': mapExpenseCategory(category),
+        'amount': amount,
+        'expenseDate': expenseDate,
+        'description': description.trim(),
+        if (paymentMode.trim().isNotEmpty) 'paymentMode': paymentMode.trim(),
+        if (paidTo.trim().isNotEmpty) 'paidTo': paidTo.trim(),
+      },
+    );
+  });
 
   Future<bool> approveSiteExpense(
     String siteId,
     String expenseId, {
     required bool approve,
     String notes = '',
-  }) =>
-      _write(approve ? 'approve field expense' : 'reject field expense', (_) async {
-        await iris.send(
-          'POST',
-          '/sites/${Uri.encodeComponent(siteId)}/expenses/${Uri.encodeComponent(expenseId)}/approve',
-          {
-            'status': approve ? 'approved' : 'rejected',
-            if (notes.trim().isNotEmpty) 'notes': notes.trim(),
-          },
-        );
-      });
+  }) => _write(approve ? 'approve field expense' : 'reject field expense', (
+    _,
+  ) async {
+    await iris.send(
+      'POST',
+      '/sites/${Uri.encodeComponent(siteId)}/expenses/${Uri.encodeComponent(expenseId)}/approve',
+      {
+        'status': approve ? 'approved' : 'rejected',
+        if (notes.trim().isNotEmpty) 'notes': notes.trim(),
+      },
+    );
+  });
 
-  Future<bool> settleSiteExpense(String siteId, String expenseId) =>
-      _write('settle field expense', (_) async {
-        await iris.send(
-          'POST',
-          '/sites/${Uri.encodeComponent(siteId)}/expenses/${Uri.encodeComponent(expenseId)}/settle',
-          const {},
-        );
-      });
+  Future<bool> settleSiteExpense(
+    String siteId,
+    String expenseId,
+  ) => _write('settle field expense', (_) async {
+    await iris.send(
+      'POST',
+      '/sites/${Uri.encodeComponent(siteId)}/expenses/${Uri.encodeComponent(expenseId)}/settle',
+      const {},
+    );
+  });
 
-  Future<bool> deleteSiteExpense(String siteId, String expenseId) =>
-      _write('delete field expense', (_) async {
-        await iris.send(
-          'DELETE',
-          '/sites/${Uri.encodeComponent(siteId)}/expenses/${Uri.encodeComponent(expenseId)}',
-          const {},
-        );
-      });
+  Future<bool> deleteSiteExpense(
+    String siteId,
+    String expenseId,
+  ) => _write('delete field expense', (_) async {
+    await iris.send(
+      'DELETE',
+      '/sites/${Uri.encodeComponent(siteId)}/expenses/${Uri.encodeComponent(expenseId)}',
+      const {},
+    );
+  });
 
   Future<bool> recordSiteIssue(
     String siteId, {
@@ -2980,51 +3239,51 @@ status=${document.status}
     String peopleInvolved = '',
     String actionTaken = '',
     String? occurredAt,
-  }) =>
-      _post(
-        'site-issue|$siteId|$category|$title|$severity',
-        'report safety issue',
-        (_) => '/sites/${Uri.encodeComponent(siteId)}/issues',
-        (orgId) => {
-          'organizationId': orgId,
-          'category': category.trim(),
-          'title': title.trim(),
-          'description': description.trim(),
-          'severity': severity.toLowerCase(),
-          'status': status.trim().toLowerCase(),
-          if (location.trim().isNotEmpty) 'location': location.trim(),
-          if (peopleInvolved.trim().isNotEmpty)
-            'peopleInvolved': peopleInvolved.trim(),
-          if (actionTaken.trim().isNotEmpty) 'actionTaken': actionTaken.trim(),
-          if (occurredAt != null && occurredAt.isNotEmpty) 'occurredAt': occurredAt,
-        },
-      );
+  }) => _post(
+    'site-issue|$siteId|$category|$title|$severity',
+    'report safety issue',
+    (_) => '/sites/${Uri.encodeComponent(siteId)}/issues',
+    (orgId) => {
+      'organizationId': orgId,
+      'category': category.trim(),
+      'title': title.trim(),
+      'description': description.trim(),
+      'severity': severity.toLowerCase(),
+      'status': status.trim().toLowerCase(),
+      if (location.trim().isNotEmpty) 'location': location.trim(),
+      if (peopleInvolved.trim().isNotEmpty)
+        'peopleInvolved': peopleInvolved.trim(),
+      if (actionTaken.trim().isNotEmpty) 'actionTaken': actionTaken.trim(),
+      if (occurredAt != null && occurredAt.isNotEmpty) 'occurredAt': occurredAt,
+    },
+  );
 
   Future<bool> updateSiteIssueStatus(
     String siteId,
     String issueId, {
     required String status,
     String actionTaken = '',
-  }) =>
-      _write('update issue status', (_) async {
-        await iris.send(
-          'PATCH',
-          '/sites/${Uri.encodeComponent(siteId)}/issues/${Uri.encodeComponent(issueId)}',
-          {
-            'status': status.trim().toLowerCase(),
-            if (actionTaken.trim().isNotEmpty) 'actionTaken': actionTaken.trim(),
-          },
-        );
-      });
+  }) => _write('update issue status', (_) async {
+    await iris.send(
+      'PATCH',
+      '/sites/${Uri.encodeComponent(siteId)}/issues/${Uri.encodeComponent(issueId)}',
+      {
+        'status': status.trim().toLowerCase(),
+        if (actionTaken.trim().isNotEmpty) 'actionTaken': actionTaken.trim(),
+      },
+    );
+  });
 
-  Future<bool> deleteSiteIssue(String siteId, String issueId) =>
-      _write('delete safety issue', (_) async {
-        await iris.send(
-          'DELETE',
-          '/sites/${Uri.encodeComponent(siteId)}/issues/${Uri.encodeComponent(issueId)}',
-          const {},
-        );
-      });
+  Future<bool> deleteSiteIssue(
+    String siteId,
+    String issueId,
+  ) => _write('delete safety issue', (_) async {
+    await iris.send(
+      'DELETE',
+      '/sites/${Uri.encodeComponent(siteId)}/issues/${Uri.encodeComponent(issueId)}',
+      const {},
+    );
+  });
 
   /// Maps UI result labels onto API: passed | failed | conditional.
   static String mapInspectionResult(String raw) {
@@ -3057,28 +3316,27 @@ status=${document.status}
     String area = '',
     String inspector = '',
     List<Map<String, String>> checklist = const [],
-  }) =>
-      _post(
-        'site-inspection|$siteId|$category|$result|${observations.trim()}',
-        'record field inspection',
-        (_) => '/sites/${Uri.encodeComponent(siteId)}/inspections',
-        (orgId) => {
-          'organizationId': orgId,
-          if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
-          // Backend requires `inspectionType` (web QuickCapture).
-          'inspectionType': category.trim(),
-          'category': category.trim(),
-          'result': mapInspectionResult(result),
-          // Backend field is `notes`.
-          'notes': observations.trim(),
-          if (observations.trim().isNotEmpty) 'observations': observations.trim(),
-          if (correctiveAction.trim().isNotEmpty)
-            'correctiveAction': correctiveAction.trim(),
-          if (area.trim().isNotEmpty) 'area': area.trim(),
-          if (inspector.trim().isNotEmpty) 'inspector': inspector.trim(),
-          if (checklist.isNotEmpty) 'checklist': checklist,
-        },
-      );
+  }) => _post(
+    'site-inspection|$siteId|$category|$result|${observations.trim()}',
+    'record field inspection',
+    (_) => '/sites/${Uri.encodeComponent(siteId)}/inspections',
+    (orgId) => {
+      'organizationId': orgId,
+      if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
+      // Backend requires `inspectionType` (web QuickCapture).
+      'inspectionType': category.trim(),
+      'category': category.trim(),
+      'result': mapInspectionResult(result),
+      // Backend field is `notes`.
+      'notes': observations.trim(),
+      if (observations.trim().isNotEmpty) 'observations': observations.trim(),
+      if (correctiveAction.trim().isNotEmpty)
+        'correctiveAction': correctiveAction.trim(),
+      if (area.trim().isNotEmpty) 'area': area.trim(),
+      if (inspector.trim().isNotEmpty) 'inspector': inspector.trim(),
+      if (checklist.isNotEmpty) 'checklist': checklist,
+    },
+  );
 
   Future<bool> updateSiteInspection(
     String siteId,
@@ -3088,31 +3346,32 @@ status=${document.status}
     required String observations,
     String correctiveAction = '',
     String area = '',
-  }) =>
-      _write('update field inspection', (_) async {
-        await iris.send(
-          'PATCH',
-          '/sites/${Uri.encodeComponent(siteId)}/inspections/${Uri.encodeComponent(inspectionId)}',
-          {
-            'inspectionType': category.trim(),
-            'category': category.trim(),
-            'result': mapInspectionResult(result),
-            'notes': observations.trim(),
-            if (correctiveAction.trim().isNotEmpty)
-              'correctiveAction': correctiveAction.trim(),
-            if (area.trim().isNotEmpty) 'area': area.trim(),
-          },
-        );
-      });
+  }) => _write('update field inspection', (_) async {
+    await iris.send(
+      'PATCH',
+      '/sites/${Uri.encodeComponent(siteId)}/inspections/${Uri.encodeComponent(inspectionId)}',
+      {
+        'inspectionType': category.trim(),
+        'category': category.trim(),
+        'result': mapInspectionResult(result),
+        'notes': observations.trim(),
+        if (correctiveAction.trim().isNotEmpty)
+          'correctiveAction': correctiveAction.trim(),
+        if (area.trim().isNotEmpty) 'area': area.trim(),
+      },
+    );
+  });
 
-  Future<bool> deleteSiteInspection(String siteId, String inspectionId) =>
-      _write('delete field inspection', (_) async {
-        await iris.send(
-          'DELETE',
-          '/sites/${Uri.encodeComponent(siteId)}/inspections/${Uri.encodeComponent(inspectionId)}',
-          const {},
-        );
-      });
+  Future<bool> deleteSiteInspection(
+    String siteId,
+    String inspectionId,
+  ) => _write('delete field inspection', (_) async {
+    await iris.send(
+      'DELETE',
+      '/sites/${Uri.encodeComponent(siteId)}/inspections/${Uri.encodeComponent(inspectionId)}',
+      const {},
+    );
+  });
 
   Future<bool> updateSiteProgress(
     String siteId,
@@ -3123,39 +3382,42 @@ status=${document.status}
     double? progressPercent,
     required String unit,
     String remarks = '',
-  }) =>
-      _write('update progress', (_) async {
-        await iris.send(
-          'PATCH',
-          '/sites/${Uri.encodeComponent(siteId)}/progress/${Uri.encodeComponent(updateId)}',
-          {
-            if (activityId.isNotEmpty) 'activityId': activityId,
-            'activityName': activityName.trim(),
-            'quantity': quantity,
-            'percentComplete': ?progressPercent,
-            if (unit.trim().isNotEmpty) 'unit': unit.trim(),
-            if (remarks.trim().isNotEmpty) 'note': remarks.trim(),
-          },
-        );
-      });
+  }) => _write('update progress', (_) async {
+    await iris.send(
+      'PATCH',
+      '/sites/${Uri.encodeComponent(siteId)}/progress/${Uri.encodeComponent(updateId)}',
+      {
+        if (activityId.isNotEmpty) 'activityId': activityId,
+        'activityName': activityName.trim(),
+        'quantity': quantity,
+        'percentComplete': ?progressPercent,
+        if (unit.trim().isNotEmpty) 'unit': unit.trim(),
+        if (remarks.trim().isNotEmpty) 'note': remarks.trim(),
+      },
+    );
+  });
 
-  Future<bool> deleteSiteProgress(String siteId, String updateId) =>
-      _write('delete progress', (_) async {
-        await iris.send(
-          'DELETE',
-          '/sites/${Uri.encodeComponent(siteId)}/progress/${Uri.encodeComponent(updateId)}',
-          const {},
-        );
-      });
+  Future<bool> deleteSiteProgress(
+    String siteId,
+    String updateId,
+  ) => _write('delete progress', (_) async {
+    await iris.send(
+      'DELETE',
+      '/sites/${Uri.encodeComponent(siteId)}/progress/${Uri.encodeComponent(updateId)}',
+      const {},
+    );
+  });
 
-  Future<bool> deleteSiteMaterialTransaction(String siteId, String txId) =>
-      _write('delete material transaction', (_) async {
-        await iris.send(
-          'DELETE',
-          '/sites/${Uri.encodeComponent(siteId)}/materials/${Uri.encodeComponent(txId)}',
-          const {},
-        );
-      });
+  Future<bool> deleteSiteMaterialTransaction(
+    String siteId,
+    String txId,
+  ) => _write('delete material transaction', (_) async {
+    await iris.send(
+      'DELETE',
+      '/sites/${Uri.encodeComponent(siteId)}/materials/${Uri.encodeComponent(txId)}',
+      const {},
+    );
+  });
 
   Future<bool> commitDailyDiary(
     String siteId, {
@@ -3168,34 +3430,34 @@ status=${document.status}
     String? projectId,
     Map<String, List<String>>? sourceReferences,
     String content = '',
-  }) =>
-      _post(
-        'daily-diary-commit|$siteId|$reportDate',
-        'commit daily site diary',
-        (_) => '/sites/${Uri.encodeComponent(siteId)}/daily-reports/confirm',
-        (orgId) => {
-          'organizationId': orgId,
-          if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
-          // Backend confirm reads `date` (web QuickCapture).
-          'date': reportDate,
-          'reportDate': reportDate,
-          if (content.trim().isNotEmpty) 'content': content.trim(),
-          'workforcePresent': workforcePresent,
-          'completedTasks': completedTasks,
-          'totalTasks': totalTasks,
-          'activeIssues': activeIssues,
-          'materialStockAlerts': materialStockAlerts,
-          'committedAt': DateTime.now().toUtc().toIso8601String(),
-          if (_currentUser != null && _currentUser!.id.isNotEmpty)
-            'committedBy': _currentUser!.id,
-          if (sourceReferences != null && sourceReferences.isNotEmpty)
-            'sourceReferences': sourceReferences,
-        },
-      );
+  }) => _post(
+    'daily-diary-commit|$siteId|$reportDate',
+    'commit daily site diary',
+    (_) => '/sites/${Uri.encodeComponent(siteId)}/daily-reports/confirm',
+    (orgId) => {
+      'organizationId': orgId,
+      if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
+      // Backend confirm reads `date` (web QuickCapture).
+      'date': reportDate,
+      'reportDate': reportDate,
+      if (content.trim().isNotEmpty) 'content': content.trim(),
+      'workforcePresent': workforcePresent,
+      'completedTasks': completedTasks,
+      'totalTasks': totalTasks,
+      'activeIssues': activeIssues,
+      'materialStockAlerts': materialStockAlerts,
+      'committedAt': DateTime.now().toUtc().toIso8601String(),
+      if (_currentUser != null && _currentUser!.id.isNotEmpty)
+        'committedBy': _currentUser!.id,
+      if (sourceReferences != null && sourceReferences.isNotEmpty)
+        'sourceReferences': sourceReferences,
+    },
+  );
 
   /// Maps AI backend failures to safe user-facing copy (never secrets).
   static String mapAiQueryError(AppFailure failure) {
-    if (AppFailure.isUpstreamAiAuthFailure(failure) || failure.statusCode == 401) {
+    if (AppFailure.isUpstreamAiAuthFailure(failure) ||
+        failure.statusCode == 401) {
       return 'IRIS AI is temporarily unavailable because the AI service '
           'could not authenticate. Please try again later or contact your administrator.';
     }
@@ -3220,7 +3482,8 @@ status=${document.status}
       return 'IRIS AI could not complete that request. Please try again.';
     }
     // Never surface raw provider payloads that might echo key fragments.
-    if (msg.toLowerCase().contains('sk-') || msg.toLowerCase().contains('api key')) {
+    if (msg.toLowerCase().contains('sk-') ||
+        msg.toLowerCase().contains('api key')) {
       return 'IRIS AI is temporarily unavailable. Please try again later.';
     }
     return msg;
@@ -3270,14 +3533,20 @@ status=${document.status}
           );
           return _parseAiQueryResponse(retryData);
         } on AppFailure catch (retryFailure) {
-          AppLogger.warn('ApiService', 'AI query retry failed (${retryFailure.statusCode} ${retryFailure.code})');
+          AppLogger.warn(
+            'ApiService',
+            'AI query retry failed (${retryFailure.statusCode} ${retryFailure.code})',
+          );
           return (answer: '', source: '', error: mapAiQueryError(retryFailure));
         } catch (e) {
           AppLogger.warn('ApiService', 'AI query retry failed: $e');
           return (answer: '', source: '', error: mapAiQueryError(f));
         }
       }
-      AppLogger.warn('ApiService', 'AI query failed (${f.statusCode} ${f.code})');
+      AppLogger.warn(
+        'ApiService',
+        'AI query failed (${f.statusCode} ${f.code})',
+      );
       return (answer: '', source: '', error: mapAiQueryError(f));
     } catch (e) {
       AppLogger.warn('ApiService', 'AI query failed: $e');
@@ -3294,35 +3563,40 @@ status=${document.status}
     String? projectId,
     String? siteId,
     String? module,
-  }) =>
-      iris.send('POST', '/ai/query', {
-        'message': message,
-        if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
-        if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
-        if (module != null && module.isNotEmpty) 'module': module,
-      });
+  }) => iris.send('POST', '/ai/query', {
+    'message': message,
+    if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
+    if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
+    if (module != null && module.isNotEmpty) 'module': module,
+  });
 
-  ({String answer, String source, String? error}) _parseAiQueryResponse(dynamic data) {
+  ({String answer, String source, String? error}) _parseAiQueryResponse(
+    dynamic data,
+  ) {
     if (data is Map) {
       // Backend may wrap provider failures as a 200 with error fields — never
       // treat those as a successful AI answer.
-      final nestedError = (data['error'] ?? data['errorMessage'] ?? '').toString().trim();
+      final nestedError = (data['error'] ?? data['errorMessage'] ?? '')
+          .toString()
+          .trim();
       if (nestedError.isNotEmpty) {
         final synthetic = UnknownFailure(
           nestedError,
           statusCode: 502,
-          code: (data['code'] ?? data['errorCode'] ?? 'AI_PROVIDER_ERROR').toString(),
+          code: (data['code'] ?? data['errorCode'] ?? 'AI_PROVIDER_ERROR')
+              .toString(),
         );
         return (answer: '', source: '', error: mapAiQueryError(synthetic));
       }
-      final answer = (data['answer'] ??
-              data['reply'] ??
-              data['response'] ??
-              data['message'] ??
-              data['summary'] ??
-              '')
-          .toString()
-          .trim();
+      final answer =
+          (data['answer'] ??
+                  data['reply'] ??
+                  data['response'] ??
+                  data['message'] ??
+                  data['summary'] ??
+                  '')
+              .toString()
+              .trim();
       if (answer.isNotEmpty) {
         return (
           answer: answer,
@@ -3344,9 +3618,12 @@ status=${document.status}
     );
   }
 
-  static const _materialsOnWeb = 'Manage the material catalogue in the web console.';
-  Future<bool> createLiveMaterial(MaterialItem item) => _unsupported(_materialsOnWeb);
-  Future<bool> updateLiveMaterial(MaterialItem item) => _unsupported(_materialsOnWeb);
+  static const _materialsOnWeb =
+      'Manage the material catalogue in the web console.';
+  Future<bool> createLiveMaterial(MaterialItem item) =>
+      _unsupported(_materialsOnWeb);
+  Future<bool> updateLiveMaterial(MaterialItem item) =>
+      _unsupported(_materialsOnWeb);
   Future<bool> deleteLiveMaterial(String id) => _unsupported(_materialsOnWeb);
 
   /// The backend records its own audit entries for every API change.
@@ -3354,8 +3631,7 @@ status=${document.status}
     AuditLogItem item, {
     String? projectId,
     String? siteId,
-  }) async =>
-      false;
+  }) async => false;
 
   Future<bool> updateLiveMemberStatus(String empId, String newStatus) =>
       _unsupported('Change account access in the web console.');
@@ -3374,22 +3650,20 @@ status=${document.status}
 
     if (_invitationsRateLimitedUntil != null &&
         DateTime.now().isBefore(_invitationsRateLimitedUntil!)) {
-      return {
-        'success': false,
-        'message': _formatInvitationsCooldown(),
-      };
+      return {'success': false, 'message': _formatInvitationsCooldown()};
     }
 
     final ok = await singleFlight(
       'invite|$cleanEmail|$targetRole',
       () => _write('send invitation', (orgId) async {
-        final data = await iris.send('POST', '/organizations/$orgId/invitations', {
-          'email': cleanEmail,
-          'role': targetRole,
-          'projectId': ?projectId,
-        });
+        final data = await iris.send(
+          'POST',
+          '/organizations/$orgId/invitations',
+          {'email': cleanEmail, 'role': targetRole, 'projectId': ?projectId},
+        );
         final invitation = data is Map ? data['invitation'] : null;
-        emailFailed = invitation is Map && invitation['deliveryStatus'] == 'failed';
+        emailFailed =
+            invitation is Map && invitation['deliveryStatus'] == 'failed';
       }),
     );
 
@@ -3401,10 +3675,11 @@ status=${document.status}
     return {
       'success': ok,
       'message': !ok
-          ? (lastMutationError ?? 'Unable to send invitation. The server did not confirm.')
+          ? (lastMutationError ??
+                'Unable to send invitation. The server did not confirm.')
           : emailFailed
-              ? 'Invitation created, but the email could not be sent. Resend it.'
-              : 'Invitation sent to $cleanEmail.',
+          ? 'Invitation created, but the email could not be sent. Resend it.'
+          : 'Invitation sent to $cleanEmail.',
     };
   }
 
@@ -3412,28 +3687,32 @@ status=${document.status}
     await _ensureInvitationsCooldownLoaded();
     if (_invitationsRateLimitedUntil != null &&
         DateTime.now().isBefore(_invitationsRateLimitedUntil!)) {
-      return {
-        'success': false,
-        'message': _formatInvitationsCooldown(),
-      };
+      return {'success': false, 'message': _formatInvitationsCooldown()};
     }
     final ok = await _write('resend invitation', (orgId) async {
-      await iris.send('POST',
-          '/organizations/$orgId/invitations/${Uri.encodeComponent(id)}/resend', {});
+      await iris.send(
+        'POST',
+        '/organizations/$orgId/invitations/${Uri.encodeComponent(id)}/resend',
+        {},
+      );
     });
     if (ok) {
       _invalidateInvitationsCache();
     }
     return {
       'success': ok,
-      'message': ok ? 'Invitation sent again.' : (lastMutationError ?? 'Unable to resend invitation.'),
+      'message': ok
+          ? 'Invitation sent again.'
+          : (lastMutationError ?? 'Unable to resend invitation.'),
     };
   }
 
   Future<bool> revokeLiveInvitation(String id) async {
     final ok = await _write('cancel invitation', (orgId) async {
-      await iris.send('DELETE',
-          '/organizations/$orgId/invitations/${Uri.encodeComponent(id)}');
+      await iris.send(
+        'DELETE',
+        '/organizations/$orgId/invitations/${Uri.encodeComponent(id)}',
+      );
     });
     if (ok) {
       _invalidateInvitationsCache();
@@ -3441,16 +3720,23 @@ status=${document.status}
     return ok;
   }
 
-  Future<Map<String, dynamic>?> fetchProjectSpecifications(String projectId) async {
+  Future<Map<String, dynamic>?> fetchProjectSpecifications(
+    String projectId,
+  ) async {
     try {
-      final data = await iris.read('/projects/${Uri.encodeComponent(projectId)}/specifications');
+      final data = await iris.read(
+        '/projects/${Uri.encodeComponent(projectId)}/specifications',
+      );
       if (data is Map<String, dynamic>) {
         final spec = data['specifications'] ?? data['specification'] ?? data;
         if (spec is Map) return Map<String, dynamic>.from(spec);
       }
       return null;
     } on AppFailure catch (f) {
-      AppLogger.warn('ApiService', 'Specifications read failed (${f.statusCode} ${f.code})');
+      AppLogger.warn(
+        'ApiService',
+        'Specifications read failed (${f.statusCode} ${f.code})',
+      );
       return null;
     } catch (e) {
       AppLogger.warn('ApiService', 'Specifications read failed: $e');
@@ -3469,28 +3755,34 @@ status=${document.status}
       'status': approve ? 'approved' : 'draft',
     };
     Map<String, dynamic>? saved;
-    final ok = await _write(approve ? 'approve specifications' : 'save specifications draft', (_) async {
-      final path = '/projects/${Uri.encodeComponent(projectId)}/specifications';
-      Object? data;
-      try {
-        data = await iris.send('PUT', path, body);
-      } on AppFailure catch (f) {
-        if (f.statusCode == 405) {
-          data = await iris.send('POST', path, body);
-        } else {
-          rethrow;
+    final ok = await _write(
+      approve ? 'approve specifications' : 'save specifications draft',
+      (_) async {
+        final path =
+            '/projects/${Uri.encodeComponent(projectId)}/specifications';
+        Object? data;
+        try {
+          data = await iris.send('PUT', path, body);
+        } on AppFailure catch (f) {
+          if (f.statusCode == 405) {
+            data = await iris.send('POST', path, body);
+          } else {
+            rethrow;
+          }
         }
-      }
-      if (data is Map) {
-        final spec = data['specifications'] ?? data['specification'] ?? data;
-        if (spec is Map) saved = Map<String, dynamic>.from(spec);
-      }
-    });
+        if (data is Map) {
+          final spec = data['specifications'] ?? data['specification'] ?? data;
+          if (spec is Map) saved = Map<String, dynamic>.from(spec);
+        }
+      },
+    );
     return {
       'success': ok,
       'specifications': saved,
       'message': ok
-          ? (approve ? 'Specifications saved and approved.' : 'Specifications draft saved.')
+          ? (approve
+                ? 'Specifications saved and approved.'
+                : 'Specifications draft saved.')
           : (lastMutationError ?? 'Unable to save specifications.'),
     };
   }
@@ -3503,7 +3795,9 @@ status=${document.status}
       );
     }
     if (_currentUser != null) {
-      await _secureStorage.saveUserProfileJson(jsonEncode(_currentUser!.toJson()));
+      await _secureStorage.saveUserProfileJson(
+        jsonEncode(_currentUser!.toJson()),
+      );
     }
   }
 }
@@ -3548,12 +3842,12 @@ class DrawingAiVerification {
       error != null;
 
   factory DrawingAiVerification.failed(String message) => DrawingAiVerification(
-        ok: false,
-        validationStatus: 'failed',
-        confidence: 0,
-        rawAnswer: '',
-        error: message,
-      );
+    ok: false,
+    validationStatus: 'failed',
+    confidence: 0,
+    rawAnswer: '',
+    error: message,
+  );
 
   factory DrawingAiVerification.parse(String answer) {
     final trimmed = answer.trim();

@@ -1,4 +1,4 @@
-allZones {
+allprojects {
     repositories {
         google()
         mavenCentral()
@@ -6,19 +6,19 @@ allZones {
 }
 
 val newBuildDir: Directory =
-    rootZone.layout.buildDirectory
+    rootProject.layout.buildDirectory
         .dir("../../build")
         .get()
-rootZone.layout.buildDirectory.value(newBuildDir)
+rootProject.layout.buildDirectory.value(newBuildDir)
 
-subZones {
-    val newSubZoneBuildDir: Directory = newBuildDir.dir(Zone.name)
-    Zone.layout.buildDirectory.value(newSubZoneBuildDir)
+subprojects {
+    val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
+    project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
-subZones {
-    Zone.evaluationDependsOn(":app")
+subprojects {
+    project.evaluationDependsOn(":app")
 }
 
 tasks.register<Delete>("clean") {
-    delete(rootZone.layout.buildDirectory)
+    delete(rootProject.layout.buildDirectory)
 }
