@@ -1,0 +1,41 @@
+name: Build IRIS Mobile (Android APK & iOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build_android_apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iris-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  build_ios_unsigned:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: cd ios && pod install && cd ..
+      - run: flutter build ios --release --no-codesign
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa && zip -r Runner-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iris-ios-unsigned-ipa
+          path: build/ios/ipa/Runner-unsigned.ipa

@@ -1,0 +1,7 @@
+# Flutter only loads keys under `server:` (including proxy).
+# No fixed port — avoids errno 10048 when another Flutter process is still alive.
+server:
+  host: "127.0.0.1"
+  proxy:
+    - prefix: "/api/"
+      target: "https://hire-iris-ai.vercel.app/"
