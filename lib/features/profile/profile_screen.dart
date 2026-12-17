@@ -9,6 +9,7 @@ import '../../core/localization/app_localizations.dart';
 import '../../core/providers/app_state.dart';
 import '../../shared/components/sign_out_dialog.dart';
 import '../legal/legal_document_screen.dart';
+import '../lite/guided_tour/guided_tour_scope.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -232,6 +233,26 @@ class ProfileScreen extends StatelessWidget {
                         MapEntry('Support Email', 'info@infrys.com'),
                       ],
                     ),
+                  ),
+                  const Divider(height: 1, indent: 50),
+                  _buildMenuItem(
+                    icon: Icons.tour_outlined,
+                    title: 'Replay Guided Tour',
+                    subtitle: 'Interactive step-by-step app walkthrough',
+                    onTap: () {
+                      final tour = GuidedTourScope.maybeOf(context);
+                      if (tour == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Guided tour is available in the IRIS Lite workspace.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      tour.replayFullTour();
+                    },
                   ),
                   const Divider(height: 1, indent: 50),
                   _buildMenuItem(

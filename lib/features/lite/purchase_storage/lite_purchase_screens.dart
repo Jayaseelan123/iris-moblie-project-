@@ -8,6 +8,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_modules.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
@@ -328,6 +329,12 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
+                const IrisPageHeader(
+                  title: 'Purchase Management',
+                  description:
+                      'Track purchase records, approvals, and authorized spend by zone.',
+                ),
+                const SizedBox(height: 12),
                 if (_poDisabled)
                   Container(
                     margin: const EdgeInsets.only(bottom: 12),
@@ -348,35 +355,70 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
                       ),
                     ),
                   ),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
+                IrisStatRow(
                   children: [
-                    _KpiPill('Total Records', '${summary.totalCount}'),
-                    _KpiPill('Pending', '${summary.pendingCount}'),
-                    _KpiPill('Approved', '${summary.approvedCount}'),
-                    _KpiPill('Rejected', '${summary.rejectedCount}'),
-                    _KpiPill('Completed', '${summary.completedCount}'),
-                    _KpiPill(
-                      'Authorized Total',
-                      _fmtInr(summary.totalAuthorizedAmount),
+                    IrisStatCard(
+                      label: 'Total Records',
+                      value: '${summary.totalCount}',
+                      icon: Icons.receipt_long_outlined,
+                      background: AppColors.kpiProgressBg,
+                      foreground: AppColors.kpiProgress,
                     ),
-                    _KpiPill(
-                      'This Week',
-                      '${weekSummary.totalCount} (${_fmtInr(weekSummary.totalAuthorizedAmount)})',
+                    IrisStatCard(
+                      label: 'Pending',
+                      value: '${summary.pendingCount}',
+                      icon: Icons.hourglass_empty_rounded,
+                      background: AppColors.kpiWorkforceBg,
+                      foreground: AppColors.kpiWorkforce,
                     ),
-                    _KpiPill(
-                      'This Month',
-                      '${monthSummary.totalCount} (${_fmtInr(monthSummary.totalAuthorizedAmount)})',
+                    IrisStatCard(
+                      label: 'Approved',
+                      value: '${summary.approvedCount}',
+                      icon: Icons.check_circle_outline,
+                      background: AppColors.kpiActualBg,
+                      foreground: AppColors.kpiActual,
                     ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                IrisStatRow(
+                  children: [
+                    IrisStatCard(
+                      label: 'Rejected',
+                      value: '${summary.rejectedCount}',
+                      icon: Icons.cancel_outlined,
+                      background: AppColors.dangerBg,
+                      foreground: AppColors.danger,
+                    ),
+                    IrisStatCard(
+                      label: 'Completed',
+                      value: '${summary.completedCount}',
+                      icon: Icons.task_alt_outlined,
+                      background: AppColors.infoBg,
+                      foreground: AppColors.info,
+                    ),
+                    IrisStatCard(
+                      label: 'Authorized',
+                      value: _fmtInr(summary.totalAuthorizedAmount),
+                      icon: Icons.currency_rupee,
+                      background: AppColors.primaryLight,
+                      foreground: AppColors.primary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'This Week: ${weekSummary.totalCount} (${_fmtInr(weekSummary.totalAuthorizedAmount)}) · This Month: ${monthSummary.totalCount} (${_fmtInr(monthSummary.totalAuthorizedAmount)})',
+                  style: AppTokens.caption,
                 ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    OutlinedButton.icon(
+                    IrisSecondaryButton(
+                      label: 'Weekly Report',
+                      icon: Icons.date_range_outlined,
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => LitePurchaseWeeklyReportScreen(
@@ -384,10 +426,10 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
                           ),
                         ),
                       ),
-                      icon: const Icon(Icons.date_range_outlined, size: 18),
-                      label: const Text('Weekly Report'),
                     ),
-                    OutlinedButton.icon(
+                    IrisSecondaryButton(
+                      label: 'Monthly Report',
+                      icon: Icons.calendar_month_outlined,
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => LitePurchaseMonthlyReportScreen(
@@ -395,19 +437,18 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
                           ),
                         ),
                       ),
-                      icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                      label: const Text('Monthly Report'),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                IrisSearchBar(
                   controller: _searchCtrl,
+                  hintText: 'Search vendor, title, or reference…',
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search_rounded),
-                    hintText: 'Search vendor, title, or reference…',
-                  ),
+                  onClear: () {
+                    _searchCtrl.clear();
+                    setState(() {});
+                  },
                 ),
                 const SizedBox(height: 10),
                 Row(

@@ -137,7 +137,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0E382F),
+                      backgroundColor: const Color(0xFF075B43),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -169,9 +169,9 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
                 ),
                 child: TabBar(
                   controller: _tabController,
-                  indicatorColor: const Color(0xFF0E382F),
+                  indicatorColor: const Color(0xFF075B43),
                   indicatorWeight: 3,
-                  labelColor: const Color(0xFF0E382F),
+                  labelColor: const Color(0xFF075B43),
                   unselectedLabelColor: AppColors.textSecondary,
                   labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   onTap: (_) => setState(() {}),
@@ -286,7 +286,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
       body: bodyContent,
       floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
-        backgroundColor: const Color(0xFF0E382F),
+        backgroundColor: const Color(0xFF075B43),
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text(
           'Create Subcontractor Claim',
@@ -329,7 +329,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
             children: [
               _kpiBox('Certified Amount', state.has(DataSource.claims) ? formatInr(certifiedAmount) : '—', const Color(0xFF059669)),
               const SizedBox(width: 8),
-              _kpiBox('Total Retention', state.has(DataSource.claims) ? formatInr(totalRetention) : '—', const Color(0xFF0E382F)),
+              _kpiBox('Total Retention', state.has(DataSource.claims) ? formatInr(totalRetention) : '—', const Color(0xFF075B43)),
             ],
           ),
         ],
@@ -353,7 +353,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
           children: [
             _kpiBox('Outstanding', state.has(DataSource.subcontractorInvoices) ? formatInr(c.subcontractorOutstanding) : '—', const Color(0xFFD97706)),
             const SizedBox(width: 8),
-            _kpiBox('Partially Paid', state.display(DataSource.subcontractorInvoices, partialCount), const Color(0xFF0E382F)),
+            _kpiBox('Partially Paid', state.display(DataSource.subcontractorInvoices, partialCount), const Color(0xFF075B43)),
           ],
         ),
       ],
@@ -447,7 +447,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
             const SizedBox(height: 18),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0E382F),
+                backgroundColor: const Color(0xFF075B43),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -1124,7 +1124,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0E382F),
+                                  color: Color(0xFF075B43),
                                 ),
                               ),
                             ),
@@ -1199,7 +1199,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF0E382F),
+                                    color: Color(0xFF075B43),
                                   ),
                                 ),
                               ),
@@ -1209,7 +1209,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF0E382F),
+                                  color: Color(0xFF075B43),
                                 ),
                               ),
                             ],
@@ -1250,7 +1250,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -1359,7 +1359,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> with SingleTickerProviderSt
                                     ScaffoldMessenger.of(this.context)
                                         .showSnackBar(
                                       SnackBar(
-                                        backgroundColor: const Color(0xFF0E382F),
+                                        backgroundColor: const Color(0xFF075B43),
                                         content: Text(
                                           'Valuation claim "$clmNum" saved as draft.',
                                         ),

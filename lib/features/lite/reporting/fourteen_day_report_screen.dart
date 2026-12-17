@@ -6,6 +6,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import 'report_export_service.dart';
@@ -352,6 +353,13 @@ class _FourteenDayReportScreenState extends State<FourteenDayReportScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          IrisPageHeader(
+            eyebrow: 'Site Reporting',
+            title: '14 Days Report',
+            description:
+                'Organization: $orgName · Continuous 14-calendar-day site report workflow.',
+          ),
+          const SizedBox(height: 12),
           ReportingSectionCard(
             title: 'A. 14-Day Period & Scope',
             subtitle:
@@ -424,12 +432,12 @@ class _FourteenDayReportScreenState extends State<FourteenDayReportScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                OutlinedButton.icon(
+                IrisSecondaryButton(
+                  label:
+                      'Period: ${ReportingDateUtils.isoDate(_startDate)} → ${ReportingDateUtils.isoDate(_endDate)} ($days calendar days)',
+                  icon: Icons.date_range_outlined,
+                  expanded: true,
                   onPressed: _pickStartDate,
-                  icon: const Icon(Icons.date_range_outlined),
-                  label: Text(
-                    'Period: ${ReportingDateUtils.isoDate(_startDate)} → ${ReportingDateUtils.isoDate(_endDate)} ($days calendar days)',
-                  ),
                 ),
               ],
             ),
@@ -506,22 +514,22 @@ class _FourteenDayReportScreenState extends State<FourteenDayReportScreen> {
             runSpacing: 8,
             children: [
               if (_aggregated != null)
-                OutlinedButton.icon(
+                IrisSecondaryButton(
+                  label: 'Preview & Export',
+                  icon: Icons.picture_as_pdf_outlined,
                   onPressed: () => _openPreview(state, perms),
-                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                  label: const Text('Preview & Export'),
                 ),
               if (perms.canCreateOrEdit)
-                OutlinedButton(
+                IrisSecondaryButton(
+                  label: 'Save Draft',
                   onPressed: _saving
                       ? null
                       : () => _saveOrSubmit(submit: false),
-                  child: const Text('Save Draft'),
                 ),
               if (perms.canSubmit)
-                FilledButton(
+                IrisPrimaryButton(
+                  label: _saving ? 'Submitting…' : 'Submit 14-Day Report',
                   onPressed: _saving ? null : () => _saveOrSubmit(submit: true),
-                  child: Text(_saving ? 'Submitting…' : 'Submit 14-Day Report'),
                 ),
             ],
           ),

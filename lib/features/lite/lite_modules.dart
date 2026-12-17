@@ -6,6 +6,7 @@ import 'lite_persona.dart';
 /// unauthorized modules via nav, search, or deep links.
 enum LiteModule {
   overview,
+  operations,
   projects,
   sites,
   team,
@@ -16,6 +17,7 @@ enum LiteModule {
   headcount,
   cementRegister,
   dailySummary,
+  siteChecks,
   learning,
   calculators,
   notifications,
@@ -31,6 +33,7 @@ enum LiteModule {
 extension LiteModuleUi on LiteModule {
   String get label => switch (this) {
     LiteModule.overview => 'Overview',
+    LiteModule.operations => 'Operations',
     LiteModule.projects => 'Zones',
     LiteModule.sites => 'Sites',
     LiteModule.team => 'Team',
@@ -41,6 +44,7 @@ extension LiteModuleUi on LiteModule {
     LiteModule.headcount => 'Headcount',
     LiteModule.cementRegister => 'Cement Register',
     LiteModule.dailySummary => 'Daily Summary',
+    LiteModule.siteChecks => 'Site Checks',
     LiteModule.learning => 'Learning',
     LiteModule.calculators => 'Calculators',
     LiteModule.notifications => 'Notifications',
@@ -55,6 +59,7 @@ extension LiteModuleUi on LiteModule {
 
   IconData get icon => switch (this) {
     LiteModule.overview => Icons.dashboard_rounded,
+    LiteModule.operations => Icons.construction_outlined,
     LiteModule.projects => Icons.business_center_outlined,
     LiteModule.sites => Icons.domain_rounded,
     LiteModule.team => Icons.groups_outlined,
@@ -65,6 +70,7 @@ extension LiteModuleUi on LiteModule {
     LiteModule.headcount => Icons.groups_2_outlined,
     LiteModule.cementRegister => Icons.inventory_2_outlined,
     LiteModule.dailySummary => Icons.summarize_outlined,
+    LiteModule.siteChecks => Icons.checklist_rtl_outlined,
     LiteModule.learning => Icons.school_outlined,
     LiteModule.calculators => Icons.calculate_outlined,
     LiteModule.notifications => Icons.notifications_outlined,
@@ -88,6 +94,7 @@ extension LiteModuleUi on LiteModule {
     LiteModule.overview => 'Home',
     LiteModule.dailyLogs || LiteModule.dailySummary => 'Daily Log',
     LiteModule.weeklyReports => 'Reports',
+    LiteModule.siteChecks => 'Checks',
     LiteModule.settings => 'Profile',
     _ => label,
   };
@@ -101,6 +108,7 @@ class LiteModuleCatalog {
       case LitePersona.organizationAdmin:
         return const [
           LiteModule.overview,
+          LiteModule.operations,
           LiteModule.projects,
           LiteModule.sites,
           LiteModule.team,
@@ -137,6 +145,7 @@ class LiteModuleCatalog {
       case LitePersona.projectManager:
         return const [
           LiteModule.overview,
+          LiteModule.operations,
           LiteModule.projects,
           LiteModule.sites,
           LiteModule.team,
@@ -171,11 +180,14 @@ class LiteModuleCatalog {
       case LitePersona.siteEngineer:
         return const [
           LiteModule.overview,
+          LiteModule.projects,
           LiteModule.sites,
+          LiteModule.siteChecks,
           LiteModule.headcount,
           LiteModule.cementRegister,
           LiteModule.dailySummary,
           LiteModule.drawings,
+          LiteModule.weeklyReports,
           LiteModule.learning,
           LiteModule.calculators,
           LiteModule.notifications,
@@ -225,9 +237,9 @@ class LiteModuleCatalog {
       case LitePersona.siteEngineer:
         return const [
           LiteModule.overview,
+          LiteModule.siteChecks,
           LiteModule.dailySummary,
           LiteModule.drawings,
-          LiteModule.learning,
           LiteModule.settings,
         ];
     }

@@ -139,7 +139,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 height: 48,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0E382F),
+                    backgroundColor: const Color(0xFF075B43),
                     foregroundColor: Colors.white,
                   ),
                   onPressed: _submitting ? null : _submit,

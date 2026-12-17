@@ -6,6 +6,9 @@ import '../../core/auth/rbac_permissions.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/providers/app_state.dart';
 import '../../shared/design_system/app_tokens.dart';
+import 'design_system/iris_lite_ui.dart';
+import 'guided_tour/contextual_help_button.dart';
+import 'guided_tour/guided_tour_targets.dart';
 import 'lite_modules.dart';
 import 'lite_persona.dart';
 import 'lite_sidebar_drawer.dart';
@@ -21,6 +24,8 @@ class LiteScaffold extends StatelessWidget {
     this.actions,
     this.floatingActionButton,
     this.onRefresh,
+    this.helpId,
+    this.showModuleGuide = true,
   });
 
   final LitePersona persona;
@@ -31,10 +36,14 @@ class LiteScaffold extends StatelessWidget {
   final List<Widget>? actions;
   final Widget? floatingActionButton;
   final Future<void> Function()? onRefresh;
+  final String? helpId;
+  final bool showModuleGuide;
 
   static LiteModule _inferActiveModule(String title) {
     final lower = title.toLowerCase();
-    if (lower.contains('Zone')) return LiteModule.projects;
+    if (lower.contains('zone') || lower.contains('project')) {
+      return LiteModule.projects;
+    }
     if (lower.contains('drawing')) return LiteModule.drawings;
     if (lower.contains('daily')) return LiteModule.dailyLogs;
     if (lower.contains('weekly')) return LiteModule.weeklyReports;
@@ -76,6 +85,13 @@ class LiteScaffold extends StatelessWidget {
       ),
     );
 
+    final guideAction = showModuleGuide
+        ? ContextualHelpButton(
+            helpId: helpId,
+            module: resolvedActive,
+          )
+        : null;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: (showBackButton || isWidePersistent)
@@ -84,22 +100,23 @@ class LiteScaffold extends StatelessWidget {
               persona: persona,
               activeModule: resolvedActive,
             ),
-      appBar: AppBar(
-        leading: showBackButton ? const BackButton() : null,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                style: const TextStyle(
-                    fontSize: 17, fontWeight: FontWeight.w700)),
-            Text(persona.title,
-                style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary)),
-          ],
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight + 4),
+        child: KeyedSubtree(
+          key: showBackButton
+              ? null
+              : GuidedTourTargets.screenHeader(resolvedActive),
+          child: IrisAppHeader(
+            title: title,
+            subtitle: persona.title,
+            leading: showBackButton ? const BackButton() : null,
+            automaticallyImplyLeading: !showBackButton,
+            actions: [
+              ?guideAction,
+              ...?actions,
+            ],
+          ),
         ),
-        actions: actions,
       ),
       floatingActionButton: floatingActionButton,
       body: isWidePersistent
@@ -157,11 +174,7 @@ class LiteStateView extends StatelessWidget {
                 Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    border: Border.all(color: AppColors.border),
-                  ),
+                  decoration: IrisCardDecoration.surface(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -205,9 +218,9 @@ class LiteStateView extends StatelessWidget {
             if (onRetry != null) ...[
               const SizedBox(height: 16),
               Center(
-                child: FilledButton(
+                child: IrisPrimaryButton(
+                  label: 'Retry',
                   onPressed: onRetry,
-                  child: const Text('Retry'),
                 ),
               ),
             ],
@@ -230,6 +243,13 @@ class LiteModuleGrid extends StatelessWidget {
   final void Function(LiteModule module) onOpen;
   final Set<LiteModule> exclude;
 
+  static const _tileColors = [
+    (AppColors.kpiProgressBg, AppColors.kpiProgress),
+    (AppColors.kpiActualBg, AppColors.kpiActual),
+    (AppColors.kpiWorkforceBg, AppColors.kpiWorkforce),
+    (AppColors.primaryLight, AppColors.primary),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
@@ -249,10 +269,11 @@ class LiteModuleGrid extends StatelessWidget {
         crossAxisCount: 2,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 1.25,
+        childAspectRatio: 1.35,
       ),
       itemBuilder: (context, index) {
         final module = modules[index];
+        final colors = _tileColors[index % _tileColors.length];
         return Material(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppTokens.radiusMd),
@@ -260,23 +281,20 @@ class LiteModuleGrid extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTokens.radiusMd),
             onTap: () => onOpen(module),
             child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                border: Border.all(color: AppColors.border),
-              ),
+              padding: const EdgeInsets.all(14),
+              decoration: IrisCardDecoration.surface(elevated: true),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(10),
+                      color: colors.$1,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(module.icon, color: AppColors.primary, size: 20),
+                    child: Icon(module.icon, color: colors.$2, size: 20),
                   ),
                   Flexible(
                     child: Text(
@@ -307,39 +325,32 @@ class LiteKpiChip extends StatelessWidget {
     required this.label,
     required this.value,
     this.color = AppColors.primary,
+    this.background,
+    this.icon,
   });
 
   final String label;
   final String value;
   final Color color;
+  final Color? background;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label,
-                style: AppTokens.caption.copyWith(fontSize: 11)),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
+    final bg = background ??
+        (color == AppColors.kpiActual
+            ? AppColors.kpiActualBg
+            : color == AppColors.kpiWorkforce || color == AppColors.amber
+                ? AppColors.kpiWorkforceBg
+                : color == AppColors.info || color == AppColors.inProgress
+                    ? AppColors.kpiActualBg
+                    : AppColors.kpiProgressBg);
+    return IrisStatCard(
+      label: label,
+      value: value,
+      icon: icon,
+      background: bg,
+      foreground: color,
     );
   }
 }

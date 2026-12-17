@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import 'civil_calculator_engine.dart';
@@ -22,28 +23,11 @@ class OrgAdminCalculatorsView extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppTokens.md),
           children: const [
-            Text(
-              'Deterministic Pure Math · Zero AI',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-                letterSpacing: 0.4,
-              ),
-            ),
-            SizedBox(height: 4),
-            Text(
-              'Civil Engineering Calculators',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            SizedBox(height: 6),
-            Text(
-              'Instant IS-standard formulas computed locally on-device with zero credits or latency.',
-              style: AppTokens.caption,
+            IrisPageHeader(
+              eyebrow: 'Deterministic Pure Math · Zero AI',
+              title: 'Civil Engineering Calculators',
+              description:
+                  'Instant IS-standard formulas computed locally on-device with zero credits or latency.',
             ),
             SizedBox(height: 16),
             _RebarSectionCard(),
@@ -77,13 +61,7 @@ class _CalcSectionShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -102,22 +80,7 @@ class _CalcSectionShell extends StatelessWidget {
               ),
               if (badge != null) ...[
                 const SizedBox(width: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    badge!,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
+                IrisStatusBadge(label: badge!, tone: IrisBadgeTone.neutral),
               ],
             ],
           ),

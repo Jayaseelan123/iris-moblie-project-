@@ -123,10 +123,10 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
         elevation: 0.5,
         actions: [
           TextButton.icon(
-            icon: const Icon(Icons.assessment_outlined, size: 16, color: Color(0xFF0E382F)),
+            icon: const Icon(Icons.assessment_outlined, size: 16, color: Color(0xFF075B43)),
             label: const Text(
               'Daily Report',
-              style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0E382F), fontSize: 12),
+              style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF075B43), fontSize: 12),
             ),
             onPressed: () {
               Navigator.push(
@@ -504,7 +504,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                         ),
                       ),
                       selected: isSel,
-                      selectedColor: const Color(0xFF0E382F),
+                      selectedColor: const Color(0xFF075B43),
                       backgroundColor: Colors.white,
                       onSelected: (val) {
                         if (val) setState(() => _selectedPhotoFilter = filter);
@@ -984,7 +984,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                           flex: 2,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0E382F),
+                              backgroundColor: const Color(0xFF075B43),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1064,7 +1064,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                                       if (ctx.mounted) Navigator.pop(ctx);
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
-                                          backgroundColor: const Color(0xFF0E382F),
+                                          backgroundColor: const Color(0xFF075B43),
                                           content: Text('Recorded $workerCount $selectedTrade workers ($hours hrs).'),
                                         ),
                                       );
@@ -1315,7 +1315,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                             flex: 2,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0E382F),
+                                backgroundColor: const Color(0xFF075B43),
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1377,7 +1377,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                                         if (ctx.mounted) Navigator.pop(ctx);
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(
-                                            backgroundColor: const Color(0xFF0E382F),
+                                            backgroundColor: const Color(0xFF075B43),
                                             content: Text(
                                               'Recorded $qty${unitLabel.isNotEmpty ? ' $unitLabel' : ''} for ${selectedActivity.name}.',
                                             ),
@@ -1599,7 +1599,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: selectedAttachment != null
-                                ? const Color(0xFF0E382F)
+                                ? const Color(0xFF075B43)
                                 : const Color(0xFFCBD5E1),
                           ),
                         ),
@@ -1659,7 +1659,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                                           ),
                                           child: const Icon(
                                             Icons.description_outlined,
-                                            color: Color(0xFF0E382F),
+                                            color: Color(0xFF075B43),
                                           ),
                                         ),
                                       const SizedBox(width: 10),
@@ -1715,7 +1715,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                                     LinearProgressIndicator(
                                       value: uploadProgress > 0 ? uploadProgress : null,
                                       backgroundColor: const Color(0xFFE2E8F0),
-                                      color: const Color(0xFF0E382F),
+                                      color: const Color(0xFF075B43),
                                     ),
                                   ],
                                 ],
@@ -1924,7 +1924,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                             flex: 2,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0E382F),
+                                backgroundColor: const Color(0xFF075B43),
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -2025,7 +2025,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                                         if (ctx.mounted) Navigator.pop(ctx);
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(
-                                            backgroundColor: const Color(0xFF0E382F),
+                                            backgroundColor: const Color(0xFF075B43),
                                             content: Text(
                                               'Recorded ${txType.toUpperCase()} of $qty${unitLabel.isNotEmpty ? ' $unitLabel' : ''} (${selectedMaterial.name}).',
                                             ),
@@ -2263,7 +2263,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                           flex: 2,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0E382F),
+                              backgroundColor: const Color(0xFF075B43),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -2317,7 +2317,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                                       if (ctx.mounted) Navigator.pop(ctx);
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
-                                          backgroundColor: const Color(0xFF0E382F),
+                                          backgroundColor: const Color(0xFF075B43),
                                           content: Text('Logged field expense of ₹${amount.toStringAsFixed(2)}.'),
                                         ),
                                       );
@@ -2401,7 +2401,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
             ],
             if (canSettle)
               ListTile(
-                leading: const Icon(Icons.payments_outlined, color: Color(0xFF0E382F)),
+                leading: const Icon(Icons.payments_outlined, color: Color(0xFF075B43)),
                 title: const Text('Mark as settled'),
                 onTap: () => Navigator.pop(ctx, 'settle'),
               ),
@@ -2426,7 +2426,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: ok ? const Color(0xFF0E382F) : const Color(0xFFDC2626),
+        backgroundColor: ok ? const Color(0xFF075B43) : const Color(0xFFDC2626),
         content: Text(
           ok
               ? (choice == 'settle'
@@ -2655,7 +2655,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                                   if (ctx.mounted) Navigator.pop(ctx);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      backgroundColor: Color(0xFF0E382F),
+                                      backgroundColor: Color(0xFF075B43),
                                       content: Text('Safety issue reported.'),
                                     ),
                                   );
@@ -2970,7 +2970,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                           flex: 2,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0E382F),
+                              backgroundColor: const Color(0xFF075B43),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -3045,7 +3045,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                                       if (ctx.mounted) Navigator.pop(ctx);
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
-                                          backgroundColor: const Color(0xFF0E382F),
+                                          backgroundColor: const Color(0xFF075B43),
                                           content: Text(
                                             'Recorded ${result!.toUpperCase()} field inspection.',
                                           ),
@@ -3419,7 +3419,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                             flex: 2,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0E382F),
+                                backgroundColor: const Color(0xFF075B43),
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -3484,7 +3484,7 @@ class _SiteUpdateScreenState extends State<SiteUpdateScreen> {
                                         if (ctx.mounted) Navigator.pop(ctx);
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(
-                                            backgroundColor: const Color(0xFF0E382F),
+                                            backgroundColor: const Color(0xFF075B43),
                                             content: Text('Daily site diary committed for $todayStr.'),
                                           ),
                                         );

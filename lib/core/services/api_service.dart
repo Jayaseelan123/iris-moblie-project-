@@ -102,6 +102,8 @@ class ApiService {
     return {
       'Content-Type': 'application/json',
       if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+      // Native mobile only — required for Site Engineer platform access.
+      if (!kIsWeb) 'X-IRIS-Client': 'mobile',
     };
   }
 
@@ -364,21 +366,28 @@ class ApiService {
       final lookup = await refreshMemberships();
       if (lookup.blocked) {
         final paymentRequired = lookup.registrationPaymentRequired;
-        if (!paymentRequired) {
+        final pendingApproval =
+            lookup.code == 'ORGANIZATION_PENDING_APPROVAL';
+        final rejected = lookup.code == 'ORGANIZATION_REJECTED';
+        // Keep session for payment resume and for pending/rejected status screens.
+        // Never open the dashboard for these codes.
+        if (!paymentRequired && !pendingApproval && !rejected) {
           await logout();
         } else {
-          // Keep the Supabase session so unpaid users can resume payment via Bearer.
-          // Ensure a registration payment token exists for Razorpay order/verify.
-          final existing = await _secureStorage.readRegistrationPaymentToken();
-          if (existing == null || existing.isEmpty) {
-            final order = await createRegistrationPaymentOrder();
-            if (order['success'] == true) {
-              final token = order['paymentAccessToken']?.toString();
-              if (token != null && token.isNotEmpty) {
-                await _secureStorage.saveRegistrationPaymentToken(
-                  token: token,
-                  email: cleanEmail,
-                );
+          if (paymentRequired) {
+            // Keep the Supabase session so unpaid users can resume payment via Bearer.
+            final existing =
+                await _secureStorage.readRegistrationPaymentToken();
+            if (existing == null || existing.isEmpty) {
+              final order = await createRegistrationPaymentOrder();
+              if (order['success'] == true) {
+                final token = order['paymentAccessToken']?.toString();
+                if (token != null && token.isNotEmpty) {
+                  await _secureStorage.saveRegistrationPaymentToken(
+                    token: token,
+                    email: cleanEmail,
+                  );
+                }
               }
             }
           }
@@ -389,9 +398,16 @@ class ApiService {
           'statusCode': 403,
           'code': lookup.code,
           'registrationPaymentRequired': paymentRequired,
+          'organizationPendingApproval': pendingApproval,
+          'organizationRejected': rejected,
           'paymentAccessToken': await _secureStorage
               .readRegistrationPaymentToken(),
-          'message': lookup.error ?? 'Account disabled',
+          'message': lookup.error ??
+              (pendingApproval
+                  ? 'Your organisation is waiting for IRIS Super Admin approval.'
+                  : rejected
+                      ? 'Your organisation registration was not approved.'
+                      : 'Account disabled'),
         };
       }
       // Always keep a refresh-token backup so an unexpected local sign-out
@@ -2215,6 +2231,9 @@ class ApiService {
     request.headers['Accept'] = 'application/json';
     request.headers['Content-Type'] = 'multipart/form-data; boundary=$boundary';
     request.headers['Content-Length'] = '${body.length}';
+    if (!kIsWeb) {
+      request.headers['X-IRIS-Client'] = 'mobile';
+    }
     // Integrity backups if any hop drops multipart text fields.
     request.headers['X-File-SHA256'] = checksum;
     request.headers['X-Checksum'] = checksum;

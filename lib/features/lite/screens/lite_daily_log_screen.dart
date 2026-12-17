@@ -18,6 +18,7 @@ import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_modules.dart';
 import '../lite_navigator.dart';
 import '../lite_persona.dart';
@@ -640,69 +641,25 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
-                // 2. Page Header
-                const Text(
-                  'Daily Site Verification',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Daily Site Logs',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Verify live-camera GPS site photos, 14-trade integer headcounts (zero worker names), and daily cement balance.',
-                  style: AppTokens.caption,
+                const IrisPageHeader(
+                  eyebrow: 'Daily Site Verification',
+                  title: 'Daily Site Logs',
+                  description:
+                      'Verify live-camera GPS site photos, 14-trade integer headcounts (zero worker names), and daily cement balance.',
                 ),
                 const SizedBox(height: 16),
 
                 // 3. Site Availability
                 if (sites.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.location_off_outlined,
-                          size: 32,
-                          color: AppColors.textMuted,
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'No sites available yet. Create a site under Zones first.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        FilledButton.icon(
-                          onPressed: () => LiteNavigator.open(
-                            context,
-                            persona: widget.persona,
-                            module: LiteModule.projects,
-                          ),
-                          icon: const Icon(Icons.folder_outlined),
-                          label: const Text('Go to Zones'),
-                        ),
-                      ],
+                  IrisEmptyState(
+                    message:
+                        'No sites available yet. Create a site under Zones first.',
+                    icon: Icons.location_off_outlined,
+                    actionLabel: 'Go to Zones',
+                    onAction: () => LiteNavigator.open(
+                      context,
+                      persona: widget.persona,
+                      module: LiteModule.projects,
                     ),
                   )
                 else ...[
@@ -742,13 +699,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                   ],
 
                   // 4. Daily Site Logs Summary
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
+                  IrisModuleCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -782,13 +733,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                   const SizedBox(height: 14),
 
                   // A. Site Photo Verification
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
+                  IrisModuleCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -806,16 +751,16 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            FilledButton.icon(
+                            IrisPrimaryButton(
+                              label: _uploading
+                                  ? 'Capturing & Verifying…'
+                                  : 'Capture Live-Camera GPS Photo',
+                              icon: Icons.photo_camera_outlined,
                               onPressed: _uploading ? null : _capturePhoto,
-                              icon: const Icon(Icons.photo_camera_outlined),
-                              label: Text(
-                                _uploading
-                                    ? 'Capturing & Verifying…'
-                                    : 'Capture Live-Camera GPS Photo',
-                              ),
                             ),
-                            OutlinedButton.icon(
+                            IrisSecondaryButton(
+                              label: 'Guided Photo Verification',
+                              icon: Icons.verified_outlined,
                               onPressed: () async {
                                 await Navigator.of(context).push<void>(
                                   MaterialPageRoute<void>(
@@ -828,8 +773,6 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                                 );
                                 if (mounted) await _load();
                               },
-                              icon: const Icon(Icons.verified_outlined),
-                              label: const Text('Guided Photo Verification'),
                             ),
                           ],
                         ),
@@ -860,13 +803,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                   const SizedBox(height: 14),
 
                   // B. Daily Trade Headcount (14 trades, integer only, zero worker names)
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
+                  IrisModuleCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -952,16 +889,12 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                           ),
                         ],
                         const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: _savingHeadcount ? null : _saveHeadcount,
-                            child: Text(
-                              _savingHeadcount
-                                  ? 'Saving Headcount…'
-                                  : 'Save 14-Trade Headcount',
-                            ),
-                          ),
+                        IrisPrimaryButton(
+                          label: _savingHeadcount
+                              ? 'Saving Headcount…'
+                              : 'Save 14-Trade Headcount',
+                          expanded: true,
+                          onPressed: _savingHeadcount ? null : _saveHeadcount,
                         ),
                       ],
                     ),
@@ -969,13 +902,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                   const SizedBox(height: 14),
 
                   // C. Daily Cement Balance
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
+                  IrisModuleCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1062,16 +989,12 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                           ),
                         ],
                         const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: _savingCement ? null : _saveCement,
-                            child: Text(
-                              _savingCement
-                                  ? 'Saving Cement Balance…'
-                                  : 'Save Cement Balance',
-                            ),
-                          ),
+                        IrisPrimaryButton(
+                          label: _savingCement
+                              ? 'Saving Cement Balance…'
+                              : 'Save Cement Balance',
+                          expanded: true,
+                          onPressed: _savingCement ? null : _saveCement,
                         ),
                       ],
                     ),
@@ -1087,12 +1010,13 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
     final summary =
         '${_log['summary'] ?? _log['notes'] ?? _log['description'] ?? ''}';
     final activities = _log['activities'] ?? _log['items'] ?? _log['entries'];
+    final title = widget.persona == LitePersona.siteEngineer
+        ? 'Daily Site Summary'
+        : 'Daily Logs';
 
     return LiteScaffold(
       persona: widget.persona,
-      title: widget.persona == LitePersona.siteEngineer
-          ? 'Daily Site Summary'
-          : 'Daily Logs',
+      title: title,
       onRefresh: _load,
       floatingActionButton: _readOnly
           ? null
@@ -1109,62 +1033,75 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
-                DropdownButtonFormField<String>(
-                  // ignore: deprecated_member_use
-                  value: _site?.id,
-                  decoration: const InputDecoration(labelText: 'Site'),
-                  items: [
-                    for (final s in sites)
-                      DropdownMenuItem(value: s.id, child: Text(s.name)),
-                  ],
-                  onChanged: (id) {
-                    SiteItem? match;
-                    for (final s in sites) {
-                      if (s.id == id) match = s;
-                    }
-                    setState(() => _site = match);
-                    _load();
-                  },
+                IrisPageHeader(
+                  title: title,
+                  description: 'Site activity summary for the selected day.',
                 ),
-                if (_readOnly) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.infoBg,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                    ),
-                    child: const Text(
-                      'Design Team access is read-only for site updates.',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 14),
-                Text(
-                  summary.trim().isEmpty
-                      ? 'No daily summary returned for this site/date.'
-                      : summary,
-                  style: AppTokens.body,
-                ),
-                const SizedBox(height: 16),
-                if (activities is List && activities.isNotEmpty) ...[
-                  const Text('Activities', style: AppTokens.h2),
-                  const SizedBox(height: 8),
-                  for (final item in activities)
-                    if (item is Map)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          '${item['title'] ?? item['activity'] ?? item['name'] ?? 'Activity'}',
-                        ),
-                        subtitle: Text(
-                          '${item['notes'] ?? item['description'] ?? ''}',
-                          style: AppTokens.caption,
-                        ),
+                IrisModuleCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        // ignore: deprecated_member_use
+                        value: _site?.id,
+                        decoration: const InputDecoration(labelText: 'Site'),
+                        items: [
+                          for (final s in sites)
+                            DropdownMenuItem(value: s.id, child: Text(s.name)),
+                        ],
+                        onChanged: (id) {
+                          SiteItem? match;
+                          for (final s in sites) {
+                            if (s.id == id) match = s;
+                          }
+                          setState(() => _site = match);
+                          _load();
+                        },
                       ),
-                ],
+                      if (_readOnly) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.infoBg,
+                            borderRadius:
+                                BorderRadius.circular(AppTokens.radiusSm),
+                          ),
+                          child: const Text(
+                            'Design Team access is read-only for site updates.',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      Text(
+                        summary.trim().isEmpty
+                            ? 'No daily summary returned for this site/date.'
+                            : summary,
+                        style: AppTokens.body,
+                      ),
+                      if (activities is List && activities.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        const Text('Activities', style: AppTokens.h2),
+                        const SizedBox(height: 8),
+                        for (final item in activities)
+                          if (item is Map)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                '${item['title'] ?? item['activity'] ?? item['name'] ?? 'Activity'}',
+                              ),
+                              subtitle: Text(
+                                '${item['notes'] ?? item['description'] ?? ''}',
+                                style: AppTokens.caption,
+                              ),
+                            ),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             ),
     );

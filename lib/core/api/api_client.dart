@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Headers;
 import '../../app/config/app_config.dart';
@@ -171,6 +172,11 @@ class _AuthInterceptor extends Interceptor {
     final token = await client._getValidToken();
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
+    }
+    // Native mobile clients must identify themselves so Site Engineer
+    // web-access blocking can allow the app while denying browsers.
+    if (!kIsWeb) {
+      options.headers['X-IRIS-Client'] = 'mobile';
     }
     if (options.data is FormData) {
       // Clear JSON Content-Type from BaseOptions so Dio/browser can attach

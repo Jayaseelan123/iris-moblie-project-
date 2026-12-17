@@ -11,6 +11,7 @@ import '../../../core/models/models.dart';
 import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import '../trade_bills/trade_bill_workflow_screens.dart';
@@ -732,33 +733,62 @@ class _LiteTradeBillsScreenState extends State<LiteTradeBillsScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
-                // 2. Page Header
-                const Text(
-                  'PM → Accounts · 6 Trade Categories',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Trade Bills',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Strict financial privacy (hidden from Site Engineers & Design Team) with maker-checker approval and UTR tracking.',
-                  style: AppTokens.caption,
+                IrisPageHeader(
+                  eyebrow: 'PM → Accounts · 6 Trade Categories',
+                  title: 'Trade Bills',
+                  description:
+                      'Strict financial privacy (hidden from Site Engineers & Design Team) with maker-checker approval and UTR tracking.',
+                  actions: [
+                    if (_canDraft)
+                      IrisPrimaryButton(
+                        label: _busy ? 'Submitting…' : 'New Trade Bill',
+                        icon: Icons.add,
+                        onPressed: _busy || activeProject == null
+                            ? null
+                            : _openNewTradeBillDialog,
+                      ),
+                    if (_canDraft)
+                      IrisSecondaryButton(
+                        label: 'Photo & Sign Bill',
+                        icon: Icons.camera_alt_outlined,
+                        onPressed: _busy || activeProject == null
+                            ? null
+                            : () async {
+                                final ok = await Navigator.of(context)
+                                    .push<bool>(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            NewTradeBillWithEvidenceScreen(
+                                              persona: widget.persona,
+                                              api: _api,
+                                            ),
+                                      ),
+                                    );
+                                if (ok == true) await _load();
+                              },
+                      ),
+                    IrisSecondaryButton(
+                      label: 'Site Approval Queue',
+                      icon: Icons.fact_check_outlined,
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              await Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) => SiteApprovalQueueScreen(
+                                    persona: widget.persona,
+                                    api: _api,
+                                  ),
+                                ),
+                              );
+                              await _load();
+                            },
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
 
-                // 3. Project Selection & 4. New Trade Bill Action
+                // 3. Project Selection
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
@@ -785,15 +815,10 @@ class _LiteTradeBillsScreenState extends State<LiteTradeBillsScreen> {
                         ],
                       )
                     else if (projects.length == 1)
-                      Container(
+                      IrisModuleCard(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.border),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -850,51 +875,6 @@ class _LiteTradeBillsScreenState extends State<LiteTradeBillsScreen> {
                           },
                         ),
                       ),
-                    if (_canDraft)
-                      FilledButton.icon(
-                        onPressed: _busy || activeProject == null
-                            ? null
-                            : _openNewTradeBillDialog,
-                        icon: const Icon(Icons.add),
-                        label: Text(_busy ? 'Submitting…' : 'New Trade Bill'),
-                      ),
-                    if (_canDraft)
-                      OutlinedButton.icon(
-                        onPressed: _busy || activeProject == null
-                            ? null
-                            : () async {
-                                final ok = await Navigator.of(context)
-                                    .push<bool>(
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            NewTradeBillWithEvidenceScreen(
-                                              persona: widget.persona,
-                                              api: _api,
-                                            ),
-                                      ),
-                                    );
-                                if (ok == true) await _load();
-                              },
-                        icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                        label: const Text('Photo & Sign Bill'),
-                      ),
-                    OutlinedButton.icon(
-                      onPressed: _busy
-                          ? null
-                          : () async {
-                              await Navigator.of(context).push<void>(
-                                MaterialPageRoute(
-                                  builder: (_) => SiteApprovalQueueScreen(
-                                    persona: widget.persona,
-                                    api: _api,
-                                  ),
-                                ),
-                              );
-                              await _load();
-                            },
-                      icon: const Icon(Icons.fact_check_outlined, size: 18),
-                      label: const Text('Site Approval Queue'),
-                    ),
                   ],
                 ),
                 if (_actionError != null) ...[
@@ -918,63 +898,62 @@ class _LiteTradeBillsScreenState extends State<LiteTradeBillsScreen> {
                 const SizedBox(height: 16),
 
                 // 5. Three Financial Summary Cards
-                _FinancialSummaryCard(
-                  title: 'Pending Approval',
-                  value: _formatInr(pendingAmount),
-                  supportingText: 'Submitted by PM · Awaiting Accounts',
-                  accentColor: AppColors.amberDark,
+                IrisStatRow(
+                  children: [
+                    IrisStatCard(
+                      label: 'Pending Approval',
+                      value: _formatInr(pendingAmount),
+                      icon: Icons.hourglass_empty_rounded,
+                      background: AppColors.kpiProgressBg,
+                      foreground: AppColors.amberDark,
+                    ),
+                    IrisStatCard(
+                      label: 'Approved Unpaid',
+                      value: _formatInr(approvedUnpaidAmount),
+                      icon: Icons.account_balance_wallet_outlined,
+                      background: AppColors.infoBg,
+                      foreground: AppColors.info,
+                    ),
+                    IrisStatCard(
+                      label: 'Settled / Paid',
+                      value: _formatInr(settledAmount),
+                      icon: Icons.check_circle_outline,
+                      background: AppColors.kpiActualBg,
+                      foreground: AppColors.success,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 10),
-                _FinancialSummaryCard(
-                  title: 'Approved (Unpaid)',
-                  value: _formatInr(approvedUnpaidAmount),
-                  supportingText: 'Ready for NEFT / UPI settlement',
-                  accentColor: AppColors.info,
-                ),
-                const SizedBox(height: 10),
-                _FinancialSummaryCard(
-                  title: 'Settled / Paid',
-                  value: _formatInr(settledAmount),
-                  supportingText: 'Recorded with UTR / payment ref',
-                  accentColor: AppColors.success,
+                const SizedBox(height: 8),
+                const Text(
+                  'Pending · Submitted by PM · Awaiting Accounts · Approved ready for NEFT / UPI · Settled with UTR / payment ref',
+                  style: AppTokens.caption,
                 ),
                 const SizedBox(height: 16),
 
                 // 6. Six Trade Category Filters
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final filter in _kTradeFilters)
-                      ChoiceChip(
-                        label: Text(filter.label),
-                        selected: _selectedFilterId == filter.id,
-                        onSelected: (_) {
-                          setState(() => _selectedFilterId = filter.id);
-                        },
-                      ),
-                  ],
+                IrisFilterChips(
+                  options: [for (final f in _kTradeFilters) f.label],
+                  selected: _kTradeFilters
+                      .firstWhere(
+                        (f) => f.id == _selectedFilterId,
+                        orElse: () => _kTradeFilters.first,
+                      )
+                      .label,
+                  onSelected: (label) {
+                    final match = _kTradeFilters.firstWhere(
+                      (f) => f.label == label,
+                      orElse: () => _kTradeFilters.first,
+                    );
+                    setState(() => _selectedFilterId = match.id);
+                  },
                 ),
                 const SizedBox(height: 14),
 
                 // 7. Trade Bills List
                 if (filteredBills.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 28,
-                      horizontal: 16,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Text(
-                      'No trade bills recorded in this filter yet.',
-                      textAlign: TextAlign.center,
-                      style: AppTokens.caption,
-                    ),
+                  const IrisEmptyState(
+                    message: 'No trade bills recorded in this filter yet.',
+                    icon: Icons.receipt_long_outlined,
                   )
                 else
                   Column(
@@ -1141,102 +1120,66 @@ class _LiteTradeBillsScreenState extends State<LiteTradeBillsScreen> {
           : _error != null && _bills.isEmpty
           ? LiteStateView.error(_error!, onRetry: _load)
           : _bills.isEmpty
-          ? const LiteStateView.empty('No trade bills returned.')
+          ? ListView(
+              padding: const EdgeInsets.all(AppTokens.md),
+              children: const [
+                IrisPageHeader(
+                  title: 'Trade Bills',
+                  description: 'Review and track trade bill status.',
+                ),
+                SizedBox(height: 16),
+                IrisEmptyState(
+                  message: 'No trade bills returned.',
+                  icon: Icons.receipt_long_outlined,
+                ),
+              ],
+            )
           : ListView.separated(
               padding: const EdgeInsets.all(AppTokens.md),
-              itemCount: _bills.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemCount: _bills.length + 1,
+              separatorBuilder: (_, index) =>
+                  SizedBox(height: index == 0 ? 14 : 10),
               itemBuilder: (context, index) {
-                final bill = _bills[index];
+                if (index == 0) {
+                  return const IrisPageHeader(
+                    title: 'Trade Bills',
+                    description: 'Review and track trade bill status.',
+                  );
+                }
+                final bill = _bills[index - 1];
                 final title =
                     '${bill['title'] ?? bill['bill_number'] ?? bill['number'] ?? 'Trade bill'}';
                 final amount =
                     '${bill['amount'] ?? bill['total'] ?? bill['grand_total'] ?? '—'}';
                 final status = '${bill['status'] ?? bill['decision'] ?? '—'}'
                     .toLowerCase();
-                return ListTile(
-                  tileColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    side: const BorderSide(color: AppColors.border),
+                return IrisModuleCard(
+                  onTap: () => _openBillDetails(bill),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
                   ),
-                  title: Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    '${bill['project_name'] ?? ''} · $status',
-                    style: AppTokens.caption,
-                  ),
-                  trailing: Text(
-                    amount,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      title,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      '${bill['project_name'] ?? ''} · $status',
+                      style: AppTokens.caption,
+                    ),
+                    trailing: Text(
+                      amount,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
-                  onTap: () => _openBillDetails(bill),
                 );
               },
             ),
-    );
-  }
-}
-
-class _FinancialSummaryCard extends StatelessWidget {
-  const _FinancialSummaryCard({
-    required this.title,
-    required this.value,
-    required this.supportingText,
-    required this.accentColor,
-  });
-
-  final String title;
-  final String value;
-  final String supportingText;
-  final Color accentColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 4,
-            height: 44,
-            decoration: BoxDecoration(
-              color: accentColor,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppTokens.caption),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(supportingText, style: AppTokens.caption),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

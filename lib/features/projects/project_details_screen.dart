@@ -159,7 +159,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
           controller: _tabController,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          labelColor: const Color(0xFF0E382F),
+          labelColor: const Color(0xFF075B43),
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: const Color(0xFF10B981),
           indicatorWeight: 3,
@@ -215,7 +215,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF0E382F), Color(0xFF07211B)],
+                colors: [Color(0xFF075B43), Color(0xFF07211B)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -463,7 +463,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
             width: double.infinity,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0E382F),
+                backgroundColor: const Color(0xFF075B43),
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1214,7 +1214,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
                             Icon(
                               Icons.cloud_upload_outlined,
                               size: 40,
-                              color: fileError != null ? const Color(0xFFEF4444) : const Color(0xFF0E382F),
+                              color: fileError != null ? const Color(0xFFEF4444) : const Color(0xFF075B43),
                             ),
                             const SizedBox(height: 8),
                             const Text(
@@ -1313,7 +1313,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF0E382F),
+                            color: Color(0xFF075B43),
                           ),
                         ),
                       ),
@@ -1323,7 +1323,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
                         value: uploadProgress > 0 ? uploadProgress : null,
                         minHeight: 6,
                         backgroundColor: const Color(0xFFE2E8F0),
-                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF0E382F)),
+                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF075B43)),
                       ),
                     ),
                   ],
@@ -1336,7 +1336,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
                     height: 48,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0E382F),
+                        backgroundColor: const Color(0xFF075B43),
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1470,7 +1470,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
                                   : 'AI verification completed';
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  backgroundColor: const Color(0xFF0E382F),
+                                  backgroundColor: const Color(0xFF075B43),
                                   content: Text(
                                     'Uploaded "${uploaded.title}" ($rev). $reviewNote.',
                                   ),
@@ -1675,7 +1675,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0E382F), foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF075B43), foregroundColor: Colors.white),
             onPressed: () {
               Navigator.pop(ctx);
               _tabController.animateTo(1);
@@ -1714,7 +1714,7 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: isCompleted ? const Color(0xFF0E382F) : AppColors.textSecondary,
+                color: isCompleted ? const Color(0xFF075B43) : AppColors.textSecondary,
               ),
             ),
           ],
@@ -1784,10 +1784,10 @@ class _projectDetailsScreenState extends State<ProjectDetailsScreen> with Single
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0E382F).withValues(alpha: 0.08),
+                  color: const Color(0xFF075B43).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: const Color(0xFF0E382F), size: 18),
+                child: Icon(icon, color: const Color(0xFF075B43), size: 18),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -2189,7 +2189,7 @@ class _projectSpecificationsTabState extends State<_projectSpecificationsTab> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: ok ? const Color(0xFF0E382F) : const Color(0xFFDC2626),
+        backgroundColor: ok ? const Color(0xFF075B43) : const Color(0xFFDC2626),
         content: Text('${res['message']}'),
       ),
     );
@@ -2277,7 +2277,7 @@ class _projectSpecificationsTabState extends State<_projectSpecificationsTab> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF0E382F), width: 1.5)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF075B43), width: 1.5)),
             ),
           ),
           const SizedBox(height: 4),
@@ -2370,7 +2370,7 @@ class _projectSpecificationsTabState extends State<_projectSpecificationsTab> {
                 ],
                 if (_statusMessage != null) ...[
                   const SizedBox(height: 8),
-                  Text(_statusMessage!, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF0E382F))),
+                  Text(_statusMessage!, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF075B43))),
                 ],
               ],
             ),
@@ -2591,7 +2591,7 @@ class _projectSpecificationsTabState extends State<_projectSpecificationsTab> {
                 flex: 2,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0E382F),
+                    backgroundColor: const Color(0xFF075B43),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

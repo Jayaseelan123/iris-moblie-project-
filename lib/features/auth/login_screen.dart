@@ -13,6 +13,7 @@ import '../legal/legal_document_screen.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 import 'registration_payment_screen.dart';
+import 'registration_status_screen.dart';
 
 /// Screen 2 — Sign In / Login Screen
 /// Matches official IRIS Construction Management ERP UI Specification:
@@ -111,8 +112,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String _mapLoginError(Map<String, dynamic> result) {
     final status = result['statusCode'];
+    final code = (result['code'] ?? '').toString();
     final raw = (result['message'] ?? '').toString();
     final lower = raw.toLowerCase();
+    if (code == 'ORGANIZATION_PENDING_APPROVAL' ||
+        result['organizationPendingApproval'] == true) {
+      return raw.isNotEmpty
+          ? raw
+          : 'Your organisation is waiting for IRIS Super Admin approval.';
+    }
+    if (code == 'ORGANIZATION_REJECTED' ||
+        result['organizationRejected'] == true) {
+      return raw.isNotEmpty
+          ? raw
+          : 'Your organisation registration was not approved.';
+    }
     if (status == 429 || lower.contains('too many')) {
       return 'Too many attempts, try again later';
     }
@@ -269,6 +283,47 @@ class _LoginScreenState extends State<LoginScreen> {
               resumeWithSession: true,
             ),
           ),
+        );
+        return;
+      }
+
+      if (result['organizationPendingApproval'] == true ||
+          result['code'] == 'ORGANIZATION_PENDING_APPROVAL') {
+        if (!mounted) return;
+        await Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => RegistrationStatusScreen(
+              mode: RegistrationStatusMode.pendingApproval,
+              email: normalizedIdentifier,
+              rejectionReason: null,
+            ),
+          ),
+        );
+        return;
+      }
+
+      if (result['organizationRejected'] == true ||
+          result['code'] == 'ORGANIZATION_REJECTED') {
+        if (!mounted) return;
+        await Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => RegistrationStatusScreen(
+              mode: RegistrationStatusMode.rejected,
+              email: normalizedIdentifier,
+              rejectionReason: (result['message'] ?? '').toString(),
+            ),
+          ),
+        );
+        return;
+      }
+
+      if (result['code'] == 'WEB_ACCESS_BLOCKED') {
+        await _showPopup(
+          tone: IrisPopupTone.warning,
+          title: 'Mobile app required',
+          message: (result['message'] ??
+                  'Site Engineer access is available only through the IRIS mobile application. Please sign in using your registered mobile app account.')
+              .toString(),
         );
         return;
       }
@@ -582,7 +637,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: ElevatedButton(
                           onPressed: _isSubmitting ? null : _handleLogin,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0E382F),
+                            backgroundColor: const Color(0xFF075B43),
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             elevation: 0,

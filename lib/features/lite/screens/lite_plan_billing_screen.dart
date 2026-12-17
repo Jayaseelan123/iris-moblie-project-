@@ -8,9 +8,12 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/lite/lite_plan.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
+import '../guided_tour/guided_tour_scope.dart';
 import '../lite_modules.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
+import '../../profile/profile_screen.dart';
 
 class LitePlanBillingScreen extends StatefulWidget {
   const LitePlanBillingScreen({
@@ -290,27 +293,77 @@ class _LitePlanBillingScreenState extends State<LitePlanBillingScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
-                const Text(
-                  'Organization Admin · Non-AI Construction ERP',
-                  style: AppTokens.sectionLabel,
+                IrisPageHeader(
+                  eyebrow: 'Organization Admin · Non-AI Construction ERP',
+                  title: 'IRIS Lite Plan & Billing',
+                  description:
+                      'Subscription, resource usage, storage allowance, and billing portal for $orgName.',
                 ),
-                const SizedBox(height: 4),
-                const Text('IRIS Lite Plan & Billing', style: AppTokens.h1),
-                const SizedBox(height: 6),
-                Text(
-                  'Subscription, resource usage, storage allowance, and billing portal for $orgName.',
-                  style: AppTokens.caption,
+                const SizedBox(height: 12),
+                IrisModuleCard(
+                  onTap: () {
+                    final tour = GuidedTourScope.maybeOf(context);
+                    if (tour != null) {
+                      tour.replayFullTour();
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Guided tour is not available right now.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  child: const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.tour_outlined,
+                      color: AppColors.primary,
+                    ),
+                    title: Text(
+                      'Replay Guided Tour',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      'Interactive walkthrough of IRIS Lite modules',
+                    ),
+                    trailing: Icon(Icons.chevron_right),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                IrisModuleCard(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProfileScreen(),
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  child: const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.person_outline,
+                      color: AppColors.primary,
+                    ),
+                    title: Text(
+                      'Account Profile',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text('Account, role, help & sign out'),
+                    trailing: Icon(Icons.chevron_right),
+                  ),
                 ),
                 const SizedBox(height: 16),
 
                 // Subscription & Pricing Card
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    border: Border.all(color: AppColors.border),
-                  ),
+                IrisModuleCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -322,23 +375,9 @@ class _LitePlanBillingScreenState extends State<LitePlanBillingScreen> {
                               style: AppTokens.h2,
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              subStatus,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
-                            ),
+                          IrisStatusBadge(
+                            label: subStatus,
+                            tone: IrisStatusBadge.toneForStatus(subStatus),
                           ),
                         ],
                       ),
@@ -377,39 +416,42 @@ class _LitePlanBillingScreenState extends State<LitePlanBillingScreen> {
                 const SizedBox(height: 14),
 
                 // Usage Summary
-                const Text('Usage Summary', style: AppTokens.h2),
+                const IrisSectionHeader(title: 'Usage Summary'),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
+                IrisStatRow(
                   children: [
-                    _UsageCard(
+                    IrisStatCard(
                       label: 'Zones Used',
-                      used: '$ProjectsUsed',
-                      limit: ProjectsLimit,
+                      value: '$ProjectsUsed',
+                      icon: Icons.business_center_outlined,
+                      background: AppColors.kpiProgressBg,
+                      foreground: AppColors.kpiProgress,
                     ),
-                    _UsageCard(
+                    IrisStatCard(
                       label: 'Sites Used',
-                      used: '$sitesUsed',
-                      limit: sitesLimit,
+                      value: '$sitesUsed',
+                      icon: Icons.location_on_outlined,
+                      background: AppColors.kpiActualBg,
+                      foreground: AppColors.kpiActual,
                     ),
-                    _UsageCard(
+                    IrisStatCard(
                       label: 'Active Users',
-                      used: '$activeUsers',
-                      limit: usersLimit,
+                      value: '$activeUsers',
+                      icon: Icons.groups_outlined,
+                      background: AppColors.kpiWorkforceBg,
+                      foreground: AppColors.kpiWorkforce,
                     ),
                   ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Limits · Zones: $ProjectsLimit · Sites: $sitesLimit · Users: $usersLimit',
+                  style: AppTokens.caption,
                 ),
                 const SizedBox(height: 14),
 
                 // File Storage Usage
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    border: Border.all(color: AppColors.border),
-                  ),
+                IrisModuleCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -447,14 +489,8 @@ class _LitePlanBillingScreenState extends State<LitePlanBillingScreen> {
                 const SizedBox(height: 14),
 
                 // Included Features
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: const Column(
+                const IrisModuleCard(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Included Features', style: AppTokens.h2),
@@ -477,29 +513,25 @@ class _LitePlanBillingScreenState extends State<LitePlanBillingScreen> {
                 const SizedBox(height: 16),
 
                 // UPI Invoices & Renewal Action
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _openBillingPortal,
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('UPI Invoices & Renewal'),
-                  ),
+                IrisPrimaryButton(
+                  label: 'UPI Invoices & Renewal',
+                  icon: Icons.open_in_new_rounded,
+                  expanded: true,
+                  onPressed: _openBillingPortal,
                 ),
                 const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _loading
-                        ? null
-                        : () async {
-                            await context.read<AppState>().fetchLiveData(
-                              force: true,
-                            );
-                            if (mounted) await _load();
-                          },
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('Refresh Entitlements & Plan Status'),
-                  ),
+                IrisSecondaryButton(
+                  label: 'Refresh Entitlements & Plan Status',
+                  icon: Icons.refresh_rounded,
+                  expanded: true,
+                  onPressed: _loading
+                      ? null
+                      : () async {
+                          await context.read<AppState>().fetchLiveData(
+                            force: true,
+                          );
+                          if (mounted) await _load();
+                        },
                 ),
                 const SizedBox(height: 24),
               ],
@@ -556,56 +588,6 @@ class _BillingLine extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _UsageCard extends StatelessWidget {
-  const _UsageCard({
-    required this.label,
-    required this.used,
-    required this.limit,
-  });
-
-  final String label;
-  final String used;
-  final String limit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minWidth: 130),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: AppTokens.caption),
-          const SizedBox(height: 4),
-          Text(
-            used,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            limit,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
             ),
           ),
         ],

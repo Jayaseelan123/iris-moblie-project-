@@ -400,7 +400,7 @@ class SafetyOfficerDashboardBody extends StatelessWidget {
           ),
           child: const Text(
             'Open assigned sites →',
-            style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0E382F)),
+            style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF075B43)),
           ),
         ),
       ],
@@ -513,7 +513,7 @@ class SafetyOfficerDashboardBody extends StatelessWidget {
 
   Widget _actionChip(String label, IconData icon, VoidCallback onTap) {
     return ActionChip(
-      avatar: Icon(icon, size: 16, color: const Color(0xFF0E382F)),
+      avatar: Icon(icon, size: 16, color: const Color(0xFF075B43)),
       label: Text(
         label,
         style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),

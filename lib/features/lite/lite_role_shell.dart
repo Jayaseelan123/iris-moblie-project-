@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,17 +8,23 @@ import '../../core/offline/lite_offline_models.dart';
 import '../../core/offline/lite_offline_store.dart';
 import '../../core/offline/lite_sync_service.dart';
 import '../../core/providers/app_state.dart';
+import '../../features/operations/operations_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/projects/projects_screen.dart';
 import '../../features/sites/sites_screen.dart';
 import '../../features/users/users_screen.dart';
+import '../../shared/components/sign_out_dialog.dart';
 import '../../shared/design_system/app_tokens.dart';
 import 'dashboards/lite_accounts_dashboard.dart';
 import 'dashboards/lite_design_dashboard.dart';
 import 'dashboards/lite_org_admin_dashboard.dart';
 import 'dashboards/lite_project_manager_dashboard.dart';
 import 'dashboards/lite_site_engineer_dashboard.dart';
+import 'guided_tour/guided_tour_controller.dart';
+import 'guided_tour/guided_tour_scope.dart';
+import 'guided_tour/guided_tour_targets.dart';
 import 'lite_modules.dart';
+import 'lite_navigator.dart';
 import 'lite_persona.dart';
 import 'purchase_storage/lite_purchase_screens.dart';
 import 'purchase_storage/lite_storage_screens.dart';
@@ -34,16 +40,24 @@ import 'screens/lite_notifications_screen.dart';
 import 'screens/lite_plan_billing_screen.dart';
 import 'screens/lite_trade_bills_screen.dart';
 import 'screens/lite_weekly_reports_screen.dart';
+import 'learning/civil_site_checks_screens.dart';
+import '../../core/messaging/iris_messages.dart';
 
 /// Picks one of five distinct Lite shells. Not a shared ERP dashboard.
 class LiteRoleHome extends StatelessWidget {
-  const LiteRoleHome({super.key, required this.persona});
+  const LiteRoleHome({
+    super.key,
+    required this.persona,
+    @visibleForTesting this.isWebOverride,
+  });
 
   final LitePersona persona;
+  final bool? isWebOverride;
 
   @override
   Widget build(BuildContext context) {
-    if (persona.mobileOnly && kIsWeb) {
+    final runningOnWeb = isWebOverride ?? kIsWeb;
+    if (persona.mobileOnly && runningOnWeb) {
       return Scaffold(
         backgroundColor: AppColors.background,
         body: Center(
@@ -58,11 +72,17 @@ class LiteRoleHome extends StatelessWidget {
                   color: AppColors.primary,
                 ),
                 const SizedBox(height: 12),
-                Text('Site Engineer is mobile-only', style: AppTokens.h2),
+                Text('Mobile app required', style: AppTokens.h2),
                 const SizedBox(height: 8),
                 const Text(
-                  'Open the IRIS mobile app on a phone or tablet to continue. Web access is not provided for this role.',
+                  IrisMessages.webAccessBlocked,
                   textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => confirmAndSignOut(context),
+                  icon: const Icon(Icons.logout_rounded, size: 18),
+                  label: const Text('Sign Out'),
                 ),
               ],
             ),
@@ -87,6 +107,8 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
   int _index = 0;
   final _sync = LiteSyncService();
   int _pendingCount = 0;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  GuidedTourController? _tour;
 
   @override
   void initState() {
@@ -107,7 +129,58 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
       ]);
       await _sync.start();
       await _refreshPending();
+      if (!mounted) return;
+      _ensureTourController(state);
+      await _tour?.maybeShowWelcome();
     });
+  }
+
+  void _ensureTourController(AppState state) {
+    if (_tour != null) return;
+    final financeAuthorized =
+        state.hasPermission(AppPermission.financeBudgetView) ||
+        state.hasPermission(AppPermission.financeInvoiceReview) ||
+        state.hasPermission(AppPermission.financeInvoiceApprove) ||
+        widget.persona == LitePersona.accountsManager ||
+        widget.persona == LitePersona.organizationAdmin;
+    final allowed = LiteModuleCatalog.authorizedModules(
+      widget.persona,
+      financeAuthorized: financeAuthorized,
+    ).toSet();
+    _tour = GuidedTourController(
+      persona: widget.persona,
+      userId: state.user?.id,
+      allowedModules: allowed,
+      selectTab: (module) async {
+        final tabs = LiteModuleCatalog.authorizedPrimaryTabs(
+          widget.persona,
+          financeAuthorized: financeAuthorized,
+        );
+        final i = tabs.indexOf(module);
+        if (i >= 0 && mounted) {
+          setState(() => _index = i);
+          return;
+        }
+        // Module not on bottom tabs — open via navigator.
+        if (mounted) {
+          LiteNavigator.open(context, persona: widget.persona, module: module);
+        }
+      },
+      openDrawer: () async {
+        _scaffoldKey.currentState?.openDrawer();
+      },
+      navigatorContext: () => context,
+    );
+    GuidedTourHost.active = _tour;
+  }
+
+  @override
+  void dispose() {
+    if (GuidedTourHost.active == _tour) {
+      GuidedTourHost.active = null;
+    }
+    _tour?.dispose();
+    super.dispose();
   }
 
   Future<void> _refreshPending() async {
@@ -141,8 +214,10 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
     );
     final safeIndex = tabs.isEmpty ? 0 : _index.clamp(0, tabs.length - 1);
     final screens = [for (final m in tabs) _screenFor(m)];
+    _ensureTourController(state);
 
-    return Scaffold(
+    final shell = Scaffold(
+      key: _scaffoldKey,
       backgroundColor: AppColors.background,
       body: Column(
         children: [
@@ -177,25 +252,43 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
         ],
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.border)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: const Border(top: BorderSide(color: AppColors.border)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
         ),
         child: NavigationBar(
           backgroundColor: AppColors.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          height: 68,
           indicatorColor: AppColors.primaryLight,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           selectedIndex: safeIndex,
           onDestinationSelected: (i) => setState(() => _index = i),
           destinations: [
             for (final module in tabs)
               NavigationDestination(
-                icon: Icon(module.icon),
-                selectedIcon: Icon(module.icon, color: AppColors.primary),
+                // Single keyed icon (no selectedIcon) so the GlobalKey stays mounted.
+                icon: KeyedSubtree(
+                  key: GuidedTourTargets.tab(module),
+                  child: Icon(module.icon),
+                ),
                 label: module.tabLabel,
               ),
           ],
         ),
       ),
     );
+
+    if (_tour == null) return shell;
+    return GuidedTourScope(controller: _tour!, child: shell);
   }
 
   Widget _screenFor(LiteModule module) {
@@ -218,6 +311,7 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
     }
 
     return switch (module) {
+      LiteModule.operations => const OperationsScreen(),
       LiteModule.projects || LiteModule.sites =>
         widget.persona == LitePersona.organizationAdmin
             ? LiteProjectsSitesScreen(persona: widget.persona)
@@ -237,6 +331,9 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
       LiteModule.tradeBills => LiteTradeBillsScreen(persona: widget.persona),
       LiteModule.headcount => LiteHeadcountScreen(persona: widget.persona),
       LiteModule.cementRegister => LiteCementScreen(persona: widget.persona),
+      LiteModule.siteChecks => CivilSiteChecksHubScreen(
+        persona: widget.persona,
+      ),
       LiteModule.learning => LiteLearningScreen(persona: widget.persona),
       LiteModule.calculators => LiteCalculatorsScreen(persona: widget.persona),
       LiteModule.notifications => LiteNotificationsScreen(

@@ -51,10 +51,13 @@ class MembershipResolver {
   final BackendApi backend;
   static const _blockedCodes = {
     'ORGANIZATION_PENDING_APPROVAL':
-        'Your organization is still waiting for approval.',
-    'ORGANIZATION_REJECTED': 'Your organization registration was not approved.',
+        'Your company registration is waiting for approval by the IRIS team. You will receive an email when it is approved.',
+    'ORGANIZATION_REJECTED':
+        'Your company registration was not approved. Please contact IRIS support.',
     'REGISTRATION_PAYMENT_REQUIRED':
         'Complete the ₹500 registration payment before signing in.',
+    'WEB_ACCESS_BLOCKED':
+        'Site Engineer access is available only through the IRIS mobile application. Please sign in using your registered mobile app account.',
   };
 
   /// `GET /api/v1/auth/me`, the same source the web application uses. A

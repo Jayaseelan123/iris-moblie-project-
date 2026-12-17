@@ -16,7 +16,7 @@ Future<void> showIrisStatusPopup(
 }) {
   final (Color accent, Color tint, IconData icon, String badgeText) = switch (tone) {
     IrisPopupTone.success => (
-        const Color(0xFF0E382F),
+        const Color(0xFF075B43),
         const Color(0xFFDCFCE7),
         Icons.check_circle_rounded,
         'SUCCESS',

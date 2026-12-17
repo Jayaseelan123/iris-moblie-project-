@@ -116,7 +116,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0E382F),
+                    backgroundColor: const Color(0xFF075B43),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -191,7 +191,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0E382F),
+                  backgroundColor: const Color(0xFF075B43),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
@@ -234,7 +234,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ? 'Zone "$pName" saved to the shared database'
                             : (appState.lastMutationError ?? 'Zone "$pName" was not saved'),
                       ),
-                      backgroundColor: ok ? const Color(0xFF0E382F) : Colors.orange.shade800,
+                      backgroundColor: ok ? const Color(0xFF075B43) : Colors.orange.shade800,
                     ),
                   );
                 },
@@ -269,7 +269,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         elevation: 0.5,
         leading: Builder(
           builder: (ctx) => IconButton(
-            icon: const Icon(Icons.menu_rounded, color: Color(0xFF0E382F)),
+            icon: const Icon(Icons.menu_rounded, color: Color(0xFF075B43)),
             onPressed: () => Scaffold.of(ctx).openDrawer(),
           ),
         ),
@@ -278,7 +278,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             CircleAvatar(
               radius: 16,
-              backgroundColor: const Color(0xFF0E382F),
+              backgroundColor: const Color(0xFF075B43),
               child: const Text(
                 'I',
                 style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
@@ -325,7 +325,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () => state.fetchLiveData(force: true),
-        color: const Color(0xFF0E382F),
+        color: const Color(0xFF075B43),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -347,7 +347,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF0E382F), Color(0xFF07211B)],
+                    colors: [Color(0xFF075B43), Color(0xFF07211B)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -437,7 +437,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFF8FAFC),
-                                foregroundColor: const Color(0xFF0E382F),
+                                foregroundColor: const Color(0xFF075B43),
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
                                 shape: RoundedRectangleBorder(
@@ -445,8 +445,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
                                 ),
                               ),
-                              icon: const Icon(Icons.person_add_rounded, size: 18, color: Color(0xFF0E382F)),
-                              label: const Text('Invite Member', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0E382F))),
+                              icon: const Icon(Icons.person_add_rounded, size: 18, color: Color(0xFF075B43)),
+                              label: const Text('Invite Member', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF075B43))),
                               onPressed: () => _showInviteMemberModal(context),
                             ),
                           ),
@@ -470,7 +470,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
-                                foregroundColor: const Color(0xFF0E382F),
+                                foregroundColor: const Color(0xFF075B43),
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(vertical: 10),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -548,14 +548,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(width: 10),
                   if (isOrgAdmin)
-                    _buildKpiCard('Security & Audit Logs', auditLogsCount, 'Durable PostgreSQL Ledger', const Color(0xFF0E382F), Icons.security_rounded,
+                    _buildKpiCard('Security & Audit Logs', auditLogsCount, 'Durable PostgreSQL Ledger', const Color(0xFF075B43), Icons.security_rounded,
                         () => _navigateToModule(const AuditLogsScreen(), -1))
                   else
                     _buildKpiCard(
                       'Open Issues',
                       state.display(DataSource.issues, state.openIssues.length),
                       'Across your sites',
-                      const Color(0xFF0E382F),
+                      const Color(0xFF075B43),
                       Icons.report_problem_outlined,
                       () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RiskAlertsScreen())),
                     ),
@@ -864,10 +864,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           CircleAvatar(
             radius: 18,
-            backgroundColor: const Color(0xFF0E382F).withValues(alpha: 0.08),
+            backgroundColor: const Color(0xFF075B43).withValues(alpha: 0.08),
             child: Text(
               name.substring(0, 1).toUpperCase(),
-              style: const TextStyle(color: Color(0xFF0E382F), fontWeight: FontWeight.bold, fontSize: 13),
+              style: const TextStyle(color: Color(0xFF075B43), fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ),
           const SizedBox(width: 12),
@@ -966,14 +966,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0E382F).withValues(alpha: 0.08),
+                    color: const Color(0xFF075B43).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     action,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0E382F), fontFamily: 'monospace'),
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF075B43), fontFamily: 'monospace'),
                   ),
                 ),
               ),

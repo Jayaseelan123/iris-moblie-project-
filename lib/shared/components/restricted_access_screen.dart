@@ -178,7 +178,7 @@ class RestrictedAccessScreen extends StatelessWidget {
                   icon: const Icon(Icons.arrow_back_rounded, size: 18),
                   label: const Text('Return to Permitted Modules'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0E382F),
+                    backgroundColor: const Color(0xFF075B43),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

@@ -45,6 +45,15 @@ sealed class AppFailure implements Exception {
           code: 'AI_DISABLED_ON_PLAN',
         );
       }
+      if (normalizedCode == 'WEB_ACCESS_BLOCKED' ||
+          lower.contains('web_access_blocked') ||
+          lower.contains('mobile application only')) {
+        return const WebAccessBlockedFailure(
+          'Site Engineer access is available only through the IRIS mobile application. Please sign in using your registered mobile app account.',
+          statusCode: 403,
+          code: 'WEB_ACCESS_BLOCKED',
+        );
+      }
       if (lower.contains('revok') || lower.contains('suspend') || lower.contains('expir')) {
         return MembershipRevokedFailure(msg, statusCode: statusCode, code: code);
       }
@@ -266,6 +275,14 @@ class ForbiddenFinancialAccessFailure extends ForbiddenFailure {
 
 class AiDisabledOnPlanFailure extends ForbiddenFailure {
   const AiDisabledOnPlanFailure(
+    super.message, {
+    super.statusCode,
+    super.code,
+  });
+}
+
+class WebAccessBlockedFailure extends ForbiddenFailure {
+  const WebAccessBlockedFailure(
     super.message, {
     super.statusCode,
     super.code,

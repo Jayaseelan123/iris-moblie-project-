@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+
 import '../../app/router/app_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/api_service.dart';
@@ -9,6 +10,7 @@ import '../../shared/components/iris_brand_logo.dart';
 import '../../shared/components/iris_status_popup.dart';
 import '../../shared/design_system/app_components.dart';
 import '../../shared/design_system/app_tokens.dart';
+import 'registration_status_screen.dart';
 
 /// Premium one-time ₹500 registration payment screen for IRIS mobile.
 class RegistrationPaymentScreen extends StatefulWidget {
@@ -111,9 +113,10 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
         }
       } else if (mounted && _error == null) {
         setState(() {
-          _error = (order['message'] ??
-                  'Could not restore registration payment session.')
-              .toString();
+          _error =
+              (order['message'] ??
+                      'Could not restore registration payment session.')
+                  .toString();
         });
       }
     }
@@ -146,7 +149,8 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
       } else if (!silent) {
         // 404 with no session means we still need the registration token.
         setState(() {
-          _error = (res['message'] ?? 'Could not load payment status.').toString();
+          _error = (res['message'] ?? 'Could not load payment status.')
+              .toString();
         });
       }
     } catch (_) {
@@ -158,37 +162,29 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
 
   Future<void> _onVerifiedSuccess() async {
     if (!mounted) return;
+    // Capture refs before clearing local payment session.
+    final paymentRef = _paymentId;
+    final txnRef = _transactionRef;
+    final paidAt = _paidAt;
+    final orgName = widget.organizationName;
+    final email = widget.email;
     await _api.clearStoredRegistrationPayment();
-    final details = StringBuffer(
-      'Your ₹$_amountInr registration fee was verified by the server.',
-    );
-    if (_transactionRef != null && _transactionRef!.isNotEmpty) {
-      details.writeln('\nTransaction: $_transactionRef');
-    } else if (_paymentId != null && _paymentId!.isNotEmpty) {
-      details.writeln('\nPayment reference: $_paymentId');
-    }
-    if (_paidAt != null && _paidAt!.isNotEmpty) {
-      details.writeln('Paid at: $_paidAt');
-    }
-    details.write(
-      '\n\nNext: verify your email (if required), then sign in to open the dashboard.',
-    );
 
     if (!mounted) return;
-    await showIrisStatusPopup(
-      context,
-      tone: IrisPopupTone.success,
-      title: 'Payment Successful',
-      message: details.toString(),
-      onPrimaryPressed: () {
-        if (!mounted) return;
-        // Prefer GoRouter login so unpaid session cannot jump to dashboard.
-        try {
-          context.go(AppRoutes.login);
-        } catch (_) {
-          Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
-        }
-      },
+    // Do not open the dashboard. Payment verified → email verify → sign-in →
+    // Super Admin approval (24h target) → then dashboard access.
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => RegistrationStatusScreen(
+          mode: RegistrationStatusMode.paymentVerified,
+          organizationName: orgName,
+          email: email,
+          paymentReference: paymentRef,
+          transactionReference: txnRef,
+          paidAtIso: paidAt,
+        ),
+      ),
+      (_) => false,
     );
   }
 
@@ -220,8 +216,8 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
         setState(() {
           _paying = false;
           _status = 'FAILED';
-          _error =
-              (order['message'] ?? 'Could not create payment order.').toString();
+          _error = (order['message'] ?? 'Could not create payment order.')
+              .toString();
         });
         return;
       }
@@ -256,8 +252,7 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
         setState(() {
           _paying = false;
           _status = 'FAILED';
-          _error =
-              'Payment gateway is not configured. Please try again later or contact IRIS support.';
+          _error = 'Payment gateway is not configured. Please try again later or contact IRIS support.';
         });
         return;
       }
@@ -311,8 +306,7 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
       setState(() {
         _status = 'FAILED';
         _paying = false;
-        _error =
-            'Incomplete payment response from gateway. Refresh status or retry. The server has not marked you as paid.';
+        _error = 'Incomplete payment response from gateway. Refresh status or retry. The server has not marked you as paid.';
       });
       await _refreshStatus(silent: true);
       return;
@@ -342,9 +336,10 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
         setState(() {
           _status = 'FAILED';
           _paying = false;
-          _error = (verify['message'] ??
-                  'Payment could not be verified by the server. No access granted.')
-              .toString();
+          _error =
+              (verify['message'] ??
+                      'Payment could not be verified by the server. No access granted.')
+                  .toString();
         });
         await _refreshStatus(silent: true);
       }
@@ -353,8 +348,7 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
       setState(() {
         _status = 'PENDING';
         _paying = false;
-        _error =
-            'Network interrupted after payment. Re-open this screen or tap Refresh — the server will sync the verified status if the charge succeeded.';
+        _error = 'Network interrupted after payment. Re-open this screen or tap Refresh — the server will sync the verified status if the charge succeeded.';
       });
       await _refreshStatus(silent: true);
     }
@@ -362,8 +356,8 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
 
   Future<void> _onPaymentError(PaymentFailureResponse response) async {
     final code = response.code;
-    final cancelled = code == 2 ||
-        (response.message ?? '').toLowerCase().contains('cancel');
+    final cancelled =
+        code == 2 || (response.message ?? '').toLowerCase().contains('cancel');
     final outcome = cancelled ? 'CANCELLED' : 'FAILED';
     try {
       await _api.cancelRegistrationPayment(
@@ -379,7 +373,7 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
       _error = cancelled
           ? 'Payment cancelled. You can retry when ready. Your registration is still saved.'
           : (response.message ??
-              'Payment failed. You can retry. Your registration is still saved.');
+                'Payment failed. You can retry. Your registration is still saved.');
     });
   }
 
@@ -434,19 +428,19 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
                     const SizedBox(height: 28),
                     Text(
                       'Complete Registration Payment',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'NotoSans',
                           ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Pay the one-time ₹$_amountInr IRIS registration fee. Access opens only after the server verifies payment, then email verification and sign-in.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
-                            height: 1.45,
-                          ),
+                        color: AppColors.textSecondary,
+                        height: 1.45,
+                      ),
                     ),
                     const SizedBox(height: 28),
                     Container(
@@ -482,9 +476,7 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
                           const SizedBox(height: 18),
                           Text(
                             'Payment Status',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelMedium
+                            style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(
                                   color: AppColors.textMuted,
                                   fontWeight: FontWeight.w600,
@@ -498,8 +490,9 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
                             ),
                             decoration: BoxDecoration(
                               color: _statusColor.withValues(alpha: 0.12),
-                              borderRadius:
-                                  BorderRadius.circular(AppTokens.radiusSm),
+                              borderRadius: BorderRadius.circular(
+                                AppTokens.radiusSm,
+                              ),
                             ),
                             child: Text(
                               _statusLabel,
@@ -523,8 +516,11 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
                       child: const Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.lock_outline,
-                              color: AppColors.primary, size: 20),
+                          Icon(
+                            Icons.lock_outline,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -554,8 +550,8 @@ class _RegistrationPaymentScreenState extends State<RegistrationPaymentScreen>
                       label: _status == 'SUCCESS'
                           ? 'Payment Complete'
                           : (_status == 'FAILED' || _status == 'CANCELLED'
-                              ? 'Retry Pay ₹$_amountInr'
-                              : 'Pay ₹$_amountInr'),
+                                ? 'Retry Pay ₹$_amountInr'
+                                : 'Pay ₹$_amountInr'),
                       isLoading: _paying,
                       onPressed: _status == 'SUCCESS' ? null : _startPayment,
                     ),

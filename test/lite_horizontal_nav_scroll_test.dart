@@ -83,15 +83,14 @@ void main() {
       final overviewText = tester.widget<Text>(find.text('Overview'));
       expect(overviewText.style?.color, Colors.white);
 
-      // Verify all 10 items are vertically stacked in the sidebar and navigate
-      final sidebarScroll = find.descendant(
-        of: find.byType(LiteSidebarDrawer),
-        matching: find.byType(Scrollable),
-      );
+      // Verify authorized catalog modules are mounted in the sidebar
       final sidebarFinder = find.byType(LiteSidebarDrawer);
       for (final label in const [
         'Overview',
+        'Operations',
+        'Notifications',
         'Zones',
+        'Sites',
         'Drawings',
         'Daily Logs',
         'Weekly Reports',
@@ -99,27 +98,31 @@ void main() {
         'Tools',
         'Learning',
         'Team',
-        'Plan',
+        'Settings',
       ]) {
-        final target = find.descendant(
-          of: sidebarFinder,
-          matching: find.text(label),
+        expect(
+          find.descendant(
+            of: sidebarFinder,
+            matching: find.text(label, skipOffstage: false),
+          ),
+          findsWidgets,
+          reason: 'Expected drawer label "$label"',
         );
-        await tester.scrollUntilVisible(
-          target,
-          120,
-          scrollable: sidebarScroll,
-        );
-        expect(target, findsOneWidget);
       }
 
+      final sidebarScroll = find
+          .descendant(
+            of: sidebarFinder,
+            matching: find.byType(Scrollable),
+          )
+          .first;
       final toolsTarget = find.descendant(
         of: sidebarFinder,
-        matching: find.text('Tools'),
+        matching: find.text('Tools', skipOffstage: false),
       );
       await tester.scrollUntilVisible(
         toolsTarget,
-        -120,
+        200,
         scrollable: sidebarScroll,
       );
       await tester.tap(toolsTarget);

@@ -14,6 +14,7 @@ import '../../../core/providers/app_state.dart';
 import '../../../core/services/api_service.dart';
 import '../../../shared/components/drawing_viewer_sheet.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 
@@ -44,10 +45,17 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
   List<_DrawingRow> _rows = const [];
   _DrawingRow? _selectedRow;
   String? _lastProjectId;
+  final _searchCtrl = TextEditingController();
   String _searchQuery = '';
   String _statusFilter = 'All';
   String _categoryFilter = 'All';
   bool _sortNewestFirst = true;
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   bool get _isOrgAdmin => widget.persona == LitePersona.organizationAdmin;
 
@@ -691,33 +699,27 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
                 return ListView(
                   padding: const EdgeInsets.all(AppTokens.md),
                   children: [
-                    // 1. Page Header
-                    const Text(
-                      'Drawing Revision Control',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Drawing Vault',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Uploading a new revision automatically locks prior revisions as TERMINATED / SUPERSEDED and notifies field teams.',
-                      style: AppTokens.caption,
+                    IrisPageHeader(
+                      eyebrow: 'Drawing Revision Control',
+                      title: 'Drawing Vault',
+                      description:
+                          'Uploading a new revision automatically locks prior revisions as TERMINATED / SUPERSEDED and notifies field teams.',
+                      actions: [
+                        if (_canUpload)
+                          IrisPrimaryButton(
+                            label: _uploading
+                                ? 'Uploading ${(100 * _progress).round()}%'
+                                : '+ Upload Drawing (R0)',
+                            icon: Icons.upload_file_outlined,
+                            onPressed: _uploading || activeProject == null
+                                ? null
+                                : () => _openOrgAdminUploadModal(),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 14),
 
-                    // 2. Project Selection & 3. Upload Drawing Action
+                    // 2. Project Selection
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
@@ -733,15 +735,10 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
                             ),
                           )
                         else if (projects.length == 1)
-                          Container(
+                          IrisModuleCard(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.border),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -797,18 +794,6 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
                                 setState(() => _selectedRow = null);
                                 _load();
                               },
-                            ),
-                          ),
-                        if (_canUpload)
-                          FilledButton.icon(
-                            onPressed: _uploading || activeProject == null
-                                ? null
-                                : () => _openOrgAdminUploadModal(),
-                            icon: const Icon(Icons.upload_file_outlined),
-                            label: Text(
-                              _uploading
-                                  ? 'Uploading ${(100 * _progress).round()}%'
-                                  : '+ Upload Drawing (R0)',
                             ),
                           ),
                       ],
@@ -897,13 +882,7 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
   }
 
   Widget _buildProjectDrawingsSection({required bool isWide}) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -915,42 +894,25 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
           ),
           const SizedBox(height: 12),
           if (_rows.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Text(
-                'No drawings uploaded for this Zone yet.',
-                textAlign: TextAlign.center,
-                style: AppTokens.caption,
-              ),
+            const IrisEmptyState(
+              message: 'No drawings uploaded for this Zone yet.',
+              icon: Icons.architecture_outlined,
             )
           else ...[
-            TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search drawings by title or sheet no.',
-                prefixIcon: Icon(Icons.search, size: 18),
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
+            IrisSearchBar(
+              controller: _searchCtrl,
+              hintText: 'Search drawings by title or sheet no.',
               onChanged: (v) => setState(() => _searchQuery = v.trim()),
+              onClear: () {
+                _searchCtrl.clear();
+                setState(() => _searchQuery = '');
+              },
             ),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                for (final f in const ['All', 'Current', 'Superseded'])
-                  ChoiceChip(
-                    label: Text(f),
-                    selected: _statusFilter == f,
-                    onSelected: (_) => setState(() => _statusFilter = f),
-                  ),
-              ],
+            IrisFilterChips(
+              options: const ['All', 'Current', 'Superseded'],
+              selected: _statusFilter,
+              onSelected: (f) => setState(() => _statusFilter = f),
             ),
             const SizedBox(height: 12),
             Builder(
@@ -1056,56 +1018,50 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TextField(
+                      const IrisPageHeader(
+                        title: 'Drawings',
+                        description:
+                            'Browse assigned drawings and open the viewer.',
+                      ),
+                      const SizedBox(height: 12),
+                      IrisSearchBar(
+                        controller: _searchCtrl,
+                        hintText: 'Search by drawing name or number…',
                         onChanged: (v) => setState(() => _searchQuery = v),
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(Icons.search, size: 20),
-                          hintText: 'Search by drawing name or number…',
-                          isDense: true,
-                          border: OutlineInputBorder(),
-                        ),
+                        onClear: () {
+                          _searchCtrl.clear();
+                          setState(() => _searchQuery = '');
+                        },
                       ),
                       const SizedBox(height: 8),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (final cat in const [
-                              'All',
-                              'Architectural',
-                              'Structural',
-                              'Electrical',
-                              'Plumbing',
-                              'Mechanical',
-                            ]) ...[
-                              FilterChip(
-                                label: Text(cat),
-                                selected: _categoryFilter == cat,
-                                onSelected: (_) =>
-                                    setState(() => _categoryFilter = cat),
-                              ),
-                              const SizedBox(width: 6),
-                            ],
-                          ],
-                        ),
+                      IrisFilterChips(
+                        options: const [
+                          'All',
+                          'Architectural',
+                          'Structural',
+                          'Electrical',
+                          'Plumbing',
+                          'Mechanical',
+                        ],
+                        selected: _categoryFilter,
+                        onSelected: (cat) =>
+                            setState(() => _categoryFilter = cat),
                       ),
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          for (final st in const [
-                            'All',
-                            'Current',
-                            'Superseded',
-                          ]) ...[
-                            ChoiceChip(
-                              label: Text(st),
-                              selected: _statusFilter == st,
-                              onSelected: (_) =>
+                          Expanded(
+                            child: IrisFilterChips(
+                              options: const [
+                                'All',
+                                'Current',
+                                'Superseded',
+                              ],
+                              selected: _statusFilter,
+                              onSelected: (st) =>
                                   setState(() => _statusFilter = st),
                             ),
-                            const SizedBox(width: 6),
-                          ],
-                          const Spacer(),
+                          ),
                           TextButton.icon(
                             onPressed: () => setState(
                               () => _sortNewestFirst = !_sortNewestFirst,
@@ -1120,8 +1076,12 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
                 ),
                 Expanded(
                   child: filtered.isEmpty
-                      ? const LiteStateView.empty(
-                          'No drawings match the current filters.',
+                      ? const Padding(
+                          padding: EdgeInsets.all(AppTokens.md),
+                          child: IrisEmptyState(
+                            message: 'No drawings match the current filters.',
+                            icon: Icons.architecture_outlined,
+                          ),
                         )
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(
@@ -1135,15 +1095,7 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
                               const SizedBox(height: 10),
                           itemBuilder: (context, index) {
                             final row = filtered[index];
-                            return Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(
-                                  AppTokens.radiusMd,
-                                ),
-                                border: Border.all(color: AppColors.border),
-                              ),
+                            return IrisModuleCard(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -1169,14 +1121,14 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
                                   const SizedBox(height: 10),
                                   Row(
                                     children: [
-                                      TextButton(
+                                      IrisSecondaryButton(
+                                        label: 'Revisions',
                                         onPressed: () => _openVersions(row),
-                                        child: const Text('Revisions'),
                                       ),
                                       const Spacer(),
-                                      FilledButton.tonal(
+                                      IrisPrimaryButton(
+                                        label: 'Open Viewer',
                                         onPressed: () => _openPreview(row),
-                                        child: const Text('Open Viewer'),
                                       ),
                                     ],
                                   ),
@@ -1283,29 +1235,10 @@ class _EmptyRevisionSelectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: const Column(
-        children: [
-          Icon(
-            Icons.history_edu_outlined,
-            color: AppColors.textMuted,
-            size: 28,
-          ),
-          SizedBox(height: 8),
-          Text(
-            'Select a drawing on the left to inspect its revision lifecycle.',
-            textAlign: TextAlign.center,
-            style: AppTokens.caption,
-          ),
-        ],
-      ),
+    return const IrisEmptyState(
+      message:
+          'Select a drawing on the left to inspect its revision lifecycle.',
+      icon: Icons.history_edu_outlined,
     );
   }
 }
@@ -1418,14 +1351,7 @@ class _OrgAdminRevisionPanelState extends State<_OrgAdminRevisionPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1439,16 +1365,16 @@ class _OrgAdminRevisionPanelState extends State<_OrgAdminRevisionPanel> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              FilledButton.tonalIcon(
+              IrisSecondaryButton(
+                label: 'Preview',
+                icon: Icons.visibility_outlined,
                 onPressed: widget.onPreview,
-                icon: const Icon(Icons.visibility_outlined, size: 18),
-                label: const Text('Preview'),
               ),
               if (widget.canUpload)
-                FilledButton.icon(
+                IrisPrimaryButton(
+                  label: 'Upload New Revision',
+                  icon: Icons.upgrade_outlined,
                   onPressed: widget.uploading ? null : widget.onUploadRevision,
-                  icon: const Icon(Icons.upgrade_outlined, size: 18),
-                  label: const Text('Upload New Revision'),
                 ),
             ],
           ),
@@ -1466,12 +1392,9 @@ class _OrgAdminRevisionPanelState extends State<_OrgAdminRevisionPanel> {
           else if (_error != null)
             LiteStateView.error(_error!, onRetry: _loadVersions)
           else if (_versions.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text(
-                'No version history returned.',
-                style: AppTokens.caption,
-              ),
+            const IrisEmptyState(
+              message: 'No version history returned.',
+              icon: Icons.history_outlined,
             )
           else
             Column(

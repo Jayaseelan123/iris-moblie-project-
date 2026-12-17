@@ -9,6 +9,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_modules.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
@@ -248,21 +249,23 @@ class _LiteStorageScreenState extends State<LiteStorageScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: const Text('A. Digital File Storage'),
-                      selected: _tab == 0,
-                      onSelected: (_) => setState(() => _tab = 0),
-                    ),
-                    ChoiceChip(
-                      label: const Text('B. Material Inventory'),
-                      selected: _tab == 1,
-                      onSelected: (_) => setState(() => _tab = 1),
-                    ),
+                const IrisPageHeader(
+                  title: 'Storage Management',
+                  description:
+                      'Digital file storage capacity and material inventory by zone.',
+                ),
+                const SizedBox(height: 12),
+                IrisFilterChips(
+                  options: const [
+                    'A. Digital File Storage',
+                    'B. Material Inventory',
                   ],
+                  selected: _tab == 0
+                      ? 'A. Digital File Storage'
+                      : 'B. Material Inventory',
+                  onSelected: (label) => setState(() {
+                    _tab = label.startsWith('A.') ? 0 : 1;
+                  }),
                 ),
                 const SizedBox(height: 12),
                 if (_tab == 0) ...[
@@ -346,13 +349,7 @@ class _DigitalStorageBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-            border: Border.all(color: AppColors.border),
-          ),
+        IrisModuleCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -380,25 +377,25 @@ class _DigitalStorageBody extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            OutlinedButton.icon(
+            IrisSecondaryButton(
+              label: 'Weekly Storage Report',
+              icon: Icons.date_range_outlined,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>
                       LiteStorageWeeklyReportScreen(persona: persona),
                 ),
               ),
-              icon: const Icon(Icons.date_range_outlined, size: 18),
-              label: const Text('Weekly Storage Report'),
             ),
-            OutlinedButton.icon(
+            IrisSecondaryButton(
+              label: 'Monthly Storage Report',
+              icon: Icons.calendar_month_outlined,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>
                       LiteStorageMonthlyReportScreen(persona: persona),
                 ),
               ),
-              icon: const Icon(Icons.calendar_month_outlined, size: 18),
-              label: const Text('Monthly Storage Report'),
             ),
           ],
         ),
@@ -413,13 +410,14 @@ class _DigitalStorageBody extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 12),
-        TextField(
+        IrisSearchBar(
           controller: searchCtrl,
+          hintText: 'Search digital files…',
           onChanged: (_) => onSearchChanged(),
-          decoration: const InputDecoration(
-            prefixIcon: Icon(Icons.search_rounded),
-            hintText: 'Search digital files…',
-          ),
+          onClear: () {
+            searchCtrl.clear();
+            onSearchChanged();
+          },
         ),
         const SizedBox(height: 10),
         Row(

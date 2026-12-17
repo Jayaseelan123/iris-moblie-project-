@@ -244,7 +244,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF0E382F),
+                              color: Color(0xFF075B43),
                             ),
                           ),
                         ),
@@ -271,7 +271,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                     const SizedBox(height: 14),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF0E382F),
+                        foregroundColor: const Color(0xFF075B43),
                         side: const BorderSide(color: AppColors.border),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -316,12 +316,12 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                                 ),
                               ),
                               selected: selected,
-                              selectedColor: const Color(0xFF0E382F),
+                              selectedColor: const Color(0xFF075B43),
                               backgroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                                 side: BorderSide(
-                                  color: selected ? const Color(0xFF0E382F) : AppColors.border,
+                                  color: selected ? const Color(0xFF075B43) : AppColors.border,
                                 ),
                               ),
                               onSelected: (v) {

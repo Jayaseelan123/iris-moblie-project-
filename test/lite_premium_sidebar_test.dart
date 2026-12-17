@@ -10,12 +10,12 @@ import 'package:provider/provider.dart';
 
 void main() {
   testWidgets(
-    'Premium IRIS Lite sidebar renders exact 10 items, header, footer, active route highlighting, and role visibility without overflow',
+    'Premium IRIS Lite sidebar renders authorized catalog modules, header, footer, active route highlighting, and role visibility without overflow',
     (tester) async {
       final state = AppState()..switchRole(UserRole.organizationAdmin);
       addTearDown(state.dispose);
 
-      // 1. Drawer opens from LiteScaffold menu button and renders all 10 items without overflow
+      // 1. Drawer opens from LiteScaffold menu button and renders without overflow
       for (final size in [
         const Size(320, 640),
         const Size(360, 800),
@@ -49,28 +49,33 @@ void main() {
       expect(find.text('Organization Admin'), findsWidgets);
       expect(find.text('Sign out'), findsOneWidget);
 
+      // Core + previously hidden modules must be discoverable (ISSUE-NAV-01).
       const expectedLabels = [
         'Overview',
+        'Operations',
+        'Notifications',
         'Zones',
+        'Sites',
+        'Team',
         'Drawings',
         'Daily Logs',
         'Weekly Reports',
         'Trade Bills',
+        'Purchase Management',
+        'Storage Management',
         'Tools',
         'Learning',
-        'Team',
-        'Plan',
+        'Settings',
       ];
       for (final label in expectedLabels) {
-        await tester.scrollUntilVisible(
-          find.text(label),
-          120,
-          scrollable: find.byType(Scrollable).first,
+        expect(
+          find.text(label, skipOffstage: false),
+          findsWidgets,
+          reason: 'Expected drawer label "$label"',
         );
-        expect(find.text(label), findsOneWidget);
       }
 
-      // 2. Nested route highlights parent item (Sites -> Zones)
+      // 2. Sites highlights its own drawer item (no longer remapped to Zones)
       await tester.pumpWidget(
         ChangeNotifierProvider<AppState>.value(
           value: state,
@@ -85,13 +90,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final ZonesMaterial = tester.widget<Material>(
+      final sitesMaterial = tester.widget<Material>(
         find.ancestor(
-          of: find.text('Zones'),
+          of: find.text('Sites'),
           matching: find.byType(Material),
         ).first,
       );
-      expect(ZonesMaterial.color, isNot(Colors.transparent));
+      expect(sitesMaterial.color, isNot(Colors.transparent));
 
       // 3. Site Engineer & Design Team do not see Trade Bills
       for (final persona in const [

@@ -8,6 +8,7 @@ import '../../features/auth/auth_gate.dart';
 import '../../features/auth/forgot_password_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/registration_payment_screen.dart';
+import '../../features/auth/registration_status_screen.dart';
 import '../../features/auth/splash_screen.dart';
 import '../../features/lite/lite_persona.dart';
 import '../../features/lite/lite_role_shell.dart';
@@ -25,6 +26,7 @@ class AppRoutes {
   static const String dashboard = '/dashboard';
   static const String modules = '/modules';
   static const String registrationPayment = '/registration-payment';
+  static const String registrationStatus = '/registration-status';
 }
 
 final goRouterProvider = Provider<GoRouter>((ref) {
@@ -44,9 +46,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         final from = Uri.encodeComponent(loc);
         return '${AppRoutes.login}?from=$from';
       }
-      // Allow unpaid registrants to stay on the payment route even if a
-      // Supabase session exists. AuthGate still blocks dashboard access.
-      if (loc == AppRoutes.registrationPayment) {
+      // Allow unpaid registrants / pending-approval users to stay on those
+      // routes even if a Supabase session exists. AuthGate still blocks ERP.
+      if (loc == AppRoutes.registrationPayment ||
+          loc == AppRoutes.registrationStatus) {
         return null;
       }
       if (loc == AppRoutes.login && authed) {
@@ -76,6 +79,26 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             fullName: q['fullName'],
             organizationName: q['organizationName'],
             paymentAccessToken: q['token'],
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.registrationStatus,
+        builder: (BuildContext context, GoRouterState state) {
+          final q = state.uri.queryParameters;
+          final status = (q['status'] ?? 'pending').toLowerCase();
+          final mode = status == 'rejected'
+              ? RegistrationStatusMode.rejected
+              : status == 'payment'
+                  ? RegistrationStatusMode.paymentVerified
+                  : RegistrationStatusMode.pendingApproval;
+          return RegistrationStatusScreen(
+            mode: mode,
+            email: q['email'],
+            organizationName: q['organizationName'],
+            paymentReference: q['paymentRef'],
+            paidAtIso: q['paidAt'],
+            rejectionReason: q['reason'],
           );
         },
       ),

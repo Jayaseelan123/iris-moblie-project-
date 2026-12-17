@@ -52,6 +52,7 @@ dependencies:
   url_launcher: ^6.3.3
   path_provider: ^2.1.6
   pdfx: ^2.11.1
+  google_fonts: ^8.2.1
 
 dev_dependencies:
   flutter_test:

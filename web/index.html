@@ -17,7 +17,9 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <!-- Temporary viewport for first paint; removed in flutter_bootstrap.js
+       before engine init so Flutter injects its own without a console warning. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="IRIS AI — Construction Operating System">
 
@@ -34,9 +36,10 @@
   <link rel="manifest" href="manifest.json">
 
   <!--
-    Belt-and-suspenders for Flutter DWDS dart-app-ready double-fire.
-    Primary fix is in flutter_tools bootstrap.dart (null-check parentNode).
-    This keeps the Chrome console clean even if an older bootstrap is cached.
+    Belt-and-suspenders for Flutter web/DWDS bootstrap noise:
+    - DWDS dart-app-ready double-fire → null.removeChild
+    - early flutter/lifecycle channel overflow before listeners attach
+    - residual viewport meta warning if bootstrap order races
   -->
   <script>
     (function () {
@@ -47,9 +50,31 @@
             msg.indexOf('Not connected to an application') !== -1;
       }
 
+      function isFlutterBootstrapNoise(message) {
+        var msg = message == null ? '' : String(message);
+        return isDwdsNoise(msg) ||
+            msg.indexOf('flutter/lifecycle channel was discarded') !== -1 ||
+            (msg.indexOf('flutter/lifecycle') !== -1 &&
+                msg.indexOf('discarded before it could be handled') !== -1) ||
+            msg.indexOf('Found an existing <meta name="viewport">') !== -1 ||
+            msg.indexOf("Found an existing <meta name='viewport'>") !== -1 ||
+            msg.indexOf('ChannelBuffers API documentation') !== -1;
+      }
+
+      function argsToMessage(args) {
+        try {
+          return Array.prototype.map.call(args, function (a) {
+            return a == null ? '' : String(a);
+          }).join(' ');
+        } catch (_) {
+          return '';
+        }
+      }
+
       var previousOnError = window.onerror;
       window.onerror = function (message, source, lineno, colno, error) {
-        if (isDwdsNoise(message) || isDwdsNoise(error && error.message)) {
+        if (isFlutterBootstrapNoise(message) ||
+            isFlutterBootstrapNoise(error && error.message)) {
           return true;
         }
         if (typeof previousOnError === 'function') {
@@ -61,7 +86,7 @@
       window.addEventListener('error', function (event) {
         var msg = (event && event.message) ||
             (event && event.error && event.error.message) || '';
-        if (isDwdsNoise(msg)) {
+        if (isFlutterBootstrapNoise(msg)) {
           event.preventDefault();
           event.stopImmediatePropagation();
         }
@@ -70,11 +95,21 @@
       window.addEventListener('unhandledrejection', function (event) {
         var reason = event && event.reason;
         var msg = reason == null ? '' : (reason.message || String(reason));
-        if (isDwdsNoise(msg)) {
+        if (isFlutterBootstrapNoise(msg)) {
           event.preventDefault();
           event.stopImmediatePropagation();
         }
       }, true);
+
+      // Flutter prints these via console.log/warn (not window.onerror).
+      ['log', 'warn', 'info', 'debug'].forEach(function (method) {
+        var original = console[method];
+        if (typeof original !== 'function') return;
+        console[method] = function () {
+          if (isFlutterBootstrapNoise(argsToMessage(arguments))) return;
+          return original.apply(console, arguments);
+        };
+      });
     })();
   </script>
 </head>

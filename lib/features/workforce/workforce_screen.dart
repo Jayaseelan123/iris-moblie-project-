@@ -207,7 +207,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'workforce_fab',
-        backgroundColor: const Color(0xFF0E382F),
+        backgroundColor: const Color(0xFF075B43),
         elevation: 3,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         icon: const Icon(Icons.add, color: Colors.white, size: 20),
@@ -257,7 +257,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0E382F).withValues(alpha: 0.08),
+                  color: const Color(0xFF075B43).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Text(
@@ -265,7 +265,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0E382F),
+                    color: Color(0xFF075B43),
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -316,8 +316,8 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
             children: [
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF0E382F),
-                  side: const BorderSide(color: Color(0xFF0E382F), width: 1.2),
+                  foregroundColor: const Color(0xFF075B43),
+                  side: const BorderSide(color: Color(0xFF075B43), width: 1.2),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
@@ -330,7 +330,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
               ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0E382F),
+                  backgroundColor: const Color(0xFF075B43),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -368,7 +368,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
         value: present,
         subtitle: presentSubtitle,
         icon: Icons.groups_rounded,
-        color: const Color(0xFF0E382F),
+        color: const Color(0xFF075B43),
         bgTint: const Color(0xFFE6F0ED),
       ),
       _buildKpiCard(
@@ -502,9 +502,9 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
         controller: _tabController,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
-        indicatorColor: const Color(0xFF0E382F),
+        indicatorColor: const Color(0xFF075B43),
         indicatorWeight: 3,
-        labelColor: const Color(0xFF0E382F),
+        labelColor: const Color(0xFF075B43),
         unselectedLabelColor: AppColors.textSecondary,
         labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
         tabs: [
@@ -604,7 +604,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                     child: ChoiceChip(
                       label: Text(status),
                       selected: isSelected,
-                      selectedColor: const Color(0xFF0E382F),
+                      selectedColor: const Color(0xFF075B43),
                       backgroundColor: const Color(0xFFF1F5F9),
                       labelStyle: TextStyle(
                         fontSize: 12,
@@ -613,7 +613,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
-                        side: BorderSide(color: isSelected ? const Color(0xFF0E382F) : AppColors.border),
+                        side: BorderSide(color: isSelected ? const Color(0xFF075B43) : AppColors.border),
                       ),
                       onSelected: (val) {
                         if (val) setState(() => _selectedStatus = status);
@@ -635,7 +635,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                     child: ChoiceChip(
                       label: Text(status),
                       selected: isSelected,
-                      selectedColor: const Color(0xFF0E382F),
+                      selectedColor: const Color(0xFF075B43),
                       backgroundColor: const Color(0xFFF1F5F9),
                       labelStyle: TextStyle(
                         fontSize: 12,
@@ -644,7 +644,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
-                        side: BorderSide(color: isSelected ? const Color(0xFF0E382F) : AppColors.border),
+                        side: BorderSide(color: isSelected ? const Color(0xFF075B43) : AppColors.border),
                       ),
                       onSelected: (val) {
                         if (val) setState(() => _selectedRosterStatus = status);
@@ -798,7 +798,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.receipt_long_rounded, size: 16, color: Color(0xFF0E382F)),
+                    const Icon(Icons.receipt_long_rounded, size: 16, color: Color(0xFF075B43)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -867,7 +867,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                   const SizedBox(height: 2),
                   Text(
                     '₹${wp.amount.toStringAsFixed(2)}',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0E382F)),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF075B43)),
                   ),
                 ],
               ),
@@ -892,7 +892,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
               width: double.infinity,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0E382F),
+                  backgroundColor: const Color(0xFF075B43),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -951,7 +951,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                   DataCell(
                     Text(
                       wp.payableNumber,
-                      style: const TextStyle(fontSize: 12, fontFamily: 'monospace', fontWeight: FontWeight.bold, color: Color(0xFF0E382F)),
+                      style: const TextStyle(fontSize: 12, fontFamily: 'monospace', fontWeight: FontWeight.bold, color: Color(0xFF075B43)),
                     ),
                   ),
                   DataCell(
@@ -964,7 +964,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                     Text(wp.totalDays > 0 ? '${wp.totalDays} Shifts • ${wp.payPeriod}' : 'Not recorded', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
                   ),
                   DataCell(
-                    Text('₹${wp.amount.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF0E382F))),
+                    Text('₹${wp.amount.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF075B43))),
                   ),
                   DataCell(
                     Container(
@@ -988,7 +988,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                         ? const Text('Settled ✓', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF059669)))
                         : ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0E382F),
+                              backgroundColor: const Color(0xFF075B43),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
@@ -1048,7 +1048,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
           const SizedBox(height: 16),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0E382F),
+              backgroundColor: const Color(0xFF075B43),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
@@ -1469,7 +1469,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                               const SizedBox(width: 8),
                               Text(
                                 formatInr(estimatedPayable),
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0E382F)),
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF075B43)),
                               ),
                             ],
                           ),
@@ -1494,7 +1494,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                               flex: 2,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0E382F),
+                                  backgroundColor: const Color(0xFF075B43),
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1567,7 +1567,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                                           if (ctx.mounted) Navigator.pop(ctx);
                                           ScaffoldMessenger.of(this.context).showSnackBar(
                                             const SnackBar(
-                                              backgroundColor: Color(0xFF0E382F),
+                                              backgroundColor: Color(0xFF075B43),
                                               content: Text('Wage payable saved as draft'),
                                             ),
                                           );
@@ -1671,7 +1671,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Color(0xFF0E382F), width: 1.5),
+            borderSide: const BorderSide(color: Color(0xFF075B43), width: 1.5),
           ),
         );
 
@@ -1693,7 +1693,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
             children: [
               Row(
                 children: [
-                  Icon(icon, size: 16, color: const Color(0xFF0E382F)),
+                  Icon(icon, size: 16, color: const Color(0xFF075B43)),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -1792,7 +1792,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                             ),
                             child: const Icon(
                               Icons.person_add_alt_1_rounded,
-                              color: Color(0xFF0E382F),
+                              color: Color(0xFF075B43),
                               size: 21,
                             ),
                           ),
@@ -2154,7 +2154,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                             flex: 2,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0E382F),
+                                backgroundColor: const Color(0xFF075B43),
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -2222,7 +2222,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                                         if (ctx.mounted) Navigator.pop(ctx);
                                         ScaffoldMessenger.of(this.context).showSnackBar(
                                           SnackBar(
-                                            backgroundColor: const Color(0xFF0E382F),
+                                            backgroundColor: const Color(0xFF075B43),
                                             content: Text('Registered ${created.name} ($trade).'),
                                           ),
                                         );
@@ -2306,7 +2306,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
         ),
         child: const Column(
           children: [
-            CircularProgressIndicator(color: Color(0xFF0E382F)),
+            CircularProgressIndicator(color: Color(0xFF075B43)),
             SizedBox(height: 14),
             Text(
               'Loading worker trade roster...',
@@ -2343,7 +2343,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
             const SizedBox(height: 14),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0E382F),
+                backgroundColor: const Color(0xFF075B43),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
@@ -2429,7 +2429,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                 spacing: 12,
                 runSpacing: 6,
                 children: [
-                  _rosterStatChip('Total', '${_rosterWorkers.length}', const Color(0xFF0E382F)),
+                  _rosterStatChip('Total', '${_rosterWorkers.length}', const Color(0xFF075B43)),
                   _rosterStatChip('Active', '$activeCount', const Color(0xFF059669)),
                   _rosterStatChip('Trades', '$tradeCount', const Color(0xFF0284C7)),
                   if (filtered.length != _rosterWorkers.length)
@@ -2439,7 +2439,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
               if (canManageWorkers)
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0E382F),
+                    backgroundColor: const Color(0xFF075B43),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
@@ -2560,7 +2560,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                 DataCell(
                   Text(
                     _formatWorkerRate(w),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0E382F)),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF075B43)),
                   ),
                 ),
                 DataCell(
@@ -2638,13 +2638,13 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: const Color(0xFF0E382F).withValues(alpha: 0.1),
+                  backgroundColor: const Color(0xFF075B43).withValues(alpha: 0.1),
                   child: Text(
                     initials,
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0E382F),
+                      color: Color(0xFF075B43),
                     ),
                   ),
                 ),
@@ -2711,7 +2711,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                       const SizedBox(height: 2),
                       Text(
                         _formatWorkerRate(w),
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0E382F)),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF075B43)),
                       ),
                     ],
                   ),
@@ -2721,7 +2721,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                       if (canManageWorkers)
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF0E382F),
+                            foregroundColor: const Color(0xFF075B43),
                             side: const BorderSide(color: AppColors.border),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -2809,7 +2809,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                     Expanded(
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () {
@@ -3114,7 +3114,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                             flex: 2,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0E382F),
+                                backgroundColor: const Color(0xFF075B43),
                                 foregroundColor: Colors.white,
                               ),
                               onPressed: isSubmitting
@@ -3171,7 +3171,7 @@ class _WorkforceScreenState extends State<WorkforceScreen> with SingleTickerProv
                                         if (ctx.mounted) Navigator.pop(ctx);
                                         ScaffoldMessenger.of(this.context).showSnackBar(
                                           SnackBar(
-                                            backgroundColor: const Color(0xFF0E382F),
+                                            backgroundColor: const Color(0xFF075B43),
                                             content: Text('Updated ${updated.name} ($trade).'),
                                           ),
                                         );

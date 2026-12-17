@@ -97,7 +97,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF0E382F),
+        backgroundColor: const Color(0xFF075B43),
         iconTheme: const IconThemeData(color: Colors.white),
         elevation: 0.5,
         actions: [
@@ -110,7 +110,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () => appState.fetchLiveData(force: true),
-        color: const Color(0xFF0E382F),
+        color: const Color(0xFF075B43),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -131,7 +131,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF0E382F), Color(0xFF07211B)],
+                    colors: [Color(0xFF075B43), Color(0xFF07211B)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -158,7 +158,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
                             value: appState.projects.any((p) => p.id == _selectedProjectId)
                                 ? _selectedProjectId
                                 : null,
-                            dropdownColor: const Color(0xFF0E382F),
+                            dropdownColor: const Color(0xFF075B43),
                             iconEnabledColor: Colors.white,
                             style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                             items: [
@@ -313,7 +313,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
                         const Color(0xFF7C3AED),
                         extra: 'Paid: ${amount(DataSource.subcontractorInvoices, money.subcontractorPaid)} • Outstanding: ${amount(DataSource.subcontractorInvoices, money.subcontractorOutstanding)}',
                       ),
-                      _buildFinanceBucketRow('Wage Payables (Approved/Settled)', amount(DataSource.wages, money.approvedWages), const Color(0xFF0E382F), isLast: true),
+                      _buildFinanceBucketRow('Wage Payables (Approved/Settled)', amount(DataSource.wages, money.approvedWages), const Color(0xFF075B43), isLast: true),
                     ],
                   ),
                 ),
@@ -388,7 +388,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.domain_rounded, color: Color(0xFF0E382F), size: 20),
+                            const Icon(Icons.domain_rounded, color: Color(0xFF075B43), size: 20),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -601,11 +601,11 @@ class _OperationsScreenState extends State<OperationsScreen> {
           ),
         ),
         selected: isSelected,
-        selectedColor: const Color(0xFF0E382F),
+        selectedColor: const Color(0xFF075B43),
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: isSelected ? const Color(0xFF0E382F) : AppColors.border),
+          side: BorderSide(color: isSelected ? const Color(0xFF075B43) : AppColors.border),
         ),
         onSelected: (val) {
           if (val) setState(() => _selectedSiteTab = key);

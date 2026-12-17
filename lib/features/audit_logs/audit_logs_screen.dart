@@ -293,20 +293,20 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0E382F).withValues(alpha: 0.08),
+                  color: const Color(0xFF075B43).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.shield_outlined, size: 14, color: Color(0xFF0E382F)),
+                    Icon(Icons.shield_outlined, size: 14, color: Color(0xFF075B43)),
                     SizedBox(width: 5),
                     Text(
                       'GOVERNANCE',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0E382F),
+                        color: Color(0xFF075B43),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -379,7 +379,7 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
         value: totalEvents,
         subtitle: 'Durable ledger records',
         icon: Icons.history_edu_rounded,
-        color: const Color(0xFF0E382F),
+        color: const Color(0xFF075B43),
         bgTint: const Color(0xFFE6F0ED),
       ),
       _buildKpiCard(
@@ -648,7 +648,7 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.swap_vert_rounded, size: 16, color: _sortNewestFirst ? const Color(0xFF0E382F) : const Color(0xFFD97706)),
+                      Icon(Icons.swap_vert_rounded, size: 16, color: _sortNewestFirst ? const Color(0xFF075B43) : const Color(0xFFD97706)),
                       const SizedBox(width: 4),
                       Text(
                         _sortNewestFirst ? 'Newest First' : 'Oldest First',
@@ -707,7 +707,7 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                   child: ChoiceChip(
                     label: Text(type),
                     selected: isSelected,
-                    selectedColor: const Color(0xFF0E382F),
+                    selectedColor: const Color(0xFF075B43),
                     backgroundColor: const Color(0xFFF1F5F9),
                     labelStyle: TextStyle(
                       fontSize: 12,
@@ -717,7 +717,7 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                       side: BorderSide(
-                        color: isSelected ? const Color(0xFF0E382F) : AppColors.border,
+                        color: isSelected ? const Color(0xFF075B43) : AppColors.border,
                       ),
                     ),
                     onSelected: (selected) {
@@ -783,16 +783,16 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0E382F).withValues(alpha: 0.08),
+                    color: const Color(0xFF075B43).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFF0E382F).withValues(alpha: 0.2)),
+                    border: Border.all(color: const Color(0xFF075B43).withValues(alpha: 0.2)),
                   ),
                   child: const Text(
                     'Details',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0E382F),
+                      color: Color(0xFF075B43),
                     ),
                   ),
                 ),
@@ -807,10 +807,10 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
             children: [
               CircleAvatar(
                 radius: 10,
-                backgroundColor: const Color(0xFF0E382F).withValues(alpha: 0.1),
+                backgroundColor: const Color(0xFF075B43).withValues(alpha: 0.1),
                 child: Text(
                   log.userName.isNotEmpty ? log.userName[0].toUpperCase() : 'U',
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0E382F)),
+                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF075B43)),
                 ),
               ),
               const SizedBox(width: 6),
@@ -1042,7 +1042,7 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                   DataCell(
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0E382F),
+                        backgroundColor: const Color(0xFF075B43),
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -1158,8 +1158,8 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
               side: const BorderSide(color: Color(0xFFCBD5E1)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            icon: const Icon(Icons.refresh_rounded, size: 16, color: Color(0xFF0E382F)),
-            label: const Text('Reset All Filters', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0E382F))),
+            icon: const Icon(Icons.refresh_rounded, size: 16, color: Color(0xFF075B43)),
+            label: const Text('Reset All Filters', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF075B43))),
             onPressed: _resetAllFilters,
           ),
         ],
@@ -1204,16 +1204,16 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0E382F).withValues(alpha: 0.1),
+                        color: const Color(0xFF075B43).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.verified_user_outlined, size: 13, color: Color(0xFF0E382F)),
+                          Icon(Icons.verified_user_outlined, size: 13, color: Color(0xFF075B43)),
                           SizedBox(width: 4),
                           Text(
                             'IMMUTABLE COMPLIANCE RECORD',
-                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0E382F)),
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF075B43)),
                           ),
                         ],
                       ),
@@ -1253,7 +1253,7 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.lock_rounded, size: 16, color: Color(0xFF0E382F)),
+                      Icon(Icons.lock_rounded, size: 16, color: Color(0xFF075B43)),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -1274,8 +1274,8 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                           side: const BorderSide(color: Color(0xFFCBD5E1)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
-                        icon: const Icon(Icons.code_rounded, size: 16, color: Color(0xFF0E382F)),
-                        label: const Text('Copy JSON', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0E382F))),
+                        icon: const Icon(Icons.code_rounded, size: 16, color: Color(0xFF075B43)),
+                        label: const Text('Copy JSON', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF075B43))),
                         onPressed: () {
                           final jsonStr = const JsonEncoder.withIndent('  ').convert({
                             'id': log.id,
@@ -1301,7 +1301,7 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                     Expanded(
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),

@@ -12,6 +12,7 @@ import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/offline/lite_sync_service.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_modules.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
@@ -254,69 +255,79 @@ class _LiteHeadcountScreenState extends State<LiteHeadcountScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
-                DropdownButtonFormField<String>(
-                  // ignore: deprecated_member_use
-                  value: _site?.id,
-                  decoration: const InputDecoration(labelText: 'Site'),
-                  items: [
-                    for (final s in sites)
-                      DropdownMenuItem(value: s.id, child: Text(s.name)),
-                  ],
-                  onChanged: (id) {
-                    SiteItem? match;
-                    for (final s in sites) {
-                      if (s.id == id) match = s;
-                    }
-                    setState(() {
-                      _site = match;
-                      _clientEventId = null;
-                      for (final c in _controllers.values) {
-                        c.text = '0';
-                      }
-                    });
-                    _load();
-                  },
+                const IrisPageHeader(
+                  title: 'Daily Headcount',
+                  description:
+                      'Enter trade-wise headcount only. Do not collect worker names or personal information.',
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Enter trade-wise headcount only. Do not collect worker names or personal information.',
-                  style: AppTokens.caption,
-                ),
-                if (_statusNote != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _statusNote!,
-                    style: const TextStyle(
-                      color: AppColors.info,
-                      fontWeight: FontWeight.w600,
-                    ),
+                const SizedBox(height: 14),
+                IrisModuleCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        // ignore: deprecated_member_use
+                        value: _site?.id,
+                        decoration: const InputDecoration(labelText: 'Site'),
+                        items: [
+                          for (final s in sites)
+                            DropdownMenuItem(value: s.id, child: Text(s.name)),
+                        ],
+                        onChanged: (id) {
+                          SiteItem? match;
+                          for (final s in sites) {
+                            if (s.id == id) match = s;
+                          }
+                          setState(() {
+                            _site = match;
+                            _clientEventId = null;
+                            for (final c in _controllers.values) {
+                              c.text = '0';
+                            }
+                          });
+                          _load();
+                        },
+                      ),
+                      if (_statusNote != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          _statusNote!,
+                          style: const TextStyle(
+                            color: AppColors.info,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                      if (_error != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          _error!,
+                          style: const TextStyle(color: AppColors.danger),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      for (final trade in LiteHeadcountTrades.trades) ...[
+                        TextField(
+                          controller: _controllers[trade],
+                          enabled: !_saving,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          decoration: InputDecoration(
+                            labelText: trade,
+                            suffixText: 'workers',
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      IrisPrimaryButton(
+                        label: _saving ? 'Saving…' : 'Save headcount',
+                        expanded: true,
+                        onPressed: _saving ? null : _save,
+                      ),
+                    ],
                   ),
-                ],
-                const SizedBox(height: 12),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      _error!,
-                      style: const TextStyle(color: AppColors.danger),
-                    ),
-                  ),
-                for (final trade in LiteHeadcountTrades.trades) ...[
-                  TextField(
-                    controller: _controllers[trade],
-                    enabled: !_saving,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: trade,
-                      suffixText: 'workers',
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(_saving ? 'Saving…' : 'Save headcount'),
                 ),
               ],
             ),

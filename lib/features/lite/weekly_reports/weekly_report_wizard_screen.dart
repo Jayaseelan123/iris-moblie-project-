@@ -15,6 +15,7 @@ import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 
@@ -597,6 +598,13 @@ class _WeeklyReportWizardScreenState extends State<WeeklyReportWizardScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          IrisPageHeader(
+            eyebrow: 'Weekly Reporting',
+            title: 'Step-by-Step Weekly Report',
+            description:
+                'Step ${_step + 1} of ${_stepTitles.length}: ${_stepTitles[_step]}',
+          ),
+          const SizedBox(height: 12),
           LinearProgressIndicator(
             value: (_step + 1) / 10.0,
             minHeight: 7,
@@ -778,14 +786,13 @@ class _WeeklyReportWizardScreenState extends State<WeeklyReportWizardScreen> {
               decoration: const InputDecoration(labelText: 'Progress Remarks'),
             ),
           ] else if (_step == 2) ...[
-            OutlinedButton.icon(
+            IrisSecondaryButton(
+              label: _loadingSiteData
+                  ? 'Loading Daily Logs…'
+                  : 'Load Backend Daily Logs (Mon–Sun)',
+              icon: Icons.sync_rounded,
+              expanded: true,
               onPressed: _loadingSiteData ? null : _loadSiteLogsAndResources,
-              icon: const Icon(Icons.sync_rounded, size: 18),
-              label: Text(
-                _loadingSiteData
-                    ? 'Loading Daily Logs…'
-                    : 'Load Backend Daily Logs (Mon–Sun)',
-              ),
             ),
             const SizedBox(height: 10),
             for (var i = 0; i < 7; i++) ...[
@@ -868,19 +875,19 @@ class _WeeklyReportWizardScreenState extends State<WeeklyReportWizardScreen> {
             Wrap(
               spacing: 8,
               children: [
-                OutlinedButton.icon(
+                IrisSecondaryButton(
+                  label: 'Capture Site Photo',
+                  icon: Icons.camera_alt_outlined,
                   onPressed: _uploadingAttachment
                       ? null
                       : () => _attachEvidence(fromCamera: true),
-                  icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                  label: const Text('Capture Site Photo'),
                 ),
-                OutlinedButton.icon(
+                IrisSecondaryButton(
+                  label: 'Attach Photo / PDF',
+                  icon: Icons.attach_file_rounded,
                   onPressed: _uploadingAttachment
                       ? null
                       : () => _attachEvidence(fromCamera: false),
-                  icon: const Icon(Icons.attach_file_rounded, size: 18),
-                  label: const Text('Attach Photo / PDF'),
                 ),
               ],
             ),
@@ -1061,40 +1068,43 @@ class _WeeklyReportWizardScreenState extends State<WeeklyReportWizardScreen> {
           Row(
             children: [
               if (_step > 0)
-                OutlinedButton(
+                IrisSecondaryButton(
+                  label: 'Previous',
                   onPressed: () {
                     _persistLocalDraft();
                     setState(() => _step--);
                   },
-                  child: const Text('Previous'),
                 ),
               if (_step > 0) const SizedBox(width: 8),
               if (_step < 9)
                 Expanded(
-                  child: FilledButton(
+                  child: IrisPrimaryButton(
+                    label: 'Next Step',
+                    expanded: true,
                     onPressed: () {
                       _persistLocalDraft();
                       setState(() => _step++);
                     },
-                    child: const Text('Next Step'),
                   ),
                 )
               else ...[
                 Expanded(
-                  child: OutlinedButton(
+                  child: IrisSecondaryButton(
+                    label: 'Save Draft',
+                    expanded: true,
                     onPressed: _saving
                         ? null
                         : () => _saveOrSubmit(submit: false),
-                    child: const Text('Save Draft'),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: FilledButton(
+                  child: IrisPrimaryButton(
+                    label: _saving ? 'Submitting…' : 'Submit Report',
+                    expanded: true,
                     onPressed: _saving
                         ? null
                         : () => _saveOrSubmit(submit: true),
-                    child: Text(_saving ? 'Submitting…' : 'Submit Report'),
                   ),
                 ),
               ],

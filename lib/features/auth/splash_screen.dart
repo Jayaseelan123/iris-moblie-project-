@@ -66,7 +66,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0E382F),
+      backgroundColor: const Color(0xFF075B43),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

@@ -370,7 +370,7 @@ class _DrawingViewerScreenState extends State<DrawingViewerScreen> {
       appBar: _fullScreen
           ? null
           : AppBar(
-              backgroundColor: const Color(0xFF1D1E33),
+              backgroundColor: const Color(0xFF075B43),
               foregroundColor: Colors.white,
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -669,7 +669,7 @@ class _DrawingViewerScreenState extends State<DrawingViewerScreen> {
   Widget _buildBottomToolbar(bool hasUrl) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      color: const Color(0xFF1D1E33),
+      color: const Color(0xFF075B43),
       child: Row(
         children: [
           if (_isPdf && _pdfController != null && _pdfPageCount > 0) ...[

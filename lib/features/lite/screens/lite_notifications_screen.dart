@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/api/lite_api.dart';
+import '../../../core/constants/app_colors.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 
@@ -134,13 +136,42 @@ class _LiteNotificationsScreenState extends State<LiteNotificationsScreen> {
           : _error != null
           ? LiteStateView.error(_error!, onRetry: _load)
           : _items.isEmpty
-          ? const LiteStateView.empty('No notifications.')
+          ? ListView(
+              padding: const EdgeInsets.all(AppTokens.md),
+              children: const [
+                IrisPageHeader(
+                  title: 'Notifications',
+                  description: 'Alerts and updates for your workspace.',
+                ),
+                SizedBox(height: 16),
+                IrisEmptyState(
+                  message: 'No notifications.',
+                  icon: Icons.notifications_none_outlined,
+                ),
+              ],
+            )
           : ListView.separated(
               padding: const EdgeInsets.all(AppTokens.md),
-              itemCount: _items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemCount: _items.length + 1,
+              separatorBuilder: (_, index) =>
+                  SizedBox(height: index == 0 ? 14 : 8),
               itemBuilder: (context, index) {
-                final n = _items[index];
+                if (index == 0) {
+                  return IrisPageHeader(
+                    title: 'Notifications',
+                    description: 'Alerts and updates for your workspace.',
+                    actions: [
+                      if (hasUnread)
+                        IrisSecondaryButton(
+                          label: 'Mark all read',
+                          icon: Icons.done_all,
+                          onPressed: _updating ? null : _markAllRead,
+                        ),
+                    ],
+                  );
+                }
+                final itemIndex = index - 1;
+                final n = _items[itemIndex];
                 final title = '${n['title'] ?? n['subject'] ?? 'Notification'}';
                 final body =
                     '${n['body'] ?? n['message'] ?? n['content'] ?? ''}';
@@ -148,34 +179,42 @@ class _LiteNotificationsScreenState extends State<LiteNotificationsScreen> {
                     n['read'] == true ||
                     n['is_read'] == true ||
                     n['isRead'] == true;
-                return ListTile(
-                  tileColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    side: const BorderSide(color: Color(0xFFE2E8F0)),
-                  ),
-                  leading: Icon(
-                    read
-                        ? Icons.notifications_none_outlined
-                        : Icons.notifications_active_outlined,
-                  ),
-                  title: Text(
-                    title,
-                    style: TextStyle(
-                      fontWeight: read ? FontWeight.w500 : FontWeight.w700,
-                    ),
-                  ),
-                  subtitle: body.trim().isEmpty ? null : Text(body),
-                  trailing: read
+                return IrisModuleCard(
+                  onTap: read || _updating
                       ? null
-                      : IconButton(
-                          tooltip: 'Mark as read',
-                          icon: const Icon(Icons.done_all, size: 18),
-                          onPressed: _updating
-                              ? null
-                              : () => _markRead(index, n),
-                        ),
-                  onTap: read || _updating ? null : () => _markRead(index, n),
+                      : () => _markRead(itemIndex, n),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      read
+                          ? Icons.notifications_none_outlined
+                          : Icons.notifications_active_outlined,
+                      color: read ? AppColors.textMuted : AppColors.primary,
+                    ),
+                    title: Text(
+                      title,
+                      style: TextStyle(
+                        fontWeight: read ? FontWeight.w500 : FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: body.trim().isEmpty ? null : Text(body),
+                    trailing: read
+                        ? IrisStatusBadge(
+                            label: 'Read',
+                            tone: IrisBadgeTone.neutral,
+                          )
+                        : IconButton(
+                            tooltip: 'Mark as read',
+                            icon: const Icon(Icons.done_all, size: 18),
+                            onPressed: _updating
+                                ? null
+                                : () => _markRead(itemIndex, n),
+                          ),
+                  ),
                 );
               },
             ),

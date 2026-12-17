@@ -154,7 +154,7 @@ void main() {
     );
 
     test('roles from roleId', () {
-      expect(ApiService.roleFromId('Zone_manager'), UserRole.ZoneManager);
+      expect(ApiService.roleFromId('project_manager'), UserRole.projectManager);
     });
 
     test('mergePermissions enriches OrgMembership from GET /api/v1/me/permissions payload', () {
@@ -163,23 +163,23 @@ void main() {
         organizationName: 'Acme Builders',
         roleId: 'civil_site_engineer',
         status: 'active',
-        permissions: ['Zone.view'],
-        ZoneRoles: {'proj-1': 'civil_site_engineer'},
+        permissions: ['project.view'],
+        projectRoles: {'proj-1': 'civil_site_engineer'},
       );
 
       final mergedList = MembershipResolver.mergePermissions(base, {
-        'roleId': 'Zone_manager',
-        'permissions': ['Zone.view', 'Zone.update', 'boq.approve'],
-        'ZoneRoles': {'proj-2': 'Zone_manager'},
+        'roleId': 'project_manager',
+        'permissions': ['project.view', 'project.update', 'boq.approve'],
+        'projectRoles': {'proj-2': 'project_manager'},
       });
-      expect(mergedList.roleId, 'Zone_manager');
+      expect(mergedList.roleId, 'project_manager');
       expect(mergedList.permissions, [
-        'Zone.view',
-        'Zone.update',
+        'project.view',
+        'project.update',
         'boq.approve',
       ]);
-      expect(mergedList.ZoneRoles['proj-1'], 'civil_site_engineer');
-      expect(mergedList.ZoneRoles['proj-2'], 'Zone_manager');
+      expect(mergedList.projectRoles['proj-1'], 'civil_site_engineer');
+      expect(mergedList.projectRoles['proj-2'], 'project_manager');
 
       final mergedMap = MembershipResolver.mergePermissions(base, {
         'effectivePermissions': {

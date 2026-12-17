@@ -9,6 +9,7 @@ import '../../../core/network/network_monitor.dart';
 import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_modules.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
@@ -492,33 +493,35 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
                 return ListView(
                   padding: const EdgeInsets.all(AppTokens.md),
                   children: [
-                    // 2. Page Header
-                    const Text(
-                      'PM → Accounts Handoff · Zero Currency',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Weekly Site Reports',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Auto-summed 7-day 14-trade man-days, cement reconciliation, and site photo totals.',
-                      style: AppTokens.caption,
+                    IrisPageHeader(
+                      eyebrow: 'PM → Accounts Handoff · Zero Currency',
+                      title: 'Weekly Site Reports',
+                      description:
+                          'Auto-summed 7-day 14-trade man-days, cement reconciliation, and site photo totals.',
+                      actions: [
+                        if (_canEdit) ...[
+                          IrisSecondaryButton(
+                            label: '+ Step-by-Step Report',
+                            icon: Icons.post_add_outlined,
+                            onPressed: _busy || activeProject == null
+                                ? null
+                                : () => _openWizard(),
+                          ),
+                          IrisPrimaryButton(
+                            label: _busy
+                                ? 'Compiling…'
+                                : '+ Compile Weekly Report',
+                            icon: Icons.note_add_outlined,
+                            onPressed: _busy || activeProject == null
+                                ? null
+                                : _compileWeeklyReport,
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 14),
 
-                    // 3. Project Selection & 4. Compile Weekly Report Action
+                    // 3. Project Selection
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
@@ -534,15 +537,10 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
                             ),
                           )
                         else if (projects.length == 1)
-                          Container(
+                          IrisModuleCard(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.border),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -599,31 +597,6 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
                                 _load();
                               },
                             ),
-                          ),
-                        if (_canEdit)
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              OutlinedButton.icon(
-                                onPressed: _busy || activeProject == null
-                                    ? null
-                                    : () => _openWizard(),
-                                icon: const Icon(Icons.post_add_outlined),
-                                label: const Text('+ Step-by-Step Report'),
-                              ),
-                              FilledButton.icon(
-                                onPressed: _busy || activeProject == null
-                                    ? null
-                                    : _compileWeeklyReport,
-                                icon: const Icon(Icons.note_add_outlined),
-                                label: Text(
-                                  _busy
-                                      ? 'Compiling…'
-                                      : '+ Compile Weekly Report',
-                                ),
-                              ),
-                            ],
                           ),
                       ],
                     ),
@@ -690,13 +663,7 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
   Widget _buildReportsSection({required bool isWide}) {
     final summary = ReportStatusSummary.fromReports(_reports);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -708,22 +675,36 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
           ),
           if (_reports.isNotEmpty) ...[
             const SizedBox(height: 10),
+            IrisStatRow(
+              children: [
+                IrisStatCard(
+                  label: 'Total',
+                  value: '${summary.total}',
+                  icon: Icons.description_outlined,
+                  background: AppColors.primaryLight,
+                  foreground: AppColors.primary,
+                ),
+                IrisStatCard(
+                  label: 'Draft',
+                  value: '${summary.draft}',
+                  icon: Icons.edit_note_outlined,
+                  background: AppColors.kpiProgressBg,
+                  foreground: AppColors.kpiProgress,
+                ),
+                IrisStatCard(
+                  label: 'Submitted',
+                  value: '${summary.submitted}',
+                  icon: Icons.send_outlined,
+                  background: AppColors.kpiWorkforceBg,
+                  foreground: AppColors.kpiWorkforce,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 6,
               children: [
-                _StatusSummaryChip(
-                  label: 'Total: ${summary.total}',
-                  color: AppColors.primary,
-                ),
-                _StatusSummaryChip(
-                  label: 'Draft: ${summary.draft}',
-                  color: AppColors.textSecondary,
-                ),
-                _StatusSummaryChip(
-                  label: 'Submitted: ${summary.submitted}',
-                  color: AppColors.warning,
-                ),
                 if (summary.pendingReview > 0)
                   _StatusSummaryChip(
                     label: 'Pending Review: ${summary.pendingReview}',
@@ -743,19 +724,9 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
           ],
           const SizedBox(height: 12),
           if (_reports.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Text(
-                'No weekly reports compiled for this zone yet.',
-                textAlign: TextAlign.center,
-                style: AppTokens.caption,
-              ),
+            const IrisEmptyState(
+              message: 'No weekly reports compiled for this zone yet.',
+              icon: Icons.summarize_outlined,
             )
           else
             Column(
@@ -796,23 +767,39 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
           : _error != null && _reports.isEmpty
           ? LiteStateView.error(_error!, onRetry: _load)
           : _reports.isEmpty
-          ? const LiteStateView.empty('No weekly reports returned.')
+          ? ListView(
+              padding: const EdgeInsets.all(AppTokens.md),
+              children: const [
+                IrisPageHeader(
+                  title: 'Weekly Reports',
+                  description:
+                      'Site weekly reports for review and acknowledgement.',
+                ),
+                SizedBox(height: 16),
+                IrisEmptyState(
+                  message: 'No weekly reports returned.',
+                  icon: Icons.summarize_outlined,
+                ),
+              ],
+            )
           : ListView.separated(
               padding: const EdgeInsets.all(AppTokens.md),
-              itemCount: _reports.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemCount: _reports.length + 1,
+              separatorBuilder: (_, index) =>
+                  SizedBox(height: index == 0 ? 14 : 10),
               itemBuilder: (context, index) {
-                final r = _reports[index];
+                if (index == 0) {
+                  return const IrisPageHeader(
+                    title: 'Weekly Reports',
+                    description:
+                        'Site weekly reports for review and acknowledgement.',
+                  );
+                }
+                final r = _reports[index - 1];
                 final title =
                     '${r['title'] ?? r['week_label'] ?? r['period'] ?? 'Weekly report'}';
                 final status = '${r['status'] ?? '—'}'.toLowerCase();
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    border: Border.all(color: AppColors.border),
-                  ),
+                return IrisModuleCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -825,7 +812,7 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
                         '${r['project_name'] ?? ''} · $status',
                         style: AppTokens.caption,
                       ),
-                      if (_error != null && index == 0) ...[
+                      if (_error != null && index == 1) ...[
                         const SizedBox(height: 6),
                         Text(
                           _error!,
@@ -840,26 +827,26 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
                         spacing: 8,
                         children: [
                           if (_canEdit && (status == 'draft' || status == '—'))
-                            TextButton(
+                            IrisSecondaryButton(
+                              label: 'Submit',
                               onPressed: _busy
                                   ? null
                                   : () => _transition(r, 'submit'),
-                              child: const Text('Submit'),
                             ),
                           if (_canEdit && status == 'draft')
-                            TextButton(
+                            IrisSecondaryButton(
+                              label: 'Edit',
                               onPressed: _busy
                                   ? null
                                   : () => _transition(r, 'edit'),
-                              child: const Text('Edit'),
                             ),
                           if (_canAcknowledge &&
                               (status == 'submitted' || status == 'pending'))
-                            FilledButton.tonal(
+                            IrisPrimaryButton(
+                              label: 'Acknowledge',
                               onPressed: _busy
                                   ? null
                                   : () => _transition(r, 'acknowledge'),
-                              child: const Text('Acknowledge'),
                             ),
                         ],
                       ),

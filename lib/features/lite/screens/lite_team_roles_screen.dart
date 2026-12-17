@@ -9,6 +9,7 @@ import '../../../core/models/models.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 
@@ -485,71 +486,63 @@ class _LiteTeamRolesScreenState extends State<LiteTeamRolesScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(AppTokens.md),
                 children: [
-                  // 3. Page Title and Description
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      const Text(
-                        'Admin Only · 5 IRIS Lite Roles',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                      Text('· $orgName', style: AppTokens.caption),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Team & Roles',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Invite team members with unlimited seats. Site Engineers are automatically scoped to the IRIS Mobile App.',
-                    style: AppTokens.caption,
+                  IrisPageHeader(
+                    eyebrow: 'Admin Only · 5 IRIS Lite Roles · $orgName',
+                    title: 'Team & Roles',
+                    description:
+                        'Invite team members with unlimited seats. Site Engineers are automatically scoped to the IRIS Mobile App.',
                   ),
                   const SizedBox(height: 14),
 
                   // Team Summary Cards
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
+                  IrisStatRow(
                     children: [
-                      _SummaryChip(
+                      IrisStatCard(
                         label: 'Active Members',
                         value: '${members.length}',
+                        icon: Icons.groups_outlined,
+                        background: AppColors.kpiWorkforceBg,
+                        foreground: AppColors.kpiWorkforce,
                       ),
-                      _SummaryChip(
+                      IrisStatCard(
                         label: 'Pending Invites',
                         value: '${pendingInvites.length}',
+                        icon: Icons.mail_outline,
+                        background: AppColors.kpiProgressBg,
+                        foreground: AppColors.kpiProgress,
                       ),
-                      _SummaryChip(
+                      IrisStatCard(
                         label: 'Accepted',
                         value: '${acceptedInvites.length}',
+                        icon: Icons.check_circle_outline,
+                        background: AppColors.kpiActualBg,
+                        foreground: AppColors.kpiActual,
                       ),
-                      const _SummaryChip(label: 'Roles', value: '5'),
-                      _SummaryChip(label: 'Zones', value: '${projects.length}'),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  IrisStatRow(
+                    children: [
+                      const IrisStatCard(
+                        label: 'Roles',
+                        value: '5',
+                        icon: Icons.badge_outlined,
+                        background: AppColors.primaryLight,
+                        foreground: AppColors.primary,
+                      ),
+                      IrisStatCard(
+                        label: 'Zones',
+                        value: '${projects.length}',
+                        icon: Icons.business_center_outlined,
+                        background: AppColors.kpiProgressBg,
+                        foreground: AppColors.kpiProgress,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
 
                   // 4. Active Members Section
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
+                  IrisModuleCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -566,12 +559,9 @@ class _LiteTeamRolesScreenState extends State<LiteTeamRolesScreen> {
                         if (membersErr != null && members.isEmpty)
                           LiteStateView.error(membersErr, onRetry: _refresh)
                         else if (members.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 14),
-                            child: Text(
-                              'No active members returned.',
-                              style: AppTokens.caption,
-                            ),
+                          const IrisEmptyState(
+                            message: 'No active members returned.',
+                            icon: Icons.person_off_outlined,
                           )
                         else
                           for (var i = 0; i < members.length; i++) ...[
@@ -596,13 +586,7 @@ class _LiteTeamRolesScreenState extends State<LiteTeamRolesScreen> {
                   const SizedBox(height: 16),
 
                   // 5. Invitations Section
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
+                  IrisModuleCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -617,49 +601,46 @@ class _LiteTeamRolesScreenState extends State<LiteTeamRolesScreen> {
                             style: AppTokens.caption,
                           ),
                           const SizedBox(height: 10),
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                for (final f in const [
-                                  ('ALL', 'All'),
-                                  ('PENDING', 'Pending'),
-                                  ('ACCEPTED', 'Accepted'),
-                                  ('EXPIRED', 'Expired'),
-                                  ('REVOKED', 'Revoked'),
-                                ]) ...[
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 6),
-                                    child: ChoiceChip(
-                                      label: Text(f.$2),
-                                      selected: _inviteFilter == f.$1,
-                                      onSelected: (_) =>
-                                          setState(() => _inviteFilter = f.$1),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
+                          IrisFilterChips(
+                            options: const [
+                              'All',
+                              'Pending',
+                              'Accepted',
+                              'Expired',
+                              'Revoked',
+                            ],
+                            selected: switch (_inviteFilter) {
+                              'PENDING' => 'Pending',
+                              'ACCEPTED' => 'Accepted',
+                              'EXPIRED' => 'Expired',
+                              'REVOKED' => 'Revoked',
+                              _ => 'All',
+                            },
+                            onSelected: (label) {
+                              setState(() {
+                                _inviteFilter = switch (label) {
+                                  'Pending' => 'PENDING',
+                                  'Accepted' => 'ACCEPTED',
+                                  'Expired' => 'EXPIRED',
+                                  'Revoked' => 'REVOKED',
+                                  _ => 'ALL',
+                                };
+                              });
+                            },
                           ),
                         ],
                         const SizedBox(height: 12),
                         if (invitationsErr != null && invitations.isEmpty)
                           LiteStateView.error(invitationsErr, onRetry: _refresh)
                         else if (invitations.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 14),
-                            child: Text(
-                              'No invitations sent yet.',
-                              style: AppTokens.caption,
-                            ),
+                          const IrisEmptyState(
+                            message: 'No invitations sent yet.',
+                            icon: Icons.mail_outline,
                           )
                         else if (filteredInvitations.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 14),
-                            child: Text(
-                              'No invitations in this status.',
-                              style: AppTokens.caption,
-                            ),
+                          const IrisEmptyState(
+                            message: 'No invitations in this status.',
+                            icon: Icons.filter_alt_off_outlined,
                           )
                         else
                           for (
@@ -714,13 +695,7 @@ class _LiteTeamRolesScreenState extends State<LiteTeamRolesScreen> {
                   const SizedBox(height: 16),
 
                   // 6. Invite Team Member Form + 7. Device Policy + 8. Send Invitation
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
+                  IrisModuleCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -871,16 +846,12 @@ class _LiteTeamRolesScreenState extends State<LiteTeamRolesScreen> {
                         const SizedBox(height: 14),
 
                         // 8. Send Invitation Action
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: _submitting ? null : _sendInvitation,
-                            child: Text(
-                              _submitting
-                                  ? 'Sending Invitation…'
-                                  : 'Send Invitation',
-                            ),
-                          ),
+                        IrisPrimaryButton(
+                          label: _submitting
+                              ? 'Sending Invitation…'
+                              : 'Send Invitation',
+                          expanded: true,
+                          onPressed: _submitting ? null : _sendInvitation,
                         ),
                       ],
                     ),
@@ -888,40 +859,6 @@ class _LiteTeamRolesScreenState extends State<LiteTeamRolesScreen> {
                 ],
               ),
             ),
-    );
-  }
-}
-
-class _SummaryChip extends StatelessWidget {
-  const _SummaryChip({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          Text(label, style: AppTokens.caption),
-        ],
-      ),
     );
   }
 }
@@ -1118,16 +1055,16 @@ class _InvitationRow extends StatelessWidget {
           runSpacing: 4,
           children: [
             if (canResend)
-              OutlinedButton.icon(
+              IrisSecondaryButton(
+                label: 'Resend',
+                icon: Icons.refresh_rounded,
                 onPressed: busy ? null : onResend,
-                icon: const Icon(Icons.refresh_rounded, size: 15),
-                label: const Text('Resend'),
               ),
             if (canRevoke)
-              OutlinedButton.icon(
+              IrisSecondaryButton(
+                label: 'Revoke',
+                icon: Icons.cancel_outlined,
                 onPressed: busy ? null : onRevoke,
-                icon: const Icon(Icons.cancel_outlined, size: 15),
-                label: const Text('Revoke'),
               ),
             TextButton.icon(
               onPressed: onCopy,

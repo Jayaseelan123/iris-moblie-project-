@@ -9,6 +9,7 @@ import '../../../core/models/models.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_modules.dart';
 import '../../projects/project_plan_upgrade_screen.dart';
 import '../lite_persona.dart';
@@ -26,8 +27,11 @@ class LiteProjectsSitesScreen extends StatefulWidget {
 
 class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
   final TextEditingController _searchController = TextEditingController();
-  bool _showSearch = false;
+  bool _showSearch = true;
   String _searchQuery = '';
+  String _statusFilter = 'All';
+
+  static const _statusOptions = ['All', 'Active', 'On Hold', 'Completed'];
 
   @override
   void dispose() {
@@ -134,18 +138,39 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
     final loadErr = state.membershipError;
 
     final query = _searchQuery.trim().toLowerCase();
-    final filteredProjects = query.isEmpty
-        ? projects
-        : projects.where((p) {
-            return p.name.toLowerCase().contains(query) ||
-                p.clientName.toLowerCase().contains(query) ||
-                p.location.toLowerCase().contains(query) ||
-                p.status.toLowerCase().contains(query);
-          }).toList();
+    final filteredProjects = projects.where((p) {
+      final matchesQuery = query.isEmpty ||
+          p.name.toLowerCase().contains(query) ||
+          p.clientName.toLowerCase().contains(query) ||
+          p.location.toLowerCase().contains(query) ||
+          p.status.toLowerCase().contains(query);
+      if (!matchesQuery) return false;
+      if (_statusFilter == 'All') return true;
+      final status = p.status.trim().toLowerCase();
+      if (_statusFilter == 'Active') {
+        return status.isEmpty ||
+            status.contains('active') ||
+            status.contains('progress');
+      }
+      if (_statusFilter == 'On Hold') {
+        return status.contains('hold') || status.contains('paused');
+      }
+      if (_statusFilter == 'Completed') {
+        return status.contains('complete') ||
+            status.contains('closed') ||
+            status.contains('done');
+      }
+      return true;
+    }).toList();
+
+    final activeCount = projects.where((p) {
+      final s = p.status.trim().toLowerCase();
+      return s.isEmpty || s.contains('active') || s.contains('progress');
+    }).length;
 
     return LiteScaffold(
       persona: widget.persona,
-      title: 'Zones & Sites',
+      title: 'Projects & Sites',
       activeModule: LiteModule.projects,
       onRefresh: _refresh,
       actions: [
@@ -161,8 +186,8 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
             icon: const Icon(Icons.workspace_premium_outlined),
           ),
         IconButton(
-          icon: Icon(_showSearch ? Icons.close_rounded : Icons.search_rounded),
-          tooltip: _showSearch ? 'Close search' : 'Search Zones',
+          icon: Icon(_showSearch ? Icons.search_off_rounded : Icons.search_rounded),
+          tooltip: _showSearch ? 'Hide search' : 'Search',
           onPressed: () {
             setState(() {
               if (_showSearch) {
@@ -181,55 +206,80 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
           : (loadErr != null && projects.isEmpty)
           ? LiteStateView.error(loadErr, onRetry: _refresh)
           : ListView(
-              padding: const EdgeInsets.all(AppTokens.md),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
-                const Text(
-                  'Unlimited Zones & Sites',
-                  style: AppTokens.sectionLabel,
+                IrisPageHeader(
+                  eyebrow: 'IRIS Construction',
+                  title: 'Projects & Sites',
+                  description:
+                      'Manage your construction projects, sites, teams, and progress in one place.',
+                  actions: [
+                    if (canCreateProject)
+                      IrisPrimaryButton(
+                        label: 'New Project',
+                        icon: Icons.add_rounded,
+                        onPressed: _openNewProject,
+                      ),
+                    if (canCreateSite)
+                      IrisSecondaryButton(
+                        label: 'Add Site',
+                        icon: Icons.add_location_alt_outlined,
+                        onPressed: () => _openAddSiteFromHeader(projects),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                const Text('Zones & Sites', style: AppTokens.h1),
-                const SizedBox(height: 6),
-                const Text(
-                  'Manage Zone schedules, site start & end dates, and assigned teams.',
-                  style: AppTokens.caption,
+                const SizedBox(height: 16),
+                IrisStatRow(
+                  children: [
+                    IrisStatCard(
+                      label: 'Total Projects',
+                      value: '${projects.length}',
+                      icon: Icons.business_center_outlined,
+                      background: AppColors.kpiProgressBg,
+                      foreground: AppColors.kpiProgress,
+                    ),
+                    IrisStatCard(
+                      label: 'Active',
+                      value: '$activeCount',
+                      icon: Icons.play_circle_outline,
+                      background: AppColors.kpiActualBg,
+                      foreground: AppColors.kpiActual,
+                    ),
+                    IrisStatCard(
+                      label: 'Total Sites',
+                      value: '${sites.length}',
+                      icon: Icons.location_on_outlined,
+                      background: AppColors.kpiWorkforceBg,
+                      foreground: AppColors.kpiWorkforce,
+                    ),
+                    IrisStatCard(
+                      label: 'Team',
+                      value: '${state.activeMembers.length}',
+                      icon: Icons.groups_2_outlined,
+                      background: AppColors.primaryLight,
+                      foreground: AppColors.primary,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 14),
-                if (canCreateProject || canCreateSite)
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 8,
-                    children: [
-                      if (canCreateProject)
-                        FilledButton.icon(
-                          onPressed: _openNewProject,
-                          icon: const Icon(Icons.add),
-                          label: const Text('+ New Zone'),
-                        ),
-                      if (canCreateSite)
-                        OutlinedButton.icon(
-                          onPressed: () => _openAddSiteFromHeader(projects),
-                          icon: const Icon(Icons.add, size: 18),
-                          label: const Text('Add Sites'),
-                        ),
-                    ],
-                  ),
                 if (isOrgAdmin) ...[
                   const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
+                  IrisModuleCard(
                     child: Row(
                       children: [
-                        const Icon(
-                          Icons.workspace_premium_outlined,
-                          color: AppColors.primary,
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.workspace_premium_outlined,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,7 +298,8 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
                             ],
                           ),
                         ),
-                        FilledButton.tonal(
+                        IrisSecondaryButton(
+                          label: 'Plan',
                           onPressed: () => Navigator.of(context).push<void>(
                             MaterialPageRoute<void>(
                               builder: (_) => ProjectPlanUpgradeScreen(
@@ -256,118 +307,53 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
                               ),
                             ),
                           ),
-                          child: const Text('Plan & Upgrade'),
                         ),
                       ],
                     ),
                   ),
                 ],
                 if (_showSearch) ...[
-                  const SizedBox(height: 12),
-                  TextField(
+                  const SizedBox(height: 14),
+                  IrisSearchBar(
                     controller: _searchController,
-                    autofocus: true,
+                    hintText: 'Search projects, client, or location…',
                     onChanged: (v) => setState(() => _searchQuery = v),
-                    decoration: InputDecoration(
-                      hintText: 'Search by Zone, client, or location…',
-                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                      suffixIcon: _searchQuery.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear_rounded, size: 18),
-                              tooltip: 'Clear search',
-                              onPressed: () {
-                                setState(() {
-                                  _searchQuery = '';
-                                  _searchController.clear();
-                                });
-                              },
-                            )
-                          : null,
-                      isDense: true,
-                      filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                    ),
+                    onClear: () {
+                      setState(() {
+                        _searchQuery = '';
+                        _searchController.clear();
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  IrisFilterChips(
+                    options: _statusOptions,
+                    selected: _statusFilter,
+                    onSelected: (v) => setState(() => _statusFilter = v),
                   ),
                 ],
                 const SizedBox(height: 16),
                 if (projects.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.business_center_outlined,
-                          size: 32,
-                          color: AppColors.textMuted,
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'No Zones created in this organization yet.',
-                          textAlign: TextAlign.center,
-                          style: AppTokens.body,
-                        ),
-                        if (canCreateProject) ...[
-                          const SizedBox(height: 12),
-                          FilledButton(
-                            onPressed: _openNewProject,
-                            child: const Text('+ New Zone'),
-                          ),
-                        ],
-                      ],
-                    ),
+                  IrisEmptyState(
+                    message: 'No Zones created in this organization yet.',
+                    icon: Icons.business_center_outlined,
+                    actionLabel: canCreateProject ? 'New Project' : null,
+                    onAction: canCreateProject ? _openNewProject : null,
                   )
                 else if (filteredProjects.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.search_off_rounded,
-                          size: 32,
-                          color: AppColors.textMuted,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          'No Zones match "$_searchQuery".',
-                          textAlign: TextAlign.center,
-                          style: AppTokens.body,
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton(
-                          onPressed: () {
-                            setState(() {
-                              _searchQuery = '';
-                              _searchController.clear();
-                            });
-                          },
-                          child: const Text('Clear Search'),
-                        ),
-                      ],
-                    ),
+                  IrisEmptyState(
+                    message: _searchQuery.isNotEmpty
+                        ? 'No Zones match "$_searchQuery".'
+                        : 'No Zones match the selected filter.',
+                    icon: Icons.search_off_rounded,
+                    actionLabel: 'Clear filters',
+                    onAction: () {
+                      setState(() {
+                        _searchQuery = '';
+                        _searchController.clear();
+                        _statusFilter = 'All';
+                      });
+                    },
                   )
                 else
                   for (var i = 0; i < filteredProjects.length; i++) ...[
@@ -377,6 +363,7 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
                       siteCount: sites
                           .where((s) => s.projectId == filteredProjects[i].id)
                           .length,
+                      teamCount: state.activeMembers.length,
                       onOpenProject: () =>
                           _openProjectDetails(filteredProjects[i]),
                       onManageTeam: canEditProject
@@ -397,6 +384,7 @@ class _projectCard extends StatelessWidget {
   const _projectCard({
     required this.project,
     required this.siteCount,
+    required this.teamCount,
     required this.onOpenProject,
     this.onManageTeam,
     this.onAddSite,
@@ -404,15 +392,24 @@ class _projectCard extends StatelessWidget {
 
   final Project project;
   final int siteCount;
+  final int teamCount;
   final VoidCallback onOpenProject;
   final VoidCallback? onManageTeam;
   final VoidCallback? onAddSite;
 
+  String _displayDate(String raw) {
+    final t = raw.trim();
+    if (t.isEmpty) return '—';
+    final parsed = DateTime.tryParse(t);
+    if (parsed == null) return t;
+    return DateFormat('dd MMM yyyy').format(parsed);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final statusUpper = project.status.trim().isEmpty
-        ? 'ACTIVE'
-        : project.status.toUpperCase();
+    final statusLabel = project.status.trim().isEmpty
+        ? 'Active'
+        : project.status.trim();
     final client = project.clientName.trim().isNotEmpty
         ? project.clientName.trim()
         : 'Client not recorded';
@@ -420,21 +417,89 @@ class _projectCard extends StatelessWidget {
         ? project.location.trim()
         : 'Location not recorded';
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
+      elevated: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${project.name} — $statusUpper', style: AppTokens.cardTitle),
-          const SizedBox(height: 4),
-          Text(
-            'Client: $client · $location · $siteCount site(s)',
-            style: AppTokens.caption,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.apartment_rounded,
+                  color: AppColors.primary,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            project.name,
+                            style: AppTokens.cardTitle.copyWith(fontSize: 16),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IrisStatusBadge(
+                          label: statusLabel,
+                          tone: IrisStatusBadge.toneForStatus(statusLabel),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      client,
+                      style: AppTokens.caption.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  location,
+                  style: AppTokens.caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: [
+              _metaChip(Icons.location_city_outlined, '$siteCount site(s)'),
+              _metaChip(Icons.groups_outlined, '$teamCount team'),
+              _metaChip(Icons.event_outlined, 'Start ${_displayDate(project.startDate)}'),
+              _metaChip(Icons.event_available_outlined, 'End ${_displayDate(project.endDate)}'),
+            ],
           ),
           if (siteCount == 0) ...[
             const SizedBox(height: 8),
@@ -447,29 +512,43 @@ class _projectCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              FilledButton.tonal(
+              IrisPrimaryButton(
+                label: 'Open Project',
+                icon: Icons.open_in_new_rounded,
                 onPressed: onOpenProject,
-                child: const Text('Open Zone'),
               ),
               if (onManageTeam != null)
-                OutlinedButton(
+                IrisSecondaryButton(
+                  label: 'Manage Team',
+                  icon: Icons.group_outlined,
                   onPressed: onManageTeam,
-                  child: const Text('Manage Zone & Team'),
                 ),
               if (onAddSite != null)
-                OutlinedButton(
+                IrisSecondaryButton(
+                  label: 'Add Site',
+                  icon: Icons.add_rounded,
                   onPressed: onAddSite,
-                  child: const Text('+ Add Site'),
                 ),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _metaChip(IconData icon, String text) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 13, color: AppColors.textSecondary),
+        const SizedBox(width: 4),
+        Text(text, style: AppTokens.caption.copyWith(fontSize: 11.5)),
+      ],
     );
   }
 }

@@ -19,6 +19,7 @@ import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import '../widgets/lite_module_assistant.dart';
@@ -545,6 +546,13 @@ class _SitePhotoVerificationScreenState
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
+                const IrisPageHeader(
+                  eyebrow: 'Site Integrity',
+                  title: 'Site Photo Verification',
+                  description:
+                      'Live rear-camera capture with GPS, integrity hash, and site distance checks.',
+                ),
+                const SizedBox(height: 12),
                 LiteGuidedStepBar(
                   currentStep: _currentStep,
                   totalSteps: 3,
@@ -643,13 +651,8 @@ class _SitePhotoVerificationScreenState
                 ],
                 if (site != null) ...[
                   const SizedBox(height: 10),
-                  Container(
+                  IrisModuleCard(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      border: Border.all(color: AppColors.border),
-                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -709,28 +712,15 @@ class _SitePhotoVerificationScreenState
                     ),
                   ),
                   const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: (_capturing || site == null)
-                          ? null
-                          : _startLiveCapture,
-                      icon: _capturing
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.camera_alt_outlined),
-                      label: Text(
-                        _capturing
-                            ? 'Capturing & Reading GPS…'
-                            : 'Start Live Camera Capture',
-                      ),
-                    ),
+                  IrisPrimaryButton(
+                    label: _capturing
+                        ? 'Capturing & Reading GPS…'
+                        : 'Start Live Camera Capture',
+                    icon: Icons.camera_alt_outlined,
+                    expanded: true,
+                    onPressed: (_capturing || site == null)
+                        ? null
+                        : _startLiveCapture,
                   ),
                 ] else ...[
                   _buildReviewCard(site!),
@@ -750,13 +740,7 @@ class _SitePhotoVerificationScreenState
         ? AppColors.warning
         : AppColors.danger;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -849,24 +833,22 @@ class _SitePhotoVerificationScreenState
             spacing: 8,
             runSpacing: 8,
             children: [
-              OutlinedButton.icon(
+              IrisSecondaryButton(
+                label: 'Retake',
+                icon: Icons.camera_alt_outlined,
                 onPressed: _submitting ? null : _startLiveCapture,
-                icon: const Icon(Icons.camera_alt_outlined, size: 16),
-                label: const Text('Retake'),
               ),
-              OutlinedButton.icon(
+              IrisSecondaryButton(
+                label: 'Refresh GPS',
+                icon: Icons.my_location_outlined,
                 onPressed: (_submitting || _capturing) ? null : _refreshGpsOnly,
-                icon: const Icon(Icons.my_location_outlined, size: 16),
-                label: const Text('Refresh GPS'),
               ),
-              FilledButton.icon(
+              IrisPrimaryButton(
+                label: _submitting ? 'Submitting…' : 'Submit Verification',
+                icon: Icons.cloud_upload_outlined,
                 onPressed: (_submitting || !st.canSubmit || gps == null)
                     ? null
                     : _submitVerification,
-                icon: const Icon(Icons.cloud_upload_outlined, size: 16),
-                label: Text(
-                  _submitting ? 'Submitting…' : 'Submit Verification',
-                ),
               ),
             ],
           ),
@@ -878,13 +860,7 @@ class _SitePhotoVerificationScreenState
   Widget _buildResultCard(SiteItem site) {
     final res = _submittedResult!;
     final st = _finalBackendStatus ?? SitePhotoVerificationStatus.uploadPending;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -910,7 +886,9 @@ class _SitePhotoVerificationScreenState
               '${_verification!.distanceMeters!.toStringAsFixed(0)} m',
             ),
           const SizedBox(height: 12),
-          FilledButton.icon(
+          IrisPrimaryButton(
+            label: 'Capture Another Photo',
+            icon: Icons.add_a_photo_outlined,
             onPressed: () => setState(() {
               _photoBytes = null;
               _photoFileName = null;
@@ -920,8 +898,6 @@ class _SitePhotoVerificationScreenState
               _submittedResult = null;
               _finalBackendStatus = null;
             }),
-            icon: const Icon(Icons.add_a_photo_outlined, size: 16),
-            label: const Text('Capture Another Photo'),
           ),
         ],
       ),

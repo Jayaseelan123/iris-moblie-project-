@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import 'report_export_service.dart';
 
 /// Shared preview and real PDF/CSV export sheet for all IRIS report types.
@@ -255,15 +256,15 @@ class _ReportPreviewSheetState extends State<ReportPreviewSheet> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  FilledButton.icon(
+                  IrisPrimaryButton(
+                    label: _exporting ? 'Exporting…' : 'Export PDF',
+                    icon: Icons.picture_as_pdf_outlined,
                     onPressed: _exporting ? null : _exportPdf,
-                    icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                    label: Text(_exporting ? 'Exporting…' : 'Export PDF'),
                   ),
-                  OutlinedButton.icon(
+                  IrisSecondaryButton(
+                    label: 'Export Excel CSV',
+                    icon: Icons.table_chart_outlined,
                     onPressed: _exporting ? null : _exportCsv,
-                    icon: const Icon(Icons.table_chart_outlined, size: 18),
-                    label: const Text('Export Excel CSV'),
                   ),
                 ],
               ),
@@ -340,14 +341,7 @@ class ReportingSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

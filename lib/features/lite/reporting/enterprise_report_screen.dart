@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/api/lite_api.dart';
+import '../../../core/constants/app_colors.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import 'report_export_service.dart';
@@ -257,6 +259,13 @@ class _EnterpriseReportScreenState extends State<EnterpriseReportScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          const IrisPageHeader(
+            eyebrow: 'Organization Reporting',
+            title: 'Enterprise Report',
+            description:
+                'Consolidate weekly, 14-day, and monthly reports across authorized zones and sites.',
+          ),
+          const SizedBox(height: 12),
           ReportingSectionCard(
             title: 'A. Enterprise Scope & Filters',
             subtitle:
@@ -441,11 +450,32 @@ class _EnterpriseReportScreenState extends State<EnterpriseReportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'By Type — Weekly: $weeklyCount · 14-Day: $fourteenDayCount · Monthly: $monthlyCount',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  IrisStatRow(
+                    children: [
+                      IrisStatCard(
+                        label: 'Weekly',
+                        value: '$weeklyCount',
+                        icon: Icons.calendar_view_week_outlined,
+                        background: AppColors.kpiProgressBg,
+                        foreground: AppColors.kpiProgress,
+                      ),
+                      IrisStatCard(
+                        label: '14-Day',
+                        value: '$fourteenDayCount',
+                        icon: Icons.date_range_outlined,
+                        background: AppColors.kpiActualBg,
+                        foreground: AppColors.kpiActual,
+                      ),
+                      IrisStatCard(
+                        label: 'Monthly',
+                        value: '$monthlyCount',
+                        icon: Icons.calendar_month_outlined,
+                        background: AppColors.kpiWorkforceBg,
+                        foreground: AppColors.kpiWorkforce,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 10),
                   Text(
                     'By Status — Draft: ${statusCounts.draft} · Submitted: ${statusCounts.submitted} · Pending: ${statusCounts.pendingReview} · Acknowledged: ${statusCounts.acknowledged} · Rejected: ${statusCounts.rejected}',
                     style: AppTokens.body,
@@ -526,10 +556,11 @@ class _EnterpriseReportScreenState extends State<EnterpriseReportScreen> {
             ),
             const SizedBox(height: 12),
             if (_consolidated != null)
-              FilledButton.icon(
+              IrisPrimaryButton(
+                label: 'Preview & Export Consolidated Report',
+                icon: Icons.picture_as_pdf_outlined,
+                expanded: true,
                 onPressed: () => _openPreview(state, perms),
-                icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: const Text('Preview & Export Consolidated Report'),
               ),
           ],
         ],

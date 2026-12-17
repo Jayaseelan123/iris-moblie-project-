@@ -168,9 +168,9 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
           controller: _tabController,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          indicatorColor: const Color(0xFF0E382F),
+          indicatorColor: const Color(0xFF075B43),
           indicatorWeight: 3,
-          labelColor: const Color(0xFF0E382F),
+          labelColor: const Color(0xFF075B43),
           unselectedLabelColor: AppColors.textSecondary,
           labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
           tabs: const [
@@ -201,7 +201,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
           ? null
           : FloatingActionButton.extended(
         heroTag: null,
-        backgroundColor: const Color(0xFF0E382F),
+        backgroundColor: const Color(0xFF075B43),
         icon: const Icon(Icons.add_rounded, color: Colors.white),
         label: Text(
           switch (_tabController.index) {
@@ -306,7 +306,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                   const SizedBox(height: 14),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0E382F),
+                      backgroundColor: const Color(0xFF075B43),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -534,11 +534,11 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
           ),
         ),
         selected: isSelected,
-        selectedColor: const Color(0xFF0E382F),
+        selectedColor: const Color(0xFF075B43),
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: isSelected ? const Color(0xFF0E382F) : AppColors.border),
+          side: BorderSide(color: isSelected ? const Color(0xFF075B43) : AppColors.border),
         ),
         onSelected: (val) {
           if (val) setState(() => _selectedStatusFilter = filter);
@@ -592,8 +592,8 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
           const SizedBox(height: 18),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF0E382F),
-              side: const BorderSide(color: Color(0xFF0E382F)),
+              foregroundColor: const Color(0xFF075B43),
+              side: const BorderSide(color: Color(0xFF075B43)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
@@ -879,7 +879,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: () {
@@ -1033,7 +1033,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                   const SizedBox(height: 14),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0E382F),
+                      backgroundColor: const Color(0xFF075B43),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -1082,7 +1082,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                   title: 'Approved For Payment',
                   value: _money(state, DataSource.supplierBills, approvedForPayment),
                   subtext: 'Ready for settlement',
-                  color: const Color(0xFF0E382F),
+                  color: const Color(0xFF075B43),
                   bgTint: const Color(0xFFECFDF5),
                   icon: Icons.verified_outlined,
                   filter: 'approved',
@@ -1258,11 +1258,11 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
           ),
         ),
         selected: isSelected,
-        selectedColor: const Color(0xFF0E382F),
+        selectedColor: const Color(0xFF075B43),
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: isSelected ? const Color(0xFF0E382F) : AppColors.border),
+          side: BorderSide(color: isSelected ? const Color(0xFF075B43) : AppColors.border),
         ),
         onSelected: (val) {
           if (val) setState(() => _selectedBillFilter = filter);
@@ -1305,8 +1305,8 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
           const SizedBox(height: 18),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF0E382F),
-              side: const BorderSide(color: Color(0xFF0E382F)),
+              foregroundColor: const Color(0xFF075B43),
+              side: const BorderSide(color: Color(0xFF075B43)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             icon: const Icon(Icons.add, size: 16),
@@ -1324,7 +1324,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
   Widget _buildSupplierBillCard(SupplierBill bill) {
     final statusColor = switch (bill.normalizedStatus) {
       'paid' => const Color(0xFF059669),
-      'approved' => const Color(0xFF0E382F),
+      'approved' => const Color(0xFF075B43),
       'partially paid' => const Color(0xFF1D5CE5),
       'under review' => const Color(0xFFD97706),
       'rejected' => const Color(0xFFDC2626),
@@ -1557,7 +1557,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: () {
@@ -1695,7 +1695,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0E382F),
+                        color: Color(0xFF075B43),
                         letterSpacing: 0.3,
                       ),
                     ),
@@ -1721,7 +1721,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                   const SizedBox(height: 14),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0E382F),
+                      backgroundColor: const Color(0xFF075B43),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -1746,7 +1746,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                   title: 'Estimated Net Float',
                   value: _money(state, DataSource.pettyCash, summary.netFloat),
                   subtext: 'Available site float balance',
-                  color: const Color(0xFF0E382F),
+                  color: const Color(0xFF075B43),
                   bgTint: const Color(0xFFECFDF5),
                   icon: Icons.account_balance_wallet_outlined,
                   onTap: () => setState(() {
@@ -1907,11 +1907,11 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                               ),
                             ),
                             selected: selected,
-                            selectedColor: const Color(0xFF0E382F),
+                            selectedColor: const Color(0xFF075B43),
                             backgroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
-                              side: BorderSide(color: selected ? const Color(0xFF0E382F) : AppColors.border),
+                              side: BorderSide(color: selected ? const Color(0xFF075B43) : AppColors.border),
                             ),
                             onSelected: (v) {
                               if (v) setState(() => _selectedFloatType = type);
@@ -2093,8 +2093,8 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
           const SizedBox(height: 18),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF0E382F),
-              side: const BorderSide(color: Color(0xFF0E382F)),
+              foregroundColor: const Color(0xFF075B43),
+              side: const BorderSide(color: Color(0xFF075B43)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             icon: const Icon(Icons.add, size: 16),
@@ -2117,7 +2117,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
     };
     final statusColor = switch (entry.normalizedStatus) {
       'approved' => const Color(0xFF059669),
-      'reconciled' => const Color(0xFF0E382F),
+      'reconciled' => const Color(0xFF075B43),
       'voided' => const Color(0xFFDC2626),
       _ => const Color(0xFFD97706),
     };
@@ -2513,7 +2513,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: isSubmitting
@@ -2692,7 +2692,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                   const SizedBox(height: 14),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0E382F),
+                      backgroundColor: const Color(0xFF075B43),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -2741,7 +2741,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                   title: 'Net Cash Flow',
                   value: _money(state, DataSource.payments, summary.netCashFlow),
                   subtext: 'Receipts minus disbursements',
-                  color: const Color(0xFF0E382F),
+                  color: const Color(0xFF075B43),
                   bgTint: const Color(0xFFECFDF5),
                   icon: Icons.compare_arrows_rounded,
                   onTap: () => setState(() {
@@ -2815,11 +2815,11 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                               ),
                             ),
                             selected: selected,
-                            selectedColor: const Color(0xFF0E382F),
+                            selectedColor: const Color(0xFF075B43),
                             backgroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
-                              side: BorderSide(color: selected ? const Color(0xFF0E382F) : AppColors.border),
+                              side: BorderSide(color: selected ? const Color(0xFF075B43) : AppColors.border),
                             ),
                             onSelected: (v) {
                               if (v) setState(() => _selectedPaymentTarget = t);
@@ -2913,8 +2913,8 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
           const SizedBox(height: 18),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF0E382F),
-              side: const BorderSide(color: Color(0xFF0E382F)),
+              foregroundColor: const Color(0xFF075B43),
+              side: const BorderSide(color: Color(0xFF075B43)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             icon: const Icon(Icons.add, size: 16),
@@ -3207,7 +3207,7 @@ class _FinanceScreenState extends State<FinanceScreen> with SingleTickerProvider
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: isSubmitting

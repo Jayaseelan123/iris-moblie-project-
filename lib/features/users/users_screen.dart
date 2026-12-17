@@ -141,7 +141,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                       const SizedBox(height: 14),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -169,9 +169,9 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                 ),
                 child: TabBar(
                   controller: _tabController,
-                  indicatorColor: const Color(0xFF0E382F),
+                  indicatorColor: const Color(0xFF075B43),
                   indicatorWeight: 3,
-                  labelColor: const Color(0xFF0E382F),
+                  labelColor: const Color(0xFF075B43),
                   unselectedLabelColor: AppColors.textSecondary,
                   labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   onTap: (_) => setState(() {}),
@@ -308,7 +308,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
       floatingActionButton: state.hasPermission(AppPermission.membershipInvite)
           ? FloatingActionButton.extended(
               heroTag: null,
-              backgroundColor: const Color(0xFF0E382F),
+              backgroundColor: const Color(0xFF075B43),
               icon: const Icon(Icons.person_add_alt_1_rounded, color: Colors.white),
               label: const Text(
                 'Invite Member',
@@ -330,7 +330,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
         child: Center(
           child: Column(
             children: [
-              CircularProgressIndicator(color: Color(0xFF0E382F)),
+              CircularProgressIndicator(color: Color(0xFF075B43)),
               SizedBox(height: 12),
               Text(
                 'Loading team members...',
@@ -368,7 +368,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
             const SizedBox(height: 12),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0E382F),
+                backgroundColor: const Color(0xFF075B43),
                 foregroundColor: Colors.white,
               ),
               onPressed: () => state.fetchLiveData(force: true),
@@ -537,10 +537,10 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
               side: const BorderSide(color: Color(0xFFCBD5E1)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            icon: const Icon(Icons.manage_accounts_rounded, size: 16, color: Color(0xFF0E382F)),
+            icon: const Icon(Icons.manage_accounts_rounded, size: 16, color: Color(0xFF075B43)),
             label: const Text(
               'Assign Role',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0E382F)),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF075B43)),
             ),
             onPressed: () => _showAssignRoleModal(context, state, member),
           ),
@@ -783,7 +783,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
               const SizedBox(width: 8),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0E382F),
+                  backgroundColor: const Color(0xFF075B43),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 ),
@@ -964,7 +964,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                     height: 48,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0E382F),
+                        backgroundColor: const Color(0xFF075B43),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
@@ -1249,7 +1249,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                           children: [
                             const Row(
                               children: [
-                                Icon(Icons.person_add_alt_1_rounded, color: Color(0xFF0E382F), size: 22),
+                                Icon(Icons.person_add_alt_1_rounded, color: Color(0xFF075B43), size: 22),
                                 SizedBox(width: 8),
                                 Text(
                                   'Invite Team Member',
@@ -1348,7 +1348,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFF0E382F), width: 1.5),
+                              borderSide: const BorderSide(color: Color(0xFF075B43), width: 1.5),
                             ),
                           ),
                           validator: (value) {
@@ -1399,7 +1399,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: AppColors.surfaceElevated,
-                            prefixIcon: Icon(_getScopeIcon(selectedRole), size: 18, color: const Color(0xFF0E382F)),
+                            prefixIcon: Icon(_getScopeIcon(selectedRole), size: 18, color: const Color(0xFF075B43)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
@@ -1411,7 +1411,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFF0E382F), width: 1.5),
+                              borderSide: const BorderSide(color: Color(0xFF075B43), width: 1.5),
                             ),
                           ),
                           items: TeamRoles.all
@@ -1484,9 +1484,9 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.refresh_rounded, size: 14, color: Color(0xFF0E382F)),
+                                      Icon(Icons.refresh_rounded, size: 14, color: Color(0xFF075B43)),
                                       SizedBox(width: 3),
-                                      Text('Refresh', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0E382F))),
+                                      Text('Refresh', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF075B43))),
                                     ],
                                   ),
                                 ),
@@ -1541,7 +1541,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Color(0xFF0E382F), width: 1.5),
+                              borderSide: const BorderSide(color: Color(0xFF075B43), width: 1.5),
                             ),
                           ),
                           items: [
@@ -1592,7 +1592,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                             children: [
                               Row(
                                 children: [
-                                  Icon(_getScopeIcon(selectedRole), size: 18, color: const Color(0xFF0E382F)),
+                                  Icon(_getScopeIcon(selectedRole), size: 18, color: const Color(0xFF075B43)),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
@@ -1600,7 +1600,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF0E382F),
+                                        color: Color(0xFF075B43),
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1754,7 +1754,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                               flex: 2,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0E382F),
+                                  backgroundColor: const Color(0xFF075B43),
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(
@@ -1786,7 +1786,7 @@ class _UsersScreenState extends State<UsersScreen> with SingleTickerProviderStat
                                           if (!mounted) return;
                                           ScaffoldMessenger.of(this.context).showSnackBar(
                                             SnackBar(
-                                              backgroundColor: const Color(0xFF0E382F),
+                                              backgroundColor: const Color(0xFF075B43),
                                               behavior: SnackBarBehavior.floating,
                                               content: Row(
                                                 children: [

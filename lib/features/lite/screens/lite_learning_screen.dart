@@ -5,6 +5,9 @@ import '../../../core/api/lite_api.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
+import '../learning/civil_site_checks_data.dart';
+import '../learning/civil_site_checks_screens.dart';
 import '../learning/construction_learning_screens.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
@@ -361,40 +364,14 @@ class _LiteLearningScreenState extends State<LiteLearningScreen> {
                 return ListView(
                   padding: const EdgeInsets.all(AppTokens.md),
                   children: [
-                    // 2. Page Header
-                    const Text(
-                      'Curated Indian Standards · Non-AI Reference',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Learning & IS-Code Standards',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Quick-reference electrical wire/MCB charts, plumbing pipe gradients, civil QA checklists, and walkthrough videos.',
-                      style: AppTokens.caption,
+                    const IrisPageHeader(
+                      eyebrow: 'Curated Indian Standards · Non-AI Reference',
+                      title: 'Learning & IS-Code Standards',
+                      description:
+                          'Quick-reference electrical wire/MCB charts, plumbing pipe gradients, civil QA checklists, and walkthrough videos.',
                     ),
                     const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.25),
-                        ),
-                      ),
+                    IrisModuleCard(
                       child: Row(
                         children: [
                           const Icon(
@@ -413,7 +390,8 @@ class _LiteLearningScreenState extends State<LiteLearningScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          FilledButton(
+                          IrisPrimaryButton(
+                            label: 'Open',
                             onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => ConstructionLearningHubScreen(
@@ -421,7 +399,6 @@ class _LiteLearningScreenState extends State<LiteLearningScreen> {
                                 ),
                               ),
                             ),
-                            child: const Text('Open'),
                           ),
                         ],
                       ),
@@ -429,24 +406,19 @@ class _LiteLearningScreenState extends State<LiteLearningScreen> {
                     const SizedBox(height: 14),
 
                     // 3. Learning Categories (4 filters)
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final cat in _kLearningCategories)
-                          ChoiceChip(
-                            label: Text(cat),
-                            selected: _selectedCategory == cat,
-                            onSelected: (_) => setState(() {
-                              _selectedCategory = cat;
-                            }),
-                          ),
-                      ],
+                    IrisFilterChips(
+                      options: _kLearningCategories,
+                      selected: _selectedCategory,
+                      onSelected: (cat) => setState(() {
+                        _selectedCategory = cat;
+                        _selectedGuide = null;
+                      }),
                     ),
                     const SizedBox(height: 16),
 
-                    // 4. Reference Guides & 5. Detail Panel
-                    if (isWide)
+                    if (_selectedCategory == 'Civil Site Checks') ...[
+                      _buildCivilSiteChecksEntry(),
+                    ] else if (isWide)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -475,17 +447,97 @@ class _LiteLearningScreenState extends State<LiteLearningScreen> {
     );
   }
 
+  Widget _buildCivilSiteChecksEntry() {
+    final contents = CivilSiteChecksCatalog.contents;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        IrisModuleCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Civil Site Checks',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Exactly five inspection learning contents with procedures, educational checklists, and knowledge assessments.',
+                style: AppTokens.caption,
+              ),
+              const SizedBox(height: 10),
+              IrisPrimaryButton(
+                label: 'Open full Civil Site Checks hub',
+                expanded: true,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        CivilSiteChecksHubScreen(persona: widget.persona),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        for (final c in contents) ...[
+          IrisModuleCard(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => CivilSiteChecksLessonScreen(
+                  persona: widget.persona,
+                  content: c,
+                ),
+              ),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                backgroundColor: AppColors.primaryLight,
+                child: Text(
+                  '${c.number}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              title: Text(
+                c.title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                ),
+              ),
+              subtitle: Text(
+                '${c.difficulty} · ${c.durationMinutes} min · ${c.checklistCount} checklist items\n${c.shortDescription}',
+                style: AppTokens.caption,
+              ),
+              isThreeLine: true,
+              trailing: const Icon(Icons.chevron_right),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        const Text(
+          'Educational only — completion does not approve real site work. Related IS guides remain under All Standards.',
+          style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+        ),
+      ],
+    );
+  }
+
   Widget _buildGuidesSection(
     List<_ReferenceGuide> filtered, {
     required bool isWide,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -497,14 +549,9 @@ class _LiteLearningScreenState extends State<LiteLearningScreen> {
           ),
           const SizedBox(height: 12),
           if (filtered.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: Text(
-                  'No reference guides in this category.',
-                  style: AppTokens.caption,
-                ),
-              ),
+            const IrisEmptyState(
+              message: 'No reference guides in this category.',
+              icon: Icons.menu_book_outlined,
             )
           else
             Column(
@@ -544,41 +591,63 @@ class _LiteLearningScreenState extends State<LiteLearningScreen> {
           ? const LiteStateView.loading()
           : _error != null
           ? LiteStateView.error(_error!, onRetry: _load)
-          : _items.isEmpty
-          ? const LiteStateView.empty('No learning resources available.')
-          : ListView.separated(
+          : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
-              itemCount: _items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final item = _items[index];
-                final title = '${item['title'] ?? item['name'] ?? 'Resource'}';
-                final subtitle =
-                    '${item['description'] ?? item['summary'] ?? item['category'] ?? ''}';
-                return ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    side: const BorderSide(color: Color(0xFFE2E8F0)),
-                  ),
-                  tileColor: Colors.white,
-                  leading: const Icon(Icons.school_outlined),
-                  title: Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: subtitle.trim().isEmpty ? null : Text(subtitle),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ConstructionLearningHubScreen(
-                        persona: widget.persona,
+              children: [
+                const IrisPageHeader(
+                  title: 'Learning Resources',
+                  description:
+                      'Civil site checks and construction learning references.',
+                ),
+                const SizedBox(height: 14),
+                _buildCivilSiteChecksEntry(),
+                const SizedBox(height: 14),
+                if (_items.isEmpty)
+                  const IrisEmptyState(
+                    message:
+                        'No additional learning resources from the server.',
+                    icon: Icons.school_outlined,
+                  )
+                else ...[
+                  const IrisSectionHeader(title: 'Other resources'),
+                  const SizedBox(height: 10),
+                  for (final item in _items) ...[
+                    IrisModuleCard(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ConstructionLearningHubScreen(
+                            persona: widget.persona,
+                          ),
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.school_outlined),
+                        title: Text(
+                          '${item['title'] ?? item['name'] ?? 'Resource'}',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: _resourceSubtitle(item),
+                        trailing: const Icon(Icons.chevron_right),
                       ),
                     ),
-                  ),
-                );
-              },
+                    const SizedBox(height: 10),
+                  ],
+                ],
+              ],
             ),
     );
+  }
+
+  Widget? _resourceSubtitle(Map<String, dynamic> item) {
+    final subtitle =
+        '${item['description'] ?? item['summary'] ?? item['category'] ?? ''}';
+    if (subtitle.trim().isEmpty) return null;
+    return Text(subtitle);
   }
 }
 
@@ -673,25 +742,9 @@ class _EmptyGuideSelectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: const Column(
-        children: [
-          Icon(Icons.menu_book_outlined, color: AppColors.textMuted, size: 28),
-          SizedBox(height: 8),
-          Text(
-            'Select a guide to inspect tables & video',
-            textAlign: TextAlign.center,
-            style: AppTokens.caption,
-          ),
-        ],
-      ),
+    return const IrisEmptyState(
+      message: 'Select a guide to inspect tables & video',
+      icon: Icons.menu_book_outlined,
     );
   }
 }
@@ -709,14 +762,7 @@ class _GuideDetailPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -724,14 +770,7 @@ class _GuideDetailPanel extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              Text(
-                guide.category,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                ),
-              ),
+              IrisStatusBadge(label: guide.category),
               if (guide.standard.isNotEmpty)
                 Text(
                   guide.standard,
@@ -756,10 +795,10 @@ class _GuideDetailPanel extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 6),
-            OutlinedButton.icon(
+            IrisSecondaryButton(
+              label: 'Open Video in New Tab ↗',
+              icon: Icons.play_circle_outline,
               onPressed: () => _openVideo(context, guide.videoUrl!),
-              icon: const Icon(Icons.play_circle_outline),
-              label: const Text('Open Video in New Tab ↗'),
             ),
             const SizedBox(height: 14),
           ] else ...[
@@ -858,3 +897,4 @@ class _GuideDetailPanel extends StatelessWidget {
     );
   }
 }
+

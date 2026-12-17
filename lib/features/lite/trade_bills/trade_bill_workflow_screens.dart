@@ -14,6 +14,7 @@ import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import 'trade_bill_signature_pad.dart';
@@ -464,6 +465,13 @@ class _NewTradeBillWithEvidenceScreenState
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          const IrisPageHeader(
+            eyebrow: 'Trade Bills',
+            title: 'New Trade Bill',
+            description:
+                'Capture bill details, photo evidence, and submitter signature for approval.',
+          ),
+          const SizedBox(height: 12),
           if (projects.isEmpty) ...[
             Container(
               padding: const EdgeInsets.all(10),
@@ -704,23 +712,19 @@ class _NewTradeBillWithEvidenceScreenState
             spacing: 8,
             runSpacing: 8,
             children: [
-              OutlinedButton.icon(
+              IrisSecondaryButton(
+                label: _billPhotoBytes == null
+                    ? 'Capture Bill Photo'
+                    : 'Retake Photo',
+                icon: Icons.camera_alt_outlined,
                 onPressed: _submitting ? null : _captureFromCamera,
-                icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                label: Text(
-                  _billPhotoBytes == null
-                      ? 'Capture Bill Photo'
-                      : 'Retake Photo',
-                ),
               ),
-              OutlinedButton.icon(
+              IrisSecondaryButton(
+                label: _billPhotoBytes == null
+                    ? 'Choose Image / PDF'
+                    : 'Replace File',
+                icon: Icons.attach_file_rounded,
                 onPressed: _submitting ? null : _pickBillDocument,
-                icon: const Icon(Icons.attach_file_rounded, size: 18),
-                label: Text(
-                  _billPhotoBytes == null
-                      ? 'Choose Image / PDF'
-                      : 'Replace File',
-                ),
               ),
             ],
           ),
@@ -765,20 +769,22 @@ class _NewTradeBillWithEvidenceScreenState
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: IrisSecondaryButton(
+                  label: 'Save Draft',
+                  expanded: true,
                   onPressed: _submitting
                       ? null
                       : () => _save(submitForApproval: false),
-                  child: const Text('Save Draft'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: FilledButton(
+                child: IrisPrimaryButton(
+                  label: _submitting ? 'Submitting…' : 'Submit Bill',
+                  expanded: true,
                   onPressed: _submitting
                       ? null
                       : () => _save(submitForApproval: true),
-                  child: Text(_submitting ? 'Submitting…' : 'Submit Bill'),
                 ),
               ),
             ],
@@ -871,6 +877,13 @@ class _SiteApprovalQueueScreenState extends State<SiteApprovalQueueScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
+                const IrisPageHeader(
+                  eyebrow: 'Trade Bills',
+                  title: 'Site Approval Queue',
+                  description:
+                      'Review submitted trade bills and complete verification before approval.',
+                ),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   children: [
@@ -893,9 +906,9 @@ class _SiteApprovalQueueScreenState extends State<SiteApprovalQueueScreen> {
                   const LiteStateView.empty('No trade bills in this queue.')
                 else
                   for (final b in filtered)
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: ListTile(
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: IrisModuleCard(
                         onTap: () async {
                           final updated = await Navigator.of(context)
                               .push<bool>(
@@ -910,16 +923,23 @@ class _SiteApprovalQueueScreenState extends State<SiteApprovalQueueScreen> {
                               );
                           if (updated == true) await _load();
                         },
-                        title: Text(
-                          _readStr(b, ['title', 'billNumber'], 'Trade Bill'),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
                         ),
-                        subtitle: Text(
-                          '${_readStr(b, ['partyName', 'party_name'], 'Vendor')} · ${_readStr(b, ['projectName'], '')} · ${_readBillStatus(b).toUpperCase()}',
-                        ),
-                        trailing: Text(
-                          _fmtInr(_readBillAmount(b)),
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            _readStr(b, ['title', 'billNumber'], 'Trade Bill'),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: Text(
+                            '${_readStr(b, ['partyName', 'party_name'], 'Vendor')} · ${_readStr(b, ['projectName'], '')} · ${_readBillStatus(b).toUpperCase()}',
+                          ),
+                          trailing: Text(
+                            _fmtInr(_readBillAmount(b)),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
                         ),
                       ),
                     ),
@@ -1086,13 +1106,13 @@ class _SiteApprovalDetailScreenState extends State<SiteApprovalDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-              border: Border.all(color: AppColors.border),
-            ),
+          IrisPageHeader(
+            eyebrow: 'Trade Bills',
+            title: 'Site Approval Details',
+            description: _readStr(b, ['title'], 'Trade Bill'),
+          ),
+          const SizedBox(height: 12),
+          IrisModuleCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1111,7 +1131,9 @@ class _SiteApprovalDetailScreenState extends State<SiteApprovalDetailScreen> {
                 ),
                 if (receiptUrl.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(
+                  IrisSecondaryButton(
+                    label: 'Inspect Bill Photo / Document',
+                    icon: Icons.photo_outlined,
                     onPressed: () async {
                       final uri = Uri.tryParse(receiptUrl);
                       if (uri != null) {
@@ -1121,8 +1143,6 @@ class _SiteApprovalDetailScreenState extends State<SiteApprovalDetailScreen> {
                         );
                       }
                     },
-                    icon: const Icon(Icons.photo_outlined, size: 18),
-                    label: const Text('Inspect Bill Photo / Document'),
                   ),
                 ],
                 if (signatureUrl.isNotEmpty)
@@ -1133,39 +1153,31 @@ class _SiteApprovalDetailScreenState extends State<SiteApprovalDetailScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Material(
-            color: AppColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-              side: const BorderSide(color: AppColors.border),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Site Verification Checklist',
-                    style: AppTokens.h2,
+          IrisModuleCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Site Verification Checklist',
+                  style: AppTokens.h2,
+                ),
+                for (var i = 0; i < _checks.length; i++)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    value: _checks[i].checked,
+                    title: Text(_checks[i].label),
+                    onChanged: (v) {
+                      setState(() {
+                        _checks[i] = (
+                          key: _checks[i].key,
+                          label: _checks[i].label,
+                          checked: v ?? false,
+                        );
+                      });
+                    },
                   ),
-                  for (var i = 0; i < _checks.length; i++)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      value: _checks[i].checked,
-                      title: Text(_checks[i].label),
-                      onChanged: (v) {
-                        setState(() {
-                          _checks[i] = (
-                            key: _checks[i].key,
-                            label: _checks[i].label,
-                            checked: v ?? false,
-                          );
-                        });
-                      },
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
           if (_error != null) ...[
@@ -1183,16 +1195,18 @@ class _SiteApprovalDetailScreenState extends State<SiteApprovalDetailScreen> {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
+                  child: IrisSecondaryButton(
+                    label: 'Reject',
+                    expanded: true,
                     onPressed: _busy ? null : _reject,
-                    child: const Text('Reject'),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: FilledButton(
+                  child: IrisPrimaryButton(
+                    label: 'Approve',
+                    expanded: true,
                     onPressed: (_busy || !_allChecked) ? null : _approve,
-                    child: const Text('Approve'),
                   ),
                 ),
               ],

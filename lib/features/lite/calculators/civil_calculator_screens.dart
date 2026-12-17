@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import 'civil_calculator_engine.dart';
@@ -24,13 +25,7 @@ class CalcResultPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
-      ),
+    return IrisModuleCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -47,7 +42,9 @@ class CalcResultPanel extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton.icon(
+              IrisSecondaryButton(
+                label: 'Copy',
+                icon: Icons.copy_rounded,
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: copySummary));
                   if (!context.mounted) return;
@@ -57,8 +54,6 @@ class CalcResultPanel extends StatelessWidget {
                     ),
                   );
                 },
-                icon: const Icon(Icons.copy_rounded, size: 16),
-                label: const Text('Copy'),
               ),
             ],
           ),
@@ -126,13 +121,14 @@ Widget _actionButtons({
   return Row(
     children: [
       Expanded(
-        child: FilledButton(
+        child: IrisPrimaryButton(
+          label: 'Calculate',
+          expanded: true,
           onPressed: onCalculate,
-          child: const Text('Calculate'),
         ),
       ),
       const SizedBox(width: 10),
-      OutlinedButton(onPressed: onReset, child: const Text('Reset')),
+      IrisSecondaryButton(label: 'Reset', onPressed: onReset),
     ],
   );
 }
@@ -272,6 +268,13 @@ class _LengthDiagonalCalculatorScreenState
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          const IrisPageHeader(
+            eyebrow: 'Civil Calculators',
+            title: 'Length & Diagonal',
+            description:
+                'Deterministic pure-math diagonal and length tools · Zero AI.',
+          ),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -642,6 +645,13 @@ class _AreaCalculatorScreenState extends State<AreaCalculatorScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          const IrisPageHeader(
+            eyebrow: 'Civil Calculators',
+            title: 'Area Calculator',
+            description:
+                'Deterministic IS-style area formulas computed locally · Zero AI.',
+          ),
+          const SizedBox(height: 12),
           DropdownButtonFormField<AreaShape>(
             isExpanded: true,
             initialValue: _shape,
@@ -1025,6 +1035,13 @@ class _VolumeCalculatorScreenState extends State<VolumeCalculatorScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          const IrisPageHeader(
+            eyebrow: 'Civil Calculators',
+            title: 'Volume Calculator',
+            description:
+                'Deterministic volume formulas for common civil shapes · Zero AI.',
+          ),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -1311,6 +1328,14 @@ class _ConcreteConstructionScreenState
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          const IrisPageHeader(
+            eyebrow: 'Civil Calculators',
+            title: 'Concrete & Construction',
+            description:
+                'Mix quantities and concrete element math · Zero AI credits.',
+          ),
+          const SizedBox(height: 12),
+
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -1591,6 +1616,13 @@ class _WeightMaterialScreenState extends State<WeightMaterialScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          const IrisPageHeader(
+            eyebrow: 'Civil Calculators',
+            title: 'Weight & Material',
+            description:
+                'Rebar weight and tiling estimators with IS formulas · Zero AI.',
+          ),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             children: [
@@ -1863,6 +1895,13 @@ class _IndianUnitConverterScreenState extends State<IndianUnitConverterScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          const IrisPageHeader(
+            eyebrow: 'Civil Calculators',
+            title: 'Indian Civil Unit Converter',
+            description:
+                'Convert area, volume, length, and weight units used on Indian sites.',
+          ),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,

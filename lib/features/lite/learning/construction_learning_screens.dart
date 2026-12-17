@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import 'construction_learning_data.dart';
@@ -137,31 +138,40 @@ class _ConstructionLearningHubScreenState
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.25),
-              ),
-            ),
+          const IrisPageHeader(
+            eyebrow: 'Learning',
+            title: 'Construction Learning',
+            description:
+                'Construction Knowledge & Site Execution across 20 categories.',
+          ),
+          const SizedBox(height: 12),
+          IrisModuleCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Construction Knowledge & Site Execution (20 Categories)',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
-                  ),
+                IrisStatRow(
+                  children: [
+                    IrisStatCard(
+                      label: 'Completed',
+                      value: '$completedCount',
+                      icon: Icons.check_circle_outline,
+                      background: AppColors.kpiProgressBg,
+                      foreground: AppColors.kpiProgress,
+                    ),
+                    IrisStatCard(
+                      label: 'Lessons',
+                      value: '$totalLessons',
+                      icon: Icons.menu_book_outlined,
+                      background: AppColors.kpiActualBg,
+                      foreground: AppColors.kpiActual,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 12),
                 LinearProgressIndicator(
                   value: progress.clamp(0.0, 1.0),
                   minHeight: 7,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.surfaceElevated,
                   color: AppColors.primary,
                 ),
                 const SizedBox(height: 6),
@@ -173,13 +183,14 @@ class _ConstructionLearningHubScreenState
             ),
           ),
           const SizedBox(height: 12),
-          TextField(
+          IrisSearchBar(
             controller: _searchCtrl,
+            hintText: 'Search categories, lessons, or IS codes…',
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search_rounded),
-              hintText: 'Search categories, lessons, or IS codes…',
-            ),
+            onClear: () {
+              _searchCtrl.clear();
+              setState(() {});
+            },
           ),
           const SizedBox(height: 10),
           Row(
@@ -238,21 +249,21 @@ class _ConstructionLearningHubScreenState
                 ),
               ),
               const SizedBox(width: 8),
-              OutlinedButton.icon(
+              IrisSecondaryButton(
+                label: 'Daily Checklists',
+                icon: Icons.fact_check_outlined,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) =>
                         DailySiteChecklistScreen(persona: widget.persona),
                   ),
                 ),
-                icon: const Icon(Icons.fact_check_outlined, size: 18),
-                label: const Text('Daily Checklists'),
               ),
             ],
           ),
           if (_recentIds.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text('Recently Viewed', style: AppTokens.h2),
+            const IrisSectionHeader(title: 'Recently Viewed'),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -276,9 +287,8 @@ class _ConstructionLearningHubScreenState
             ),
           ],
           const SizedBox(height: 14),
-          Text(
-            'Categories (${filteredCategories.length})',
-            style: AppTokens.h2,
+          IrisSectionHeader(
+            title: 'Categories (${filteredCategories.length})',
           ),
           const SizedBox(height: 8),
           if (filteredCategories.isEmpty)
@@ -338,86 +348,78 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 14,
-                  backgroundColor: AppColors.primaryLight,
-                  child: Text(
-                    '${category.number}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    category.title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(category.summary, style: AppTokens.caption),
-            const SizedBox(height: 8),
-            for (final l in lessons)
-              Material(
-                color: Colors.transparent,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  onTap: () => onOpenLesson(l),
-                  leading: Icon(
-                    completed.contains(l.id)
-                        ? Icons.check_circle_rounded
-                        : Icons.menu_book_outlined,
-                    color: completed.contains(l.id)
-                        ? AppColors.success
-                        : AppColors.primary,
-                  ),
-                  title: Text(
-                    l.title,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  subtitle: Text(
-                    l.references.map((r) => r.code).join(' · '),
-                    style: AppTokens.caption,
-                  ),
-                  trailing: IconButton(
-                    icon: Icon(
-                      bookmarks.contains(l.id)
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      color: AppColors.primary,
-                    ),
-                    onPressed: () => onToggleBookmark(l.id),
+    return IrisModuleCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 14,
+                backgroundColor: AppColors.primaryLight,
+                child: Text(
+                  '${category.number}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
-          ],
-        ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  category.title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(category.summary, style: AppTokens.caption),
+          const SizedBox(height: 8),
+          for (final l in lessons)
+            Material(
+              color: Colors.transparent,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                onTap: () => onOpenLesson(l),
+                leading: Icon(
+                  completed.contains(l.id)
+                      ? Icons.check_circle_rounded
+                      : Icons.menu_book_outlined,
+                  color: completed.contains(l.id)
+                      ? AppColors.success
+                      : AppColors.primary,
+                ),
+                title: Text(
+                  l.title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  l.references.map((r) => r.code).join(' · '),
+                  style: AppTokens.caption,
+                ),
+                trailing: IconButton(
+                  icon: Icon(
+                    bookmarks.contains(l.id)
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    color: AppColors.primary,
+                  ),
+                  onPressed: () => onToggleBookmark(l.id),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -1027,32 +1029,29 @@ class _ConstructionLessonDetailScreenState
                     Row(
                       children: [
                         Expanded(
-                          child: OutlinedButton(
+                          child: IrisSecondaryButton(
+                            label: _quizSubmitted
+                                ? 'Score: $correctCount / ${l.quiz.length}'
+                                : 'Check Quiz Answers',
+                            expanded: true,
                             onPressed: () =>
                                 setState(() => _quizSubmitted = true),
-                            child: Text(
-                              _quizSubmitted
-                                  ? 'Score: $correctCount / ${l.quiz.length}'
-                                  : 'Check Quiz Answers',
-                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: FilledButton.icon(
+                          child: IrisPrimaryButton(
+                            label:
+                                _completed ? 'Completed' : 'Mark Completed',
+                            icon: _completed
+                                ? Icons.check_circle_rounded
+                                : Icons.check_circle_outline_rounded,
+                            expanded: true,
                             onPressed: () {
                               final next = !_completed;
                               setState(() => _completed = next);
                               widget.onSetCompleted(next);
                             },
-                            icon: Icon(
-                              _completed
-                                  ? Icons.check_circle_rounded
-                                  : Icons.check_circle_outline_rounded,
-                            ),
-                            label: Text(
-                              _completed ? 'Completed' : 'Mark Completed',
-                            ),
                           ),
                         ),
                       ],
@@ -1094,22 +1093,14 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: AppTokens.h2),
-            const SizedBox(height: 8),
-            ...children,
-          ],
-        ),
+    return IrisModuleCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: AppTokens.h2),
+          const SizedBox(height: 8),
+          ...children,
+        ],
       ),
     );
   }

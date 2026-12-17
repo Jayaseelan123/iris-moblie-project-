@@ -10,6 +10,11 @@ import '../legal/legal_document_screen.dart';
 import 'forgot_password_screen.dart';
 import 'registration_payment_screen.dart';
 
+/// Multi-step organisation registration:
+/// Details → Review → Registration fee → Submit → Payment gateway.
+///
+/// Only fields supported by `POST /api/v1/auth/register` are collected.
+/// Subscription plan assignment happens at Super Admin approval (existing backend).
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -18,17 +23,32 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  static const int _feeInr = 500;
+
   final _scrollController = ScrollController();
+  int _step = 0; // 0 details, 1 review, 2 fee, then submit
 
   final _orgController = TextEditingController();
   final _fullNameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _websiteController = TextEditingController();
+  final _taxIdController = TextEditingController();
+  final _addressController = TextEditingController();
+  final _countryController = TextEditingController();
+  final _postalCodeController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
   final _orgFocus = FocusNode();
   final _nameFocus = FocusNode();
   final _emailFocus = FocusNode();
+  final _phoneFocus = FocusNode();
+  final _websiteFocus = FocusNode();
+  final _taxFocus = FocusNode();
+  final _addressFocus = FocusNode();
+  final _countryFocus = FocusNode();
+  final _postalFocus = FocusNode();
   final _passwordFocus = FocusNode();
   final _confirmFocus = FocusNode();
 
@@ -92,11 +112,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _orgController.dispose();
     _fullNameController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
+    _websiteController.dispose();
+    _taxIdController.dispose();
+    _addressController.dispose();
+    _countryController.dispose();
+    _postalCodeController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     _orgFocus.dispose();
     _nameFocus.dispose();
     _emailFocus.dispose();
+    _phoneFocus.dispose();
+    _websiteFocus.dispose();
+    _taxFocus.dispose();
+    _addressFocus.dispose();
+    _countryFocus.dispose();
+    _postalFocus.dispose();
     _passwordFocus.dispose();
     _confirmFocus.dispose();
     _termsRecognizer.dispose();
@@ -109,17 +141,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
       case 'org':
         final v = _orgController.text.trim();
         if (v.isEmpty) return 'Please enter your organization or company name.';
-        if (v.length < 2) return 'Organization name must be at least 2 characters.';
+        if (v.length < 2) {
+          return 'Organization name must be at least 2 characters.';
+        }
         return null;
       case 'name':
         final v = _fullNameController.text.trim();
         if (v.isEmpty) return 'Please enter the administrator full name.';
-        if (v.length < 2) return 'Administrator name must be at least 2 characters.';
+        if (v.length < 2) {
+          return 'Administrator name must be at least 2 characters.';
+        }
         return null;
       case 'email':
         final v = _emailController.text.trim();
         if (v.isEmpty) return 'Please enter a valid email address.';
-        final emailRegex = RegExp(r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$');
+        final emailRegex =
+            RegExp(r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$');
         if (!emailRegex.hasMatch(v)) {
           return 'Please enter a valid email address.';
         }
@@ -140,7 +177,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (v != _passwordController.text) return 'Passwords do not match.';
         return null;
       case 'terms':
-        return _agreeTerms ? null : 'Please accept the Terms of Service and Privacy Policy.';
+        return _agreeTerms
+            ? null
+            : 'Please accept the Terms of Service and Privacy Policy.';
       default:
         return null;
     }
@@ -150,7 +189,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (_touched.contains(key) || _submittedOnce) {
       setState(() {
         _errors[key] = _validateField(key);
-        if (key == 'password' && (_touched.contains('confirm') || _submittedOnce)) {
+        if (key == 'password' &&
+            (_touched.contains('confirm') || _submittedOnce)) {
           _errors['confirm'] = _validateField('confirm');
         }
       });
@@ -173,12 +213,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
         title: title,
         message: message,
         primaryLabel: showAccountActions ? 'Sign In Now' : 'OK',
-        onPrimaryPressed: showAccountActions ? () => Navigator.pop(context) : null,
+        onPrimaryPressed:
+            showAccountActions ? () => Navigator.pop(context) : null,
         secondaryLabel: showAccountActions ? 'Reset Password' : null,
         onSecondaryPressed: showAccountActions
             ? () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const ForgotPasswordScreen(),
+                  ),
                 )
             : null,
       );
@@ -188,15 +231,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  /// Flutter web asserts if a focused TextField is disabled/detached while the
-  /// text-editing DOM strategy is still active. Settle focus before rebuilds.
   Future<void> _releaseTextFocusSafely() async {
     final primary = FocusManager.instance.primaryFocus;
     if (primary == null || !primary.hasFocus) return;
-    // On web, avoid FocusScope.unfocus() mid-frame — release via focus nodes.
     _orgFocus.unfocus();
     _nameFocus.unfocus();
     _emailFocus.unfocus();
+    _phoneFocus.unfocus();
+    _websiteFocus.unfocus();
+    _taxFocus.unfocus();
+    _addressFocus.unfocus();
+    _countryFocus.unfocus();
+    _postalFocus.unfocus();
     _passwordFocus.unfocus();
     _confirmFocus.unfocus();
     await SchedulerBinding.instance.endOfFrame;
@@ -213,7 +259,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }) async {
     await _releaseTextFocusSafely();
     if (!mounted) return;
-    // Defer route swap one frame so web text-editing strategy can deactivate.
     await SchedulerBinding.instance.endOfFrame;
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
@@ -228,11 +273,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  Future<void> _handleRegister() async {
-    // Sync guard before any await — prevents double POST from rapid taps.
-    if (_isSubmitting) return;
-    _isSubmitting = true;
-
+  bool _validateDetailsStep() {
     const orderedKeys = ['org', 'name', 'email', 'password', 'confirm', 'terms'];
     final keyMap = <String, GlobalKey>{
       'org': _orgKey,
@@ -243,13 +284,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       'terms': _termsKey,
     };
 
-    // Snapshot values before focus/UI changes.
-    final orgName = _orgController.text.trim();
-    final fullName = _fullNameController.text.trim();
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
-    final termsAccepted = _agreeTerms;
-
     String? firstInvalidKey;
     for (final key in orderedKeys) {
       _touched.add(key);
@@ -258,33 +292,89 @@ class _RegisterScreenState extends State<RegisterScreen> {
       firstInvalidKey ??= err != null ? key : null;
     }
     _submittedOnce = true;
+    setState(() {});
 
     if (firstInvalidKey != null) {
-      _isSubmitting = false;
-      if (mounted) setState(() {});
       final targetCtx = keyMap[firstInvalidKey]?.currentContext;
       if (targetCtx != null) {
-        await Scrollable.ensureVisible(
+        Scrollable.ensureVisible(
           targetCtx,
           duration: const Duration(milliseconds: 260),
           alignment: 0.2,
         );
       }
-      final warningMsg = firstInvalidKey == 'confirm' &&
-              _errors['confirm'] == 'Passwords do not match.'
-          ? 'Passwords do not match. Please re-enter and confirm your password.'
-          : firstInvalidKey == 'terms'
-              ? 'Terms and conditions are not accepted. Please accept them to continue.'
-              : 'Required or invalid fields need attention. Please review the highlighted fields.';
-      await _showPopup(
-        tone: IrisPopupTone.warning,
-        title: 'Review Registration Details',
-        message: warningMsg,
-      );
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _goNext() async {
+    if (_isSubmitting) return;
+    if (_step == 0) {
+      if (!_validateDetailsStep()) {
+        String? first;
+        for (final e in _errors.entries) {
+          if (e.value != null) {
+            first = e.key;
+            break;
+          }
+        }
+        final warningMsg = first == 'confirm' &&
+                _errors['confirm'] == 'Passwords do not match.'
+            ? 'Passwords do not match. Please re-enter and confirm your password.'
+            : first == 'terms'
+                ? 'Terms and conditions are not accepted. Please accept them to continue.'
+                : 'Required or invalid fields need attention. Please review the highlighted fields.';
+        await _showPopup(
+          tone: IrisPopupTone.warning,
+          title: 'Review Registration Details',
+          message: warningMsg,
+        );
+        return;
+      }
+      await _releaseTextFocusSafely();
+      if (!mounted) return;
+      setState(() => _step = 1);
+      _scrollController.jumpTo(0);
+      return;
+    }
+    if (_step == 1) {
+      setState(() => _step = 2);
+      _scrollController.jumpTo(0);
+      return;
+    }
+    if (_step == 2) {
+      await _handleRegister();
+    }
+  }
+
+  void _goBack() {
+    if (_isSubmitting) return;
+    if (_step > 0) {
+      setState(() => _step -= 1);
+      _scrollController.jumpTo(0);
+      return;
+    }
+    Navigator.pop(context);
+  }
+
+  Future<void> _handleRegister() async {
+    if (_isSubmitting) return;
+    _isSubmitting = true;
+    setState(() {});
+
+    if (!_validateDetailsStep()) {
+      _isSubmitting = false;
+      setState(() => _step = 0);
       return;
     }
 
-    // Release focus BEFORE marking fields read-only (web text-editing assert).
+    final orgName = _orgController.text.trim();
+    final fullName = _fullNameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final termsAccepted = _agreeTerms;
+
     await _releaseTextFocusSafely();
     if (!mounted) {
       _isSubmitting = false;
@@ -299,6 +389,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: password,
         organizationName: orgName,
         termsAccepted: termsAccepted,
+        phone: _phoneController.text.trim().isEmpty
+            ? null
+            : _phoneController.text.trim(),
+        website: _websiteController.text.trim().isEmpty
+            ? null
+            : _websiteController.text.trim(),
+        taxId: _taxIdController.text.trim().isEmpty
+            ? null
+            : _taxIdController.text.trim(),
+        country: _countryController.text.trim().isEmpty
+            ? null
+            : _countryController.text.trim(),
+        address: _addressController.text.trim().isEmpty
+            ? null
+            : _addressController.text.trim(),
+        postalCode: _postalCodeController.text.trim().isEmpty
+            ? null
+            : _postalCodeController.text.trim(),
       );
 
       if (!mounted) return;
@@ -306,7 +414,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (res['success'] != true) {
         setState(() => _isSubmitting = false);
         final msg =
-            (res['message'] ?? 'Registration failed. Please try again.').toString();
+            (res['message'] ?? 'Registration failed. Please try again.')
+                .toString();
         final isDuplicate = msg.toLowerCase().contains('already exists') ||
             msg.toLowerCase().contains('already registered');
         await _showPopup(
@@ -318,7 +427,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         return;
       }
 
-      // Required mobile flow: register → ₹500 payment → email verification → sign-in.
       final paymentToken = res['paymentAccessToken']?.toString();
       final needsPayment = res['paymentRequired'] == true ||
           (paymentToken != null && paymentToken.isNotEmpty);
@@ -329,12 +437,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             tone: IrisPopupTone.error,
             title: 'Payment Session Missing',
             message:
-                'Your account was created, but the ₹500 payment session could not be started. Sign in and open registration payment to retry.',
+                'Your account was created, but the ₹$_feeInr payment session could not be started. Sign in and open registration payment to retry.',
           );
           if (mounted) Navigator.pop(context);
           return;
         }
-        // Keep submitting=true through navigation so the button cannot fire again.
         await _openPaymentScreen(
           email: email.toLowerCase(),
           fullName: fullName,
@@ -371,272 +478,616 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final titles = [
+      'Organisation details',
+      'Review details',
+      'Registration fee',
+    ];
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 20),
-          onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.textPrimary,
+            size: 20,
+          ),
+          onPressed: _isSubmitting ? null : _goBack,
         ),
         title: const Text(
           'Register Organization',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
         ),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: SingleChildScrollView(
-              controller: _scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Center(child: IrisBrandLogo(size: 58, showSubtitle: false)),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Register Your Organization',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF0F172A),
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'IRIS AI — Construction Management ERP',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Single Card containing all registration fields, consent, and submit action
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text(
-                          'Organization & Administrator',
-                          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildLabeledField(
-                          fieldKey: _orgKey,
-                          label: 'Organization / Company Name',
-                          required: true,
-                          fieldName: 'org',
-                          controller: _orgController,
-                          focusNode: _orgFocus,
-                          hintText: 'e.g. Apex Civil Engineering',
-                          icon: Icons.business_outlined,
-                        ),
-                        const SizedBox(height: 12),
-                        _buildLabeledField(
-                          fieldKey: _nameKey,
-                          label: 'Administrator Full Name',
-                          required: true,
-                          fieldName: 'name',
-                          controller: _fullNameController,
-                          focusNode: _nameFocus,
-                          hintText: 'Enter full name',
-                          icon: Icons.person_outline_rounded,
-                          keyboardType: TextInputType.name,
-                        ),
-                        const SizedBox(height: 12),
-                        _buildLabeledField(
-                          fieldKey: _emailKey,
-                          label: 'Work Email Address',
-                          required: true,
-                          fieldName: 'email',
-                          controller: _emailController,
-                          focusNode: _emailFocus,
-                          hintText: 'you@company.com',
-                          icon: Icons.mail_outline_rounded,
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-                        const SizedBox(height: 16),
-                        const Divider(height: 1, color: AppColors.border),
-                        const SizedBox(height: 14),
-                        const Text(
-                          'Account Security',
-                          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildLabeledField(
-                          fieldKey: _passwordKey,
-                          label: 'Password',
-                          required: true,
-                          fieldName: 'password',
-                          controller: _passwordController,
-                          focusNode: _passwordFocus,
-                          hintText: '8+ chars, upper, lower & number',
-                          icon: Icons.lock_outline_rounded,
-                          obscureText: _obscurePassword,
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                              color: AppColors.textSecondary,
-                              size: 20,
-                            ),
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildLabeledField(
-                          fieldKey: _confirmKey,
-                          label: 'Confirm Password',
-                          required: true,
-                          fieldName: 'confirm',
-                          controller: _confirmPasswordController,
-                          focusNode: _confirmFocus,
-                          hintText: 'Re-enter your password',
-                          icon: Icons.lock_outline_rounded,
-                          obscureText: _obscureConfirmPassword,
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscureConfirmPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                              color: AppColors.textSecondary,
-                              size: 20,
-                            ),
-                            onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Column(
-                          key: _termsKey,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: Checkbox(
-                                    value: _agreeTerms,
-                                    activeColor: const Color(0xFF0E382F),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                                    onChanged: _isSubmitting
-                                        ? null
-                                        : (val) {
-                                            setState(() {
-                                              _agreeTerms = val ?? false;
-                                              _touched.add('terms');
-                                              _errors['terms'] = _validateField('terms');
-                                            });
-                                          },
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: RichText(
-                                    text: TextSpan(
-                                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4),
-                                      children: [
-                                        const TextSpan(text: 'I accept the '),
-                                        TextSpan(
-                                          text: 'Terms & Conditions',
-                                          recognizer: _termsRecognizer,
-                                          style: const TextStyle(
-                                            color: Color(0xFF1D5CE5),
-                                            fontWeight: FontWeight.w600,
-                                            decoration: TextDecoration.underline,
-                                          ),
-                                        ),
-                                        const TextSpan(text: ' and '),
-                                        TextSpan(
-                                          text: 'Privacy Policy',
-                                          recognizer: _privacyRecognizer,
-                                          style: const TextStyle(
-                                            color: Color(0xFF1D5CE5),
-                                            fontWeight: FontWeight.w600,
-                                            decoration: TextDecoration.underline,
-                                          ),
-                                        ),
-                                        const TextSpan(text: ' '),
-                                        const TextSpan(
-                                          text: '*',
-                                          style: TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.bold),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (_errors['terms'] != null) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                _errors['terms']!,
-                                style: const TextStyle(fontSize: 12, color: Color(0xFFDC2626), fontWeight: FontWeight.w500),
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        SizedBox(
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: _isSubmitting ? null : _handleRegister,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0E382F),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              elevation: 0,
-                            ),
-                            child: _isSubmitting
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.2),
-                                  )
-                                : const Text(
-                                    'Register Organization',
-                                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                                  ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+            child: Column(
+              children: [
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  child: Column(
                     children: [
-                      const Text('Already have an account? ', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
-                      GestureDetector(
-                        onTap: _isSubmitting ? null : () => Navigator.pop(context),
-                        child: const Text(
-                          'Sign In',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1D5CE5),
-                            decoration: TextDecoration.underline,
-                          ),
+                      const IrisBrandLogo(size: 48, showSubtitle: false),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Register Your Organisation',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF0F172A),
+                          letterSpacing: -0.3,
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Step ${_step + 1} of 3 — ${titles[_step]}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _ProgressBar(step: _step),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    child: _step == 0
+                        ? _buildDetailsCard()
+                        : _step == 1
+                            ? _buildReviewCard()
+                            : _buildFeeCard(),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height: 50,
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _isSubmitting ? null : _goNext,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF075B43),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: _isSubmitting
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.2,
+                                  ),
+                                )
+                              : Text(
+                                  _step == 2
+                                      ? 'Submit & continue to payment'
+                                      : 'Continue',
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                        ),
+                      ),
+                      if (_step == 0) ...[
+                        const SizedBox(height: 12),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          children: [
+                            const Text(
+                              'Already have an account? ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: _isSubmitting
+                                  ? null
+                                  : () => Navigator.pop(context),
+                              child: const Text(
+                                'Sign In',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1D5CE5),
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildDetailsCard() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Organisation & Administrator',
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            fieldKey: _orgKey,
+            label: 'Organisation / Company Name',
+            required: true,
+            fieldName: 'org',
+            controller: _orgController,
+            focusNode: _orgFocus,
+            hintText: 'e.g. Apex Civil Engineering',
+            icon: Icons.business_outlined,
+          ),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            fieldKey: _nameKey,
+            label: 'Organisation Admin Name',
+            required: true,
+            fieldName: 'name',
+            controller: _fullNameController,
+            focusNode: _nameFocus,
+            hintText: 'Enter full name',
+            icon: Icons.person_outline_rounded,
+            keyboardType: TextInputType.name,
+          ),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            fieldKey: _emailKey,
+            label: 'Admin / Business Email',
+            required: true,
+            fieldName: 'email',
+            controller: _emailController,
+            focusNode: _emailFocus,
+            hintText: 'you@company.com',
+            icon: Icons.mail_outline_rounded,
+            keyboardType: TextInputType.emailAddress,
+          ),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            label: 'Contact Phone Number',
+            required: false,
+            fieldName: 'phone',
+            controller: _phoneController,
+            focusNode: _phoneFocus,
+            hintText: 'Optional',
+            icon: Icons.phone_outlined,
+            keyboardType: TextInputType.phone,
+          ),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            label: 'Organisation Address',
+            required: false,
+            fieldName: 'address',
+            controller: _addressController,
+            focusNode: _addressFocus,
+            hintText: 'Optional',
+            icon: Icons.location_on_outlined,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _buildLabeledField(
+                  label: 'Country',
+                  required: false,
+                  fieldName: 'country',
+                  controller: _countryController,
+                  focusNode: _countryFocus,
+                  hintText: 'Optional',
+                  icon: Icons.public_outlined,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildLabeledField(
+                  label: 'Postal Code',
+                  required: false,
+                  fieldName: 'postal',
+                  controller: _postalCodeController,
+                  focusNode: _postalFocus,
+                  hintText: 'Optional',
+                  icon: Icons.markunread_mailbox_outlined,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            label: 'Website',
+            required: false,
+            fieldName: 'website',
+            controller: _websiteController,
+            focusNode: _websiteFocus,
+            hintText: 'Optional',
+            icon: Icons.language_outlined,
+            keyboardType: TextInputType.url,
+          ),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            label: 'Organisation Registration / Tax ID',
+            required: false,
+            fieldName: 'taxId',
+            controller: _taxIdController,
+            focusNode: _taxFocus,
+            hintText: 'Optional',
+            icon: Icons.badge_outlined,
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 1, color: AppColors.border),
+          const SizedBox(height: 14),
+          const Text(
+            'Account Security',
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            fieldKey: _passwordKey,
+            label: 'Password',
+            required: true,
+            fieldName: 'password',
+            controller: _passwordController,
+            focusNode: _passwordFocus,
+            hintText: '8+ chars, upper, lower & number',
+            icon: Icons.lock_outline_rounded,
+            obscureText: _obscurePassword,
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: AppColors.textSecondary,
+                size: 20,
+              ),
+              onPressed: () =>
+                  setState(() => _obscurePassword = !_obscurePassword),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            fieldKey: _confirmKey,
+            label: 'Confirm Password',
+            required: true,
+            fieldName: 'confirm',
+            controller: _confirmPasswordController,
+            focusNode: _confirmFocus,
+            hintText: 'Re-enter your password',
+            icon: Icons.lock_outline_rounded,
+            obscureText: _obscureConfirmPassword,
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscureConfirmPassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: AppColors.textSecondary,
+                size: 20,
+              ),
+              onPressed: () => setState(
+                () => _obscureConfirmPassword = !_obscureConfirmPassword,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Column(
+            key: _termsKey,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: Checkbox(
+                      value: _agreeTerms,
+                      activeColor: const Color(0xFF075B43),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      onChanged: _isSubmitting
+                          ? null
+                          : (val) {
+                              setState(() {
+                                _agreeTerms = val ?? false;
+                                _touched.add('terms');
+                                _errors['terms'] = _validateField('terms');
+                              });
+                            },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: RichText(
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                          height: 1.4,
+                        ),
+                        children: [
+                          const TextSpan(text: 'I accept the '),
+                          TextSpan(
+                            text: 'Terms & Conditions',
+                            recognizer: _termsRecognizer,
+                            style: const TextStyle(
+                              color: Color(0xFF1D5CE5),
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                          const TextSpan(text: ' and '),
+                          TextSpan(
+                            text: 'Privacy Policy',
+                            recognizer: _privacyRecognizer,
+                            style: const TextStyle(
+                              color: Color(0xFF1D5CE5),
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                          const TextSpan(
+                            text: ' *',
+                            style: TextStyle(
+                              color: Color(0xFFDC2626),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (_errors['terms'] != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _errors['terms']!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFFDC2626),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReviewCard() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Confirm organisation details',
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Review everything before continuing. You can go back to edit.',
+            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 14),
+          _reviewRow('Organisation', _orgController.text.trim()),
+          _reviewRow('Admin name', _fullNameController.text.trim()),
+          _reviewRow('Admin email', _emailController.text.trim()),
+          if (_phoneController.text.trim().isNotEmpty)
+            _reviewRow('Phone', _phoneController.text.trim()),
+          if (_addressController.text.trim().isNotEmpty)
+            _reviewRow('Address', _addressController.text.trim()),
+          if (_countryController.text.trim().isNotEmpty)
+            _reviewRow('Country', _countryController.text.trim()),
+          if (_postalCodeController.text.trim().isNotEmpty)
+            _reviewRow('Postal code', _postalCodeController.text.trim()),
+          if (_websiteController.text.trim().isNotEmpty)
+            _reviewRow('Website', _websiteController.text.trim()),
+          if (_taxIdController.text.trim().isNotEmpty)
+            _reviewRow('Registration / Tax ID', _taxIdController.text.trim()),
+          const Divider(height: 24),
+          _reviewRow('Registration fee', '₹$_feeInr (one-time)'),
+          _reviewRow('Billing period', 'One-time registration fee'),
+          _reviewRow(
+            'Subscription plan',
+            'Assigned by IRIS Super Admin on approval',
+          ),
+          _reviewRow('Total payable', '₹$_feeInr'),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _isSubmitting ? null : () => setState(() => _step = 0),
+            child: const Text('Edit details'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeeCard() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Registration fee',
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Mobile self-service registration requires a one-time fee verified by the IRIS payment gateway. Subscription plan and module entitlements are activated after Super Admin approval.',
+            style: TextStyle(
+              fontSize: 12.5,
+              color: AppColors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0FDF4),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFBBF7D0)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'IRIS Organisation Registration',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF14532D),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _feeLine('Fee type', 'One-time registration'),
+                _feeLine('Amount', '₹$_feeInr'),
+                _feeLine('Taxes', 'Included in payable amount'),
+                _feeLine('Final payable', '₹$_feeInr'),
+                _feeLine(
+                  'After payment',
+                  'Pending Super Admin approval (24-hour review target)',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _reviewRow('Organisation', _orgController.text.trim()),
+          _reviewRow('Admin email', _emailController.text.trim()),
+          const SizedBox(height: 8),
+          const Text(
+            'Submitting creates your registration application. Payment is verified on the server — the app never marks payment successful from the client alone.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Color(0xFF64748B),
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _feeLine(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 12.5, color: Color(0xFF166534)),
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF14532D),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _reviewRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 130,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12.5,
+                color: Color(0xFF64748B),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value.isEmpty ? '—' : value,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: Color(0xFF0F172A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -656,7 +1107,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }) {
     final err = _errors[fieldName];
     final hasInteracted = _touched.contains(fieldName) || _submittedOnce;
-    final isValid = hasInteracted && err == null && controller.text.trim().isNotEmpty;
+    final isValid =
+        hasInteracted && err == null && controller.text.trim().isNotEmpty;
     final borderColor = err != null
         ? const Color(0xFFDC2626)
         : (isValid ? const Color(0xFF16A34A) : AppColors.border);
@@ -677,7 +1129,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               if (required)
                 const TextSpan(
                   text: ' *',
-                  style: TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: Color(0xFFDC2626),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
             ],
           ),
@@ -687,13 +1142,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: borderColor, width: err != null ? 1.4 : 1.0),
+            border: Border.all(
+              color: borderColor,
+              width: err != null ? 1.4 : 1.0,
+            ),
           ),
           child: TextField(
             controller: controller,
             focusNode: focusNode,
-            // Keep enabled=true on web while submitting — disabling a focused
-            // field detaches the text-editing DOM strategy and asserts.
             readOnly: _isSubmitting,
             obscureText: obscureText,
             keyboardType: keyboardType,
@@ -702,14 +1158,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
             decoration: InputDecoration(
               prefixIcon: Icon(
                 icon,
-                color: err != null ? const Color(0xFFDC2626) : AppColors.textSecondary,
+                color: err != null
+                    ? const Color(0xFFDC2626)
+                    : AppColors.textSecondary,
                 size: 20,
               ),
               suffixIcon: suffixIcon,
               hintText: hintText,
-              hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13.5),
+              hintStyle:
+                  const TextStyle(color: AppColors.textMuted, fontSize: 13.5),
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             ),
           ),
         ),
@@ -725,6 +1185,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({required this.step});
+
+  final int step;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: List.generate(3, (i) {
+        final active = i <= step;
+        return Expanded(
+          child: Container(
+            margin: EdgeInsets.only(right: i < 2 ? 6 : 0),
+            height: 4,
+            decoration: BoxDecoration(
+              color: active
+                  ? const Color(0xFF075B43)
+                  : const Color(0xFFE2E8F0),
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+        );
+      }),
     );
   }
 }

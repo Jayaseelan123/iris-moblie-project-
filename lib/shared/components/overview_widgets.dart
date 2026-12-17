@@ -230,7 +230,7 @@ Future<void> reportSave(
       content: Text(ok
           ? successMessage
           : state.lastMutationError ?? 'The change was not saved.'),
-      backgroundColor: ok ? const Color(0xFF0E382F) : AppColors.danger,
+      backgroundColor: ok ? const Color(0xFF075B43) : AppColors.danger,
     ),
   );
 }

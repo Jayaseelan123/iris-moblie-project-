@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../core/api/lite_api.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/errors/app_failure.dart';
+import '../../../core/messaging/iris_messages.dart';
+import '../../../core/messaging/iris_messenger.dart';
 import '../../../core/models/models.dart';
 import '../../../core/network/network_monitor.dart';
 import '../../../core/offline/lite_offline_models.dart';
@@ -11,6 +13,7 @@ import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/offline/lite_sync_service.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 
@@ -130,8 +133,7 @@ class _LiteCementScreenState extends State<LiteCementScreen> {
     }
     if (_closing < 0) {
       setState(() {
-        _error =
-            'Closing balance cannot be negative. Opening + Received − Used must be ≥ 0.';
+        _error = IrisMessages.negativeClosingStock;
       });
       return;
     }
@@ -185,8 +187,9 @@ class _LiteCementScreenState extends State<LiteCementScreen> {
         _saving = false;
         _statusNote = 'Completed — saved values refreshed from server.';
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cement register saved.')),
+      IrisMessenger.success(
+        context,
+        IrisMessages.roleSuccess(widget.persona, 'cement'),
       );
     } on AppFailure catch (e) {
       if (e is NetworkFailure) {
@@ -237,89 +240,114 @@ class _LiteCementScreenState extends State<LiteCementScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
-                DropdownButtonFormField<String>(
-                  // ignore: deprecated_member_use
-                  value: _site?.id,
-                  decoration: const InputDecoration(labelText: 'Site'),
-                  items: [
-                    for (final s in sites)
-                      DropdownMenuItem(value: s.id, child: Text(s.name)),
-                  ],
-                  onChanged: (id) {
-                    SiteItem? match;
-                    for (final s in sites) {
-                      if (s.id == id) match = s;
-                    }
-                    setState(() {
-                      _site = match;
-                      _clientEventId = null;
-                    });
-                    _load();
-                  },
-                ),
-                if (_statusNote != null) ...[
-                  const SizedBox(height: 8),
-                  Text(_statusNote!,
-                      style: const TextStyle(
-                          color: AppColors.info, fontWeight: FontWeight.w600)),
-                ],
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _opening,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Opening'),
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _received,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Received'),
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _used,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Used'),
-                  onChanged: (_) => setState(() {}),
+                const IrisPageHeader(
+                  title: 'Cement Register',
+                  description:
+                      'Track opening, received, used, and closing cement balance by site.',
                 ),
                 const SizedBox(height: 14),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: (!_closing.isNaN && _closing < 0)
-                        ? AppColors.dangerBg
-                        : AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                IrisModuleCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        // ignore: deprecated_member_use
+                        value: _site?.id,
+                        decoration: const InputDecoration(labelText: 'Site'),
+                        items: [
+                          for (final s in sites)
+                            DropdownMenuItem(value: s.id, child: Text(s.name)),
+                        ],
+                        onChanged: (id) {
+                          SiteItem? match;
+                          for (final s in sites) {
+                            if (s.id == id) match = s;
+                          }
+                          setState(() {
+                            _site = match;
+                            _clientEventId = null;
+                          });
+                          _load();
+                        },
+                      ),
+                      if (_statusNote != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          _statusNote!,
+                          style: const TextStyle(
+                            color: AppColors.info,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _opening,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(labelText: 'Opening'),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _received,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration:
+                            const InputDecoration(labelText: 'Received'),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _used,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(labelText: 'Used'),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: 14),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: (!_closing.isNaN && _closing < 0)
+                              ? AppColors.dangerBg
+                              : AppColors.primaryLight,
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                        ),
+                        child: Text(
+                          _closing.isNaN
+                              ? 'Closing = Opening + Received − Used'
+                              : 'Closing = Opening + Received − Used\nClosing balance: ${_closing.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: (!_closing.isNaN && _closing < 0)
+                                ? AppColors.danger
+                                : AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          _error!,
+                          style: const TextStyle(color: AppColors.danger),
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      IrisPrimaryButton(
+                        label: _saving ? 'Saving…' : 'Save cement register',
+                        expanded: true,
+                        onPressed: _saving || _closing.isNaN || _closing < 0
+                            ? null
+                            : _save,
+                      ),
+                    ],
                   ),
-                  child: Text(
-                    _closing.isNaN
-                        ? 'Closing = Opening + Received − Used'
-                        : 'Closing = Opening + Received − Used\nClosing balance: ${_closing.toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: (!_closing.isNaN && _closing < 0)
-                          ? AppColors.danger
-                          : AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 10),
-                  Text(_error!,
-                      style: const TextStyle(color: AppColors.danger)),
-                ],
-                const SizedBox(height: 14),
-                FilledButton(
-                  onPressed: _saving || _closing.isNaN || _closing < 0
-                      ? null
-                      : _save,
-                  child: Text(_saving ? 'Saving…' : 'Save cement register'),
                 ),
               ],
             ),

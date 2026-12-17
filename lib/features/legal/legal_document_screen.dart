@@ -81,7 +81,7 @@ class LegalDocumentScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFF0E382F).withValues(alpha: 0.08),
+              color: const Color(0xFF075B43).withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -89,7 +89,7 @@ class LegalDocumentScreen extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF0E382F),
+                color: Color(0xFF075B43),
                 letterSpacing: 0.4,
               ),
             ),
@@ -165,7 +165,7 @@ class LegalDocumentScreen extends StatelessWidget {
             style: const TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF0E382F),
+              color: Color(0xFF075B43),
             ),
           ),
           const SizedBox(height: 8),

@@ -75,7 +75,7 @@ class MainAppDrawer extends StatelessWidget {
             ),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF0E382F), Color(0xFF08231D)],
+                colors: [Color(0xFF075B43), Color(0xFF08231D)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -291,7 +291,7 @@ class MainAppDrawer extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       child: Material(
-        color: isSelected ? const Color(0xFF0E382F).withValues(alpha: 0.08) : Colors.transparent,
+        color: isSelected ? const Color(0xFF075B43).withValues(alpha: 0.08) : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
@@ -299,13 +299,13 @@ class MainAppDrawer extends StatelessWidget {
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
           leading: Icon(
             icon,
-            color: isSelected ? const Color(0xFF0E382F) : const Color(0xFF1D5CE5),
+            color: isSelected ? const Color(0xFF075B43) : const Color(0xFF1D5CE5),
             size: 22,
           ),
           title: Text(
             title,
             style: TextStyle(
-              color: isSelected ? const Color(0xFF0E382F) : AppColors.textPrimary,
+              color: isSelected ? const Color(0xFF075B43) : AppColors.textPrimary,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
               fontSize: 13,
             ),

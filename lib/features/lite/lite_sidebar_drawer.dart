@@ -9,6 +9,8 @@ import '../../core/providers/app_state.dart';
 import '../../features/organization/select_organization_screen.dart';
 import '../../shared/components/iris_brand_logo.dart';
 import '../../shared/components/sign_out_dialog.dart';
+import '../../shared/design_system/app_tokens.dart';
+import 'guided_tour/guided_tour_targets.dart';
 import 'lite_modules.dart';
 import 'lite_navigator.dart';
 import 'lite_persona.dart';
@@ -72,6 +74,15 @@ class LiteSidebarBuilder {
           label: 'Overview',
           icon: Icons.dashboard_outlined,
           requiredAnyPermissions: [],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.operations,
+          label: 'Operations',
+          icon: Icons.construction_outlined,
+          requiredAnyPermissions: [
+            AppPermission.executionView,
+            AppPermission.projectView,
+          ],
         ),
         LiteSidebarItem(
           module: LiteModule.notifications,
@@ -152,6 +163,15 @@ class LiteSidebarBuilder {
           ],
         ),
         LiteSidebarItem(
+          module: LiteModule.siteChecks,
+          label: 'Site Checks',
+          icon: Icons.checklist_rtl_outlined,
+          requiredAnyPermissions: [
+            AppPermission.executionView,
+            AppPermission.projectView,
+          ],
+        ),
+        LiteSidebarItem(
           module: LiteModule.headcount,
           label: 'Daily Headcount (14 Trades)',
           icon: Icons.groups_2_outlined,
@@ -219,6 +239,46 @@ class LiteSidebarBuilder {
             AppPermission.financeInvoiceCreate,
           ],
         ),
+        LiteSidebarItem(
+          module: LiteModule.purchaseWeeklyReports,
+          label: 'Purchase Weekly Reports',
+          icon: Icons.receipt_outlined,
+          requiredAnyPermissions: [
+            AppPermission.financeBudgetView,
+            AppPermission.reportView,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.purchaseMonthlyReports,
+          label: 'Purchase Monthly Reports',
+          icon: Icons.calendar_month_outlined,
+          requiredAnyPermissions: [
+            AppPermission.financeBudgetView,
+            AppPermission.reportView,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.storageWeeklyReports,
+          label: 'Storage Weekly Reports',
+          icon: Icons.sd_storage_outlined,
+          requiredAnyPermissions: [
+            AppPermission.executionView,
+            AppPermission.projectView,
+            AppPermission.designView,
+            AppPermission.reportView,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.storageMonthlyReports,
+          label: 'Storage Monthly Reports',
+          icon: Icons.storage_outlined,
+          requiredAnyPermissions: [
+            AppPermission.executionView,
+            AppPermission.projectView,
+            AppPermission.designView,
+            AppPermission.reportView,
+          ],
+        ),
       ],
     ),
     LiteSidebarGroup(
@@ -243,91 +303,25 @@ class LiteSidebarBuilder {
     LiteSidebarGroup(
       id: 'account',
       title: 'Account',
-      icon: Icons.credit_card_outlined,
+      icon: Icons.settings_outlined,
       items: [
         LiteSidebarItem(
           module: LiteModule.settings,
-          label: 'Plan',
-          icon: Icons.credit_card_outlined,
+          label: 'Settings',
+          icon: Icons.settings_outlined,
           requiredAnyPermissions: [],
         ),
       ],
     ),
   ];
 
-  static const List<LiteSidebarItem> _orderedTen = [
-    LiteSidebarItem(
-      module: LiteModule.overview,
-      label: 'Overview',
-      icon: Icons.dashboard_outlined,
-      requiredAnyPermissions: [],
-    ),
-    LiteSidebarItem(
-      module: LiteModule.projects,
-      label: 'Zones',
-      icon: Icons.business_center_outlined,
-      requiredAnyPermissions: [],
-    ),
-    LiteSidebarItem(
-      module: LiteModule.drawings,
-      label: 'Drawings',
-      icon: Icons.architecture_outlined,
-      requiredAnyPermissions: [],
-    ),
-    LiteSidebarItem(
-      module: LiteModule.dailyLogs,
-      label: 'Daily Logs',
-      icon: Icons.event_available_outlined,
-      requiredAnyPermissions: [],
-    ),
-    LiteSidebarItem(
-      module: LiteModule.weeklyReports,
-      label: 'Weekly Reports',
-      icon: Icons.bar_chart_rounded,
-      requiredAnyPermissions: [],
-    ),
-    LiteSidebarItem(
-      module: LiteModule.tradeBills,
-      label: 'Trade Bills',
-      icon: Icons.receipt_long_outlined,
-      requiredAnyPermissions: [],
-    ),
-    LiteSidebarItem(
-      module: LiteModule.calculators,
-      label: 'Tools',
-      icon: Icons.calculate_outlined,
-      requiredAnyPermissions: [],
-    ),
-    LiteSidebarItem(
-      module: LiteModule.learning,
-      label: 'Learning',
-      icon: Icons.menu_book_outlined,
-      requiredAnyPermissions: [],
-    ),
-    LiteSidebarItem(
-      module: LiteModule.team,
-      label: 'Team',
-      icon: Icons.groups_outlined,
-      requiredAnyPermissions: [],
-    ),
-    LiteSidebarItem(
-      module: LiteModule.settings,
-      label: 'Plan',
-      icon: Icons.credit_card_outlined,
-      requiredAnyPermissions: [],
-    ),
-  ];
-
-  /// Returns authorized items in the exact 10-item IRIS Lite sidebar order.
+  /// Flatten authorized catalog groups in catalog order (full discoverability).
+  /// Replaces the former 10-item `_orderedTen` lock (ISSUE-NAV-01).
   static List<LiteSidebarItem> orderedFlatItems(LiteSidebarState state) {
     if (state.status != LiteSidebarStatus.ready) return const [];
-    final authorizedModules = <LiteModule>{
-      for (final g in state.groups)
-        for (final item in g.items) item.module,
-    };
     return [
-      for (final item in _orderedTen)
-        if (authorizedModules.contains(item.module)) item,
+      for (final g in state.groups)
+        for (final item in g.items) item,
     ];
   }
 
@@ -414,15 +408,7 @@ class LiteSidebarDrawer extends StatelessWidget {
   final LiteModule activeModule;
   final bool isPersistent;
 
-  LiteModule get _normalizedActive {
-    if (activeModule == LiteModule.sites) return LiteModule.projects;
-    if (activeModule == LiteModule.dailySummary ||
-        activeModule == LiteModule.headcount ||
-        activeModule == LiteModule.cementRegister) {
-      return LiteModule.dailyLogs;
-    }
-    return activeModule;
-  }
+  LiteModule get _normalizedActive => activeModule;
 
   void _navigateTo(BuildContext context, LiteModule target) {
     final nav = Navigator.of(context);
@@ -452,7 +438,6 @@ class LiteSidebarDrawer extends StatelessWidget {
       error: state.membershipError,
       requireExplicitPermissions: state.isSignedIn,
     );
-    final items = LiteSidebarBuilder.orderedFlatItems(sidebarState);
     final screenWidth = MediaQuery.of(context).size.width;
     final drawerWidth = math.min(screenWidth * 0.82, 320.0);
     final orgName = state.organizationName.trim().isNotEmpty
@@ -464,37 +449,60 @@ class LiteSidebarDrawer extends StatelessWidget {
 
     final content = Column(
       children: [
-        // 2. Compact 2-Line Sidebar Header
+        // Compact branded sidebar header
         Container(
           width: double.infinity,
           padding: EdgeInsets.only(
-            top: MediaQuery.of(context).padding.top + 10,
-            bottom: 10,
+            top: MediaQuery.of(context).padding.top + 12,
+            bottom: 14,
             left: 14,
             right: 14,
           ),
-          decoration: const BoxDecoration(color: AppColors.primary),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.primary,
+                AppColors.primary.withValues(alpha: 0.88),
+              ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const IrisBrandLogo(
-                    size: 24,
-                    isDarkBackground: true,
-                    showSubtitle: false,
-                    isVertical: false,
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                    ),
+                    child: const IrisBrandLogo(
+                      size: 22,
+                      isDarkBackground: true,
+                      showSubtitle: false,
+                      isVertical: false,
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Flexible(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
+                        horizontal: 8,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(5),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         persona.title,
@@ -502,6 +510,7 @@ class LiteSidebarDrawer extends StatelessWidget {
                           color: Colors.white,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -510,14 +519,14 @@ class LiteSidebarDrawer extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
               Text(
                 displayName.isNotEmpty && displayName != orgName
                     ? '$orgName · $displayName'
                     : orgName,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  fontSize: 12,
+                  color: Colors.white.withValues(alpha: 0.94),
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
                 maxLines: 1,
@@ -599,18 +608,49 @@ class LiteSidebarDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            LiteSidebarStatus.ready => ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 4),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                return _SidebarItemTile(
-                  item: item,
-                  selected: item.module == _normalizedActive,
-                  onTap: () => _navigateTo(context, item.module),
-                );
-              },
+            // SingleChildScrollView + Column mounts every authorized module
+            // (and GuidedTour target) even when below the fold.
+            LiteSidebarStatus.ready => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var groupIndex = 0;
+                      groupIndex < sidebarState.groups.length;
+                      groupIndex++)
+                    Padding(
+                      padding: EdgeInsets.only(top: groupIndex == 0 ? 0 : 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+                            child: Text(
+                              sidebarState.groups[groupIndex].title
+                                  .toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                                color:
+                                    AppColors.textMuted.withValues(alpha: 0.9),
+                              ),
+                            ),
+                          ),
+                          for (final item
+                              in sidebarState.groups[groupIndex].items) ...[
+                            _SidebarItemTile(
+                              item: item,
+                              selected: item.module == _normalizedActive,
+                              onTap: () => _navigateTo(context, item.module),
+                            ),
+                            const SizedBox(height: 4),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           },
         ),
@@ -685,6 +725,7 @@ class _SidebarItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
+      key: GuidedTourTargets.drawer(item.module),
       color: selected ? AppColors.primary : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(

@@ -182,7 +182,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> with SingleTickerProv
                                         const SizedBox(height: 8),
                                         for (final d in docs)
                                           ListTile(
-                                            leading: const Icon(Icons.description_outlined, color: Color(0xFF0E382F)),
+                                            leading: const Icon(Icons.description_outlined, color: Color(0xFF075B43)),
                                             title: Text(d.title),
                                             subtitle: Text([
                                               if (d.documentNumber.isNotEmpty) d.documentNumber,

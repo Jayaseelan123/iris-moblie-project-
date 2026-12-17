@@ -203,7 +203,7 @@ class _SitesScreenState extends State<SitesScreen> {
           ])
           ? FloatingActionButton.extended(
               heroTag: 'add_site_fab',
-              backgroundColor: const Color(0xFF0E382F),
+              backgroundColor: const Color(0xFF075B43),
               elevation: 3,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -237,7 +237,7 @@ class _SitesScreenState extends State<SitesScreen> {
       child: Container(
         width: double.infinity,
         decoration: const BoxDecoration(
-          color: Color(0xFF0E382F),
+          color: Color(0xFF075B43),
           image: DecorationImage(
             image: AssetImage('assets/images/sites_hero_bg.jpg'),
             fit: BoxFit.cover,
@@ -246,7 +246,7 @@ class _SitesScreenState extends State<SitesScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: const Color(0xFF0E382F).withValues(alpha: 0.78),
+            color: const Color(0xFF075B43).withValues(alpha: 0.78),
           ),
           child: Row(
             children: [
@@ -328,7 +328,7 @@ class _SitesScreenState extends State<SitesScreen> {
         title: 'Total Tracked Sites',
         value: totalTracked,
         subtext: 'Across all portfolio Zones',
-        color: const Color(0xFF0E382F),
+        color: const Color(0xFF075B43),
         bgTint: const Color(0xFFE6F0ED),
         icon: Icons.domain_rounded,
       ),
@@ -542,7 +542,7 @@ class _SitesScreenState extends State<SitesScreen> {
       child: ChoiceChip(
         label: Text(label),
         selected: isSelected,
-        selectedColor: const Color(0xFF0E382F),
+        selectedColor: const Color(0xFF075B43),
         backgroundColor: const Color(0xFFF1F5F9),
         labelStyle: TextStyle(
           fontSize: 12,
@@ -552,7 +552,7 @@ class _SitesScreenState extends State<SitesScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
           side: BorderSide(
-            color: isSelected ? const Color(0xFF0E382F) : AppColors.border,
+            color: isSelected ? const Color(0xFF075B43) : AppColors.border,
           ),
         ),
         onSelected: (val) {
@@ -772,7 +772,7 @@ class _SitesScreenState extends State<SitesScreen> {
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0E382F),
+                      color: Color(0xFF075B43),
                       decoration: TextDecoration.underline,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -919,7 +919,7 @@ class _SitesScreenState extends State<SitesScreen> {
             width: double.infinity,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0E382F),
+                backgroundColor: const Color(0xFF075B43),
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1005,7 +1005,7 @@ class _SitesScreenState extends State<SitesScreen> {
                 children: [
                   Icon(
                     Icons.add_location_alt_rounded,
-                    color: Color(0xFF0E382F),
+                    color: Color(0xFF075B43),
                     size: 22,
                   ),
                   SizedBox(width: 8),
@@ -1126,7 +1126,7 @@ class _SitesScreenState extends State<SitesScreen> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0E382F),
+                    backgroundColor: const Color(0xFF075B43),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),

@@ -172,8 +172,8 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                         if (state.hasPermission(AppPermission.procurementVendorManage))
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF0E382F),
-                              side: const BorderSide(color: Color(0xFF0E382F)),
+                              foregroundColor: const Color(0xFF075B43),
+                              side: const BorderSide(color: Color(0xFF075B43)),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                             ),
@@ -187,7 +187,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                         if (state.hasPermission(AppPermission.procurementPoCreate))
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0E382F),
+                              backgroundColor: const Color(0xFF075B43),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -216,9 +216,9 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                 ),
                 child: TabBar(
                   controller: _tabController,
-                  indicatorColor: const Color(0xFF0E382F),
+                  indicatorColor: const Color(0xFF075B43),
                   indicatorWeight: 3,
-                  labelColor: const Color(0xFF0E382F),
+                  labelColor: const Color(0xFF075B43),
                   unselectedLabelColor: AppColors.textSecondary,
                   labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   onTap: (_) => setState(() {}),
@@ -347,7 +347,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
-        backgroundColor: const Color(0xFF0E382F),
+        backgroundColor: const Color(0xFF075B43),
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text(
           'Create Purchase Order',
@@ -426,7 +426,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
             const SizedBox(height: 18),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0E382F),
+                backgroundColor: const Color(0xFF075B43),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -627,8 +627,8 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
             const SizedBox(height: 18),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF0E382F),
-                side: const BorderSide(color: Color(0xFF0E382F)),
+                foregroundColor: const Color(0xFF075B43),
+                side: const BorderSide(color: Color(0xFF075B43)),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               ),
@@ -1130,7 +1130,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0E382F),
+                                  color: Color(0xFF075B43),
                                 ),
                               ),
                             ),
@@ -1228,7 +1228,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                                 style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF0E382F),
+                                  color: Color(0xFF075B43),
                                 ),
                               ),
                               Text(
@@ -1236,7 +1236,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF0E382F),
+                                  color: Color(0xFF075B43),
                                 ),
                               ),
                             ],
@@ -1276,7 +1276,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -1380,7 +1380,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                                     ScaffoldMessenger.of(this.context)
                                         .showSnackBar(
                                       SnackBar(
-                                        backgroundColor: const Color(0xFF0E382F),
+                                        backgroundColor: const Color(0xFF075B43),
                                         content: Text(
                                           'Purchase order "$title" ($poNum) saved as draft.',
                                         ),
@@ -1669,7 +1669,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0E382F),
+                          backgroundColor: const Color(0xFF075B43),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -1754,7 +1754,7 @@ class _ProcurementScreenState extends State<ProcurementScreen> with SingleTicker
                                     ScaffoldMessenger.of(this.context)
                                         .showSnackBar(
                                       SnackBar(
-                                        backgroundColor: const Color(0xFF0E382F),
+                                        backgroundColor: const Color(0xFF075B43),
                                         content: Text(
                                           'Vendor "$cleanName" ($vendorCode) registered.',
                                         ),

@@ -7,6 +7,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import 'report_export_service.dart';
@@ -331,6 +332,13 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
+          IrisPageHeader(
+            eyebrow: 'Site Reporting',
+            title: 'Monthly Report',
+            description:
+                'Full calendar-month report with historical comparison · $_monthName',
+          ),
+          const SizedBox(height: 12),
           ReportingSectionCard(
             title: 'A. Calendar Month Selection',
             subtitle:
@@ -538,24 +546,22 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
             runSpacing: 8,
             children: [
               if (_aggregated != null)
-                OutlinedButton.icon(
+                IrisSecondaryButton(
+                  label: 'Preview & Export',
+                  icon: Icons.picture_as_pdf_outlined,
                   onPressed: () => _openPreview(state, perms),
-                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                  label: const Text('Preview & Export'),
                 ),
               if (perms.canCreateOrEdit)
-                OutlinedButton(
+                IrisSecondaryButton(
+                  label: 'Save Draft',
                   onPressed: _saving
                       ? null
                       : () => _saveOrSubmit(submit: false),
-                  child: const Text('Save Draft'),
                 ),
               if (perms.canSubmit)
-                FilledButton(
+                IrisPrimaryButton(
+                  label: _saving ? 'Submitting…' : 'Submit Monthly Report',
                   onPressed: _saving ? null : () => _saveOrSubmit(submit: true),
-                  child: Text(
-                    _saving ? 'Submitting…' : 'Submit Monthly Report',
-                  ),
                 ),
             ],
           ),
@@ -583,11 +589,32 @@ class _MonthlyAggregatedCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Planned ${data.plannedProgressPct.toStringAsFixed(1)}% vs Actual ${data.actualProgressPct.toStringAsFixed(1)}%',
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          IrisStatRow(
+            children: [
+              IrisStatCard(
+                label: 'Planned %',
+                value: data.plannedProgressPct.toStringAsFixed(0),
+                icon: Icons.flag_outlined,
+                background: AppColors.kpiProgressBg,
+                foreground: AppColors.kpiProgress,
+              ),
+              IrisStatCard(
+                label: 'Actual %',
+                value: data.actualProgressPct.toStringAsFixed(0),
+                icon: Icons.trending_up_rounded,
+                background: AppColors.kpiActualBg,
+                foreground: AppColors.kpiActual,
+              ),
+              IrisStatCard(
+                label: 'Open Issues',
+                value: '${data.openIssues}',
+                icon: Icons.warning_amber_outlined,
+                background: AppColors.kpiWorkforceBg,
+                foreground: AppColors.kpiWorkforce,
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
           Text(
             'Completed activities: ${data.completedActivities.length} · Pending: ${data.pendingActivities.length}',
             style: AppTokens.body,

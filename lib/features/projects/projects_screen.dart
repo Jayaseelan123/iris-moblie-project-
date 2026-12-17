@@ -346,7 +346,7 @@ class _projectsScreenState extends State<ProjectsScreen> {
         elevation: 0.5,
         leading: Builder(
           builder: (ctx) => IconButton(
-            icon: const Icon(Icons.menu_rounded, color: Color(0xFF0E382F)),
+            icon: const Icon(Icons.menu_rounded, color: Color(0xFF075B43)),
             onPressed: () => Scaffold.of(ctx).openDrawer(),
           ),
         ),
@@ -373,7 +373,7 @@ class _projectsScreenState extends State<ProjectsScreen> {
             ],
           ),
           IconButton(
-            icon: const Icon(Icons.sync_rounded, color: Color(0xFF0E382F), size: 22),
+            icon: const Icon(Icons.sync_rounded, color: Color(0xFF075B43), size: 22),
             tooltip: 'Synchronize Zones',
             onPressed: () async {
               await state.fetchLiveData(force: true);
@@ -386,7 +386,7 @@ class _projectsScreenState extends State<ProjectsScreen> {
           ),
           if (state.hasPermission(AppPermission.projectCreate))
             IconButton(
-              icon: const Icon(Icons.add_rounded, color: Color(0xFF0E382F), size: 26),
+              icon: const Icon(Icons.add_rounded, color: Color(0xFF075B43), size: 26),
               tooltip: 'Create Zone',
               onPressed: () => _showCreateProjectModal(context),
             ),
@@ -394,7 +394,7 @@ class _projectsScreenState extends State<ProjectsScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () => state.fetchLiveData(force: true),
-        color: const Color(0xFF0E382F),
+        color: const Color(0xFF075B43),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -442,7 +442,7 @@ class _projectsScreenState extends State<ProjectsScreen> {
                     const SizedBox(width: 10),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0E382F),
+                        backgroundColor: const Color(0xFF075B43),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         elevation: 0,
@@ -550,11 +550,11 @@ class _projectsScreenState extends State<ProjectsScreen> {
           ),
         ),
         selected: isSelected,
-        selectedColor: const Color(0xFF0E382F),
+        selectedColor: const Color(0xFF075B43),
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: isSelected ? const Color(0xFF0E382F) : AppColors.border),
+          side: BorderSide(color: isSelected ? const Color(0xFF075B43) : AppColors.border),
         ),
         onSelected: (val) {
           if (val) setState(() => _selectedFilter = key);

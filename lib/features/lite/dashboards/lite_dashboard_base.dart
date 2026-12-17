@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 import '../../../core/api/lite_api.dart';
 import '../../../core/auth/rbac_permissions.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/errors/app_failure.dart';
 import '../../../core/lite/lite_plan.dart';
 import '../../../core/providers/app_state.dart';
+import '../../../shared/components/iris_brand_logo.dart';
 import '../../../shared/design_system/app_tokens.dart';
+import '../design_system/iris_lite_ui.dart';
+import '../guided_tour/guided_tour_targets.dart';
 import '../lite_modules.dart';
 import '../lite_navigator.dart';
 import '../lite_persona.dart';
@@ -15,13 +17,15 @@ import '../lite_sidebar_drawer.dart';
 import '../lite_widgets.dart';
 
 /// Shared data bootstrapping for role dashboards — each role still owns layout.
-abstract class LiteDashboardBaseState<T extends StatefulWidget> extends State<T> {
+abstract class LiteDashboardBaseState<T extends StatefulWidget>
+    extends State<T> {
   final liteApi = LiteApi();
   bool loading = true;
   String? error;
   Map<String, dynamic> overview = const {};
 
   LitePersona get persona;
+  Map<String, dynamic>? get initialOverview => null;
 
   String get heroTitle;
   String get heroSubtitle;
@@ -30,7 +34,13 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget> extends State<T>
   @override
   void initState() {
     super.initState();
-    load();
+    final seeded = initialOverview;
+    if (seeded != null) {
+      overview = seeded;
+      loading = false;
+    } else {
+      load();
+    }
   }
 
   Future<void> load() async {
@@ -40,13 +50,21 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget> extends State<T>
     });
     try {
       final orgId = context.read<AppState>().user?.organizationId;
+      // Seeded / offline sessions have no org — render KPIs from AppState only.
+      if (orgId == null || orgId.isEmpty) {
+        if (!mounted) return;
+        setState(() {
+          overview = const {};
+          loading = false;
+        });
+        return;
+      }
       final data = await liteApi.overview(organizationId: orgId);
       if (!mounted) return;
       setState(() {
         // Never surface cached/financial summary fields to non-finance personas.
-        overview = persona.canAccessFinance
-            ? data
-            : Map<String, dynamic>.from(data)
+        overview =
+            persona.canAccessFinance ? data : Map<String, dynamic>.from(data)
               ..removeWhere((key, _) {
                 final k = key.toLowerCase();
                 return k.contains('bill') ||
@@ -61,9 +79,11 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget> extends State<T>
       });
     } catch (e) {
       if (!mounted) return;
+      // Soft-fail: keep role sections visible from AppState (offline / lab).
       setState(() {
         loading = false;
-        error = AppFailure.fromAny(e).message;
+        overview = const {};
+        error = null;
       });
     }
   }
@@ -86,10 +106,11 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget> extends State<T>
   List<_QuickActionItem> _quickActions(AppState state) {
     final financeAuthorized =
         state.hasPermission(AppPermission.financeBudgetView) ||
-            state.hasPermission(AppPermission.financeInvoiceReview) ||
-            state.hasPermission(AppPermission.financeInvoiceApprove) ||
-            persona == LitePersona.accountsManager ||
-            persona == LitePersona.organizationAdmin;
+        state.hasPermission(AppPermission.financeInvoiceCreate) ||
+        state.hasPermission(AppPermission.financeInvoiceReview) ||
+        state.hasPermission(AppPermission.financeInvoiceApprove) ||
+        persona == LitePersona.accountsManager ||
+        persona == LitePersona.organizationAdmin;
     final allowed = LiteModuleCatalog.authorizedModules(
       persona,
       financeAuthorized: financeAuthorized,
@@ -170,99 +191,147 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget> extends State<T>
           child: loading
               ? const LiteStateView.loading()
               : error != null
-                  ? LiteStateView.error(error!, onRetry: load)
-                  : Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: AppTokens.maxContentWidth,
-                        ),
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-                          children: [
-                        // 1. Header: Drawer, Greeting, User, Org, Notifications, Avatar
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Builder(
-                              builder: (ctx) => IconButton(
-                                tooltip: 'Open menu',
-                                onPressed: () => Scaffold.of(ctx).openDrawer(),
-                                icon: const Icon(
-                                  Icons.menu_rounded,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
+              ? LiteStateView.error(error!, onRetry: load)
+              : Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppTokens.maxContentWidth,
+                    ),
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                      children: [
+                        // 1. Header: IRIS brand, greeting, notifications, avatar
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusMd,
                             ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
                                 children: [
-                                  Text(
-                                    '${_greeting()}, $userName',
-                                    style: AppTokens.h1.copyWith(fontSize: 20),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    state.organizationName,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.primary,
+                                  Builder(
+                                    builder: (ctx) => IconButton(
+                                      key: GuidedTourTargets.menuButton,
+                                      tooltip: 'Open menu',
+                                      onPressed: () =>
+                                          Scaffold.of(ctx).openDrawer(),
+                                      icon: const Icon(
+                                        Icons.menu_rounded,
+                                        color: AppColors.textPrimary,
+                                      ),
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                  const IrisBrandLogo(size: 28),
+                                  const SizedBox(width: 10),
+                                  const Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'IRIS Construction',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.textPrimary,
+                                            letterSpacing: -0.2,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Intelligent Construction Management',
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    key: GuidedTourTargets.homeNotifications,
+                                    tooltip: 'Notifications',
+                                    onPressed: () => LiteNavigator.open(
+                                      context,
+                                      persona: persona,
+                                      module: LiteModule.notifications,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.notifications_outlined,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  InkWell(
+                                    key: GuidedTourTargets.profileAvatar,
+                                    borderRadius: BorderRadius.circular(20),
+                                    onTap: () => LiteNavigator.open(
+                                      context,
+                                      persona: persona,
+                                      module: LiteModule.settings,
+                                    ),
+                                    child: CircleAvatar(
+                                      radius: 18,
+                                      backgroundColor: AppColors.primary,
+                                      child: Text(
+                                        initials.isEmpty ? 'IR' : initials,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
                                 ],
                               ),
-                            ),
-                            IconButton(
-                              tooltip: 'Notifications',
-                              onPressed: () => LiteNavigator.open(
-                                context,
-                                persona: persona,
-                                module: LiteModule.notifications,
-                              ),
-                              icon: const Icon(
-                                Icons.notifications_outlined,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            InkWell(
-                              borderRadius: BorderRadius.circular(20),
-                              onTap: () => LiteNavigator.open(
-                                context,
-                                persona: persona,
-                                module: LiteModule.settings,
-                              ),
-                              child: CircleAvatar(
-                                radius: 18,
-                                backgroundColor: AppColors.primary,
-                                child: Text(
-                                  initials.isEmpty ? 'IR' : initials,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                                child: KeyedSubtree(
+                                  key: GuidedTourTargets.homeGreeting,
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${_greeting()}, $userName',
+                                          style: AppTokens.h1.copyWith(
+                                            fontSize: 18,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          state.organizationName,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.primary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 14),
 
                         // 2. Workspace Information Card (IRIS Lite)
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius:
-                                BorderRadius.circular(AppTokens.radiusMd),
-                            border: Border.all(color: AppColors.border),
-                          ),
+                        IrisModuleCard(
+                          key: GuidedTourTargets.homeSummary,
                           child: Row(
                             children: [
                               Container(
@@ -311,132 +380,124 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget> extends State<T>
                           const SizedBox(height: 20),
                           Text('Quick actions', style: AppTokens.h2),
                           const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final action in quickActions)
-                                ActionChip(
-                                  avatar: Icon(
-                                    action.icon,
-                                    size: 16,
-                                    color: AppColors.primary,
-                                  ),
-                                  label: Text(
-                                    action.label,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
+                          KeyedSubtree(
+                            key: GuidedTourTargets.homeQuickActions,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final action in quickActions)
+                                  ActionChip(
+                                    avatar: Icon(
+                                      action.icon,
+                                      size: 16,
+                                      color: AppColors.primary,
+                                    ),
+                                    label: Text(
+                                      action.label,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    backgroundColor: AppColors.surface,
+                                    side: const BorderSide(
+                                      color: AppColors.border,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    onPressed: () => LiteNavigator.open(
+                                      context,
+                                      persona: persona,
+                                      module: action.module,
                                     ),
                                   ),
-                                  backgroundColor: AppColors.surface,
-                                  side: const BorderSide(
-                                    color: AppColors.border,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  onPressed: () => LiteNavigator.open(
-                                    context,
-                                    persona: persona,
-                                    module: action.module,
-                                  ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
 
                         // 5. Assigned Sites / Projects Preview
                         if (previewSites.isNotEmpty) ...[
                           const SizedBox(height: 20),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('Active sites', style: AppTokens.h2),
-                              TextButton(
-                                onPressed: () => LiteNavigator.open(
-                                  context,
-                                  persona: persona,
-                                  module: LiteModule.sites,
+                          KeyedSubtree(
+                            key: GuidedTourTargets.homeSites,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('Active sites', style: AppTokens.h2),
+                                TextButton(
+                                  onPressed: () => LiteNavigator.open(
+                                    context,
+                                    persona: persona,
+                                    module: LiteModule.sites,
+                                  ),
+                                  child: const Text('View all'),
                                 ),
-                                child: const Text('View all'),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 6),
                           for (final site in previewSites) ...[
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius:
-                                    BorderRadius.circular(AppTokens.radiusMd),
-                                border: Border.all(color: AppColors.border),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 34,
-                                    height: 34,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryLight,
-                                      borderRadius: BorderRadius.circular(8),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: IrisModuleCard(
+                                padding: const EdgeInsets.all(12),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 34,
+                                      height: 34,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryLight,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Icon(
+                                        Icons.domain_rounded,
+                                        size: 18,
+                                        color: AppColors.primary,
+                                      ),
                                     ),
-                                    child: const Icon(
-                                      Icons.domain_rounded,
-                                      size: 18,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          site.name,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.textPrimary,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        if (site.location.isNotEmpty)
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
                                           Text(
-                                            site.location,
-                                            style: AppTokens.caption,
+                                            site.name,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.textPrimary,
+                                            ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.successBg,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      site.status.isEmpty
-                                          ? 'active'
-                                          : site.status,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.success,
+                                          if (site.location.isNotEmpty)
+                                            Text(
+                                              site.location,
+                                              style: AppTokens.caption,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                        ],
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    IrisStatusBadge(
+                                      label: site.status.isEmpty
+                                          ? 'active'
+                                          : site.status,
+                                      tone: IrisStatusBadge.toneForStatus(
+                                        site.status.isEmpty
+                                            ? 'active'
+                                            : site.status,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],

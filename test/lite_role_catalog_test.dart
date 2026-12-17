@@ -27,13 +27,35 @@ void main() {
     }
 
     expect(
+      LiteModuleCatalog.modulesFor(LitePersona.organizationAdmin),
+      contains(LiteModule.operations),
+    );
+    expect(
+      LiteModuleCatalog.modulesFor(LitePersona.projectManager),
+      contains(LiteModule.operations),
+    );
+    expect(
       LiteModuleCatalog.modulesFor(LitePersona.siteEngineer),
       containsAll([
+        LiteModule.projects,
+        LiteModule.sites,
+        LiteModule.siteChecks,
         LiteModule.headcount,
         LiteModule.cementRegister,
         LiteModule.dailySummary,
         LiteModule.drawings,
+        LiteModule.weeklyReports,
       ]),
+    );
+    expect(
+      LiteModuleCatalog.modulesFor(LitePersona.designTeam)
+          .contains(LiteModule.operations),
+      isFalse,
+    );
+    expect(
+      LiteModuleCatalog.modulesFor(LitePersona.siteEngineer)
+          .contains(LiteModule.tradeBills),
+      isFalse,
     );
     expect(LitePersona.siteEngineer.mobileOnly, isTrue);
 

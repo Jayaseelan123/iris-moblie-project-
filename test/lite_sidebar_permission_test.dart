@@ -43,8 +43,9 @@ void main() {
   });
 
   test('sidebar hides unauthorized modules and empty parent groups completely', () {
-    // User only has design.view — Zones & Sites, Site Operations, Finance & Reports
-    // must be completely omitted (no empty parent groups).
+    // User only has design.view — Zones & Sites and financial trade/purchase
+    // must be omitted. Storage (site_operations / storage reports) may remain
+    // because Storage Management accepts design.view.
     const designOnly = RbacContext(
       organizationId: 'org-1',
       organizationRoleId: 'architect_design_engineer',
@@ -60,8 +61,6 @@ void main() {
     final groupIds = result.groups.map((g) => g.id).toList();
     expect(groupIds, contains('design_drawings'));
     expect(groupIds, isNot(contains('Zones_sites')));
-    expect(groupIds, isNot(contains('site_operations')));
-    expect(groupIds, isNot(contains('finance_reports')));
 
     final allModules = [
       for (final g in result.groups)
@@ -69,13 +68,16 @@ void main() {
     ];
     expect(allModules, contains(LiteModule.drawings));
     expect(allModules, isNot(contains(LiteModule.tradeBills)));
+    expect(allModules, isNot(contains(LiteModule.purchaseManagement)));
+    expect(allModules, isNot(contains(LiteModule.projects)));
+    expect(allModules, isNot(contains(LiteModule.team)));
   });
 
   test('Design Team and Site Engineer never see Trade Bills even with finance permission', () {
     const spoofedFinance = RbacContext(
       organizationId: 'org-1',
       explicitPermissions: {
-        AppPermission.ZoneView,
+        AppPermission.projectView,
         AppPermission.designView,
         AppPermission.executionView,
         AppPermission.financeBudgetView,
@@ -104,18 +106,18 @@ void main() {
     const orgA = RbacContext(
       organizationId: 'org-a',
       explicitPermissions: {
-        AppPermission.ZoneView,
+        AppPermission.projectView,
         AppPermission.financeBudgetView,
         AppPermission.financeInvoiceReview,
       },
     );
     const orgB = RbacContext(
       organizationId: 'org-b',
-      explicitPermissions: {AppPermission.ZoneView},
+      explicitPermissions: {AppPermission.projectView},
     );
 
     final resA = LiteSidebarBuilder.build(
-      persona: LitePersona.ZoneManager,
+      persona: LitePersona.projectManager,
       rbac: orgA,
       isLoading: false,
     );
@@ -126,7 +128,7 @@ void main() {
     expect(modsA, contains(LiteModule.tradeBills));
 
     final resB = LiteSidebarBuilder.build(
-      persona: LitePersona.ZoneManager,
+      persona: LitePersona.projectManager,
       rbac: orgB,
       isLoading: false,
     );
@@ -157,11 +159,11 @@ void main() {
     expect(find.text('Sign out'), findsOneWidget);
   });
 
-  test('Organization Admin with partial explicitPermissions still sees all 10 modules', () {
+  test('Organization Admin with partial explicitPermissions still sees full authorized catalog', () {
     const partialAdmin = RbacContext(
       organizationId: 'org-1',
       organizationRoleId: 'organization_admin',
-      explicitPermissions: {AppPermission.ZoneView},
+      explicitPermissions: {AppPermission.projectView},
     );
 
     final state = LiteSidebarBuilder.build(
@@ -171,20 +173,25 @@ void main() {
     );
     expect(state.status, LiteSidebarStatus.ready);
     final items = LiteSidebarBuilder.orderedFlatItems(state);
-    expect(
-      items.map((e) => e.label).toList(),
-      const [
-        'Overview',
-        'Zones',
-        'Drawings',
-        'Daily Logs',
-        'Weekly Reports',
-        'Trade Bills',
-        'Tools',
-        'Learning',
-        'Team',
-        'Plan',
-      ],
-    );
+    final labels = items.map((e) => e.label).toList();
+    // ISSUE-NAV-01: drawer exposes full authorized catalog, not a 10-item lock.
+    expect(labels, containsAll([
+      'Overview',
+      'Operations',
+      'Notifications',
+      'Zones',
+      'Sites',
+      'Team',
+      'Drawings',
+      'Daily Logs',
+      'Weekly Reports',
+      'Trade Bills',
+      'Purchase Management',
+      'Storage Management',
+      'Tools',
+      'Learning',
+      'Settings',
+    ]));
+    expect(labels, isNot(contains('Plan')));
   });
 }
