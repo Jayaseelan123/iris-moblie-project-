@@ -156,12 +156,11 @@ class _LiteTradeBillsScreenState extends State<LiteTradeBillsScreen> {
     }
     if (widget.persona == LitePersona.projectManager) {
       final state = context.read<AppState>();
-      final financeAuthorized =
-          state.hasPermission(AppPermission.financeBudgetView) ||
+      final invoiceAuthorized =
           state.hasPermission(AppPermission.financeInvoiceCreate) ||
           state.hasPermission(AppPermission.financeInvoiceReview) ||
           state.hasPermission(AppPermission.financeInvoiceApprove);
-      if (!financeAuthorized) {
+      if (!invoiceAuthorized) {
         setState(() {
           _loading = false;
           _error = 'Trade Bills are not authorized for this Zone Manager.';

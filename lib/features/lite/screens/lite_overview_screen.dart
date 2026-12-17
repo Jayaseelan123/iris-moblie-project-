@@ -100,17 +100,25 @@ class _LiteOverviewScreenState extends State<LiteOverviewScreen> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    final financeAuthorized =
-        state.hasPermission(AppPermission.financeBudgetView) ||
+    final invoiceAuthorized =
         state.hasPermission(AppPermission.financeInvoiceCreate) ||
         state.hasPermission(AppPermission.financeInvoiceReview) ||
         state.hasPermission(AppPermission.financeInvoiceApprove) ||
         widget.persona == LitePersona.accountsManager ||
         widget.persona == LitePersona.organizationAdmin;
+    final budgetAuthorized =
+        state.hasPermission(AppPermission.financeBudgetView) ||
+        state.hasPermission(AppPermission.procurementRequestCreate) ||
+        state.hasPermission(AppPermission.procurementRequestReview) ||
+        state.hasPermission(AppPermission.procurementPoCreate) ||
+        widget.persona == LitePersona.accountsManager ||
+        widget.persona == LitePersona.organizationAdmin;
     final modules =
         LiteModuleCatalog.authorizedModules(
               widget.persona,
-              financeAuthorized: financeAuthorized,
+              financeAuthorized: invoiceAuthorized || budgetAuthorized,
+              invoiceAuthorized: invoiceAuthorized,
+              budgetAuthorized: budgetAuthorized,
             )
             .where((m) => m != LiteModule.overview && m != LiteModule.settings)
             .toList();

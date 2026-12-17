@@ -169,6 +169,7 @@ class LiteModuleCatalog {
           LiteModule.overview,
           LiteModule.projects,
           LiteModule.sites,
+          LiteModule.team,
           LiteModule.weeklyReports,
           LiteModule.tradeBills,
           LiteModule.purchaseManagement,
@@ -254,16 +255,23 @@ class LiteModuleCatalog {
   static List<LiteModule> authorizedModules(
     LitePersona persona, {
     required bool financeAuthorized,
+    bool? invoiceAuthorized,
+    bool? budgetAuthorized,
   }) {
     final mods = modulesFor(persona);
-    if (persona == LitePersona.projectManager &&
-        moduleBlockedForUnauthorizedFinance(financeAuthorized)) {
-      return [
-        for (final m in mods)
-          if (!m.isFinancial) m,
-      ];
-    }
-    return mods;
+    if (persona != LitePersona.projectManager) return mods;
+    final canTradeBills = invoiceAuthorized ?? financeAuthorized;
+    final canPurchase = budgetAuthorized ?? financeAuthorized;
+    if (canTradeBills && canPurchase) return mods;
+    return [
+      for (final m in mods)
+        if (m == LiteModule.tradeBills)
+          if (canTradeBills) m else ...const []
+        else if (m.isFinancial)
+          if (canPurchase) m else ...const []
+        else
+          m,
+    ];
   }
 
   static bool moduleBlockedForUnauthorizedFinance(bool financeAuthorized) =>

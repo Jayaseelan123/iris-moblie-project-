@@ -99,7 +99,7 @@ void main() {
       expect(find.text('Foundation Layout'), findsOneWidget);
       expect(find.text('Old Ground Plan'), findsNothing);
 
-      await tester.tap(find.widgetWithText(FilterChip, 'All'));
+      await tester.tap(find.widgetWithText(FilterChip, 'All').first);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'ARC-099');
       await tester.pumpAndSettle();

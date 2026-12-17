@@ -222,7 +222,6 @@ class LiteSidebarBuilder {
           label: 'Trade Bills',
           icon: Icons.receipt_long_outlined,
           requiredAnyPermissions: [
-            AppPermission.financeBudgetView,
             AppPermission.financeInvoiceReview,
             AppPermission.financeInvoiceApprove,
             AppPermission.financeInvoiceCreate,
@@ -234,9 +233,9 @@ class LiteSidebarBuilder {
           icon: Icons.shopping_bag_outlined,
           requiredAnyPermissions: [
             AppPermission.financeBudgetView,
-            AppPermission.financeInvoiceReview,
-            AppPermission.financeInvoiceApprove,
-            AppPermission.financeInvoiceCreate,
+            AppPermission.procurementRequestCreate,
+            AppPermission.procurementRequestReview,
+            AppPermission.procurementPoCreate,
           ],
         ),
         LiteSidebarItem(
@@ -245,7 +244,9 @@ class LiteSidebarBuilder {
           icon: Icons.receipt_outlined,
           requiredAnyPermissions: [
             AppPermission.financeBudgetView,
-            AppPermission.reportView,
+            AppPermission.procurementRequestCreate,
+            AppPermission.procurementRequestReview,
+            AppPermission.procurementPoCreate,
           ],
         ),
         LiteSidebarItem(
@@ -254,7 +255,9 @@ class LiteSidebarBuilder {
           icon: Icons.calendar_month_outlined,
           requiredAnyPermissions: [
             AppPermission.financeBudgetView,
-            AppPermission.reportView,
+            AppPermission.procurementRequestCreate,
+            AppPermission.procurementRequestReview,
+            AppPermission.procurementPoCreate,
           ],
         ),
         LiteSidebarItem(
@@ -366,11 +369,34 @@ class LiteSidebarBuilder {
       return required.any(perms.contains);
     }
 
+    final invoiceAuthorized =
+        perms.contains('*') ||
+        perms.contains(AppPermission.financeInvoiceCreate) ||
+        perms.contains(AppPermission.financeInvoiceReview) ||
+        perms.contains(AppPermission.financeInvoiceApprove) ||
+        persona == LitePersona.accountsManager ||
+        persona == LitePersona.organizationAdmin;
+    final budgetAuthorized =
+        perms.contains('*') ||
+        perms.contains(AppPermission.financeBudgetView) ||
+        perms.contains(AppPermission.procurementRequestCreate) ||
+        perms.contains(AppPermission.procurementRequestReview) ||
+        perms.contains(AppPermission.procurementPoCreate) ||
+        persona == LitePersona.accountsManager ||
+        persona == LitePersona.organizationAdmin;
+    final authorizedSet = LiteModuleCatalog.authorizedModules(
+      persona,
+      financeAuthorized: invoiceAuthorized || budgetAuthorized,
+      invoiceAuthorized: invoiceAuthorized,
+      budgetAuthorized: budgetAuthorized,
+    ).toSet();
+
     final authorizedGroups = <LiteSidebarGroup>[];
     for (final group in _catalog) {
       final visibleItems = <LiteSidebarItem>[];
       for (final item in group.items) {
         if (!LiteModuleCatalog.allows(persona, item.module)) continue;
+        if (!authorizedSet.contains(item.module)) continue;
         if (!hasAny(item.requiredAnyPermissions)) continue;
         visibleItems.add(item);
       }
@@ -724,8 +750,9 @@ class _SidebarItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final attachTourKey = ModalRoute.of(context)?.isCurrent ?? true;
     return Material(
-      key: GuidedTourTargets.drawer(item.module),
+      key: attachTourKey ? GuidedTourTargets.drawer(item.module) : null,
       color: selected ? AppColors.primary : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(

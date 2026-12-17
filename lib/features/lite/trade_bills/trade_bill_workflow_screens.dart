@@ -1162,20 +1162,23 @@ class _SiteApprovalDetailScreenState extends State<SiteApprovalDetailScreen> {
                   style: AppTokens.h2,
                 ),
                 for (var i = 0; i < _checks.length; i++)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    value: _checks[i].checked,
-                    title: Text(_checks[i].label),
-                    onChanged: (v) {
-                      setState(() {
-                        _checks[i] = (
-                          key: _checks[i].key,
-                          label: _checks[i].label,
-                          checked: v ?? false,
-                        );
-                      });
-                    },
+                  Material(
+                    type: MaterialType.transparency,
+                    child: CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      value: _checks[i].checked,
+                      title: Text(_checks[i].label),
+                      onChanged: (v) {
+                        setState(() {
+                          _checks[i] = (
+                            key: _checks[i].key,
+                            label: _checks[i].label,
+                            checked: v ?? false,
+                          );
+                        });
+                      },
+                    ),
                   ),
               ],
             ),

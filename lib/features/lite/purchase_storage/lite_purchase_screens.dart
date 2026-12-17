@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/api/lite_api.dart';
+import '../../../core/auth/rbac_permissions.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/offline/lite_offline_store.dart';
@@ -60,12 +61,35 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
   }
 
   Future<void> _load() async {
+    if (!widget.persona.canAccessFinance) {
+      setState(() {
+        _loading = false;
+        _error = 'Purchase Management is not authorized for ${widget.persona.title}.';
+        _all = const [];
+      });
+      return;
+    }
+    final state = context.read<AppState>();
+    if (widget.persona == LitePersona.projectManager) {
+      final budgetAuthorized =
+          state.hasPermission(AppPermission.financeBudgetView) ||
+          state.hasPermission(AppPermission.procurementRequestCreate) ||
+          state.hasPermission(AppPermission.procurementRequestReview) ||
+          state.hasPermission(AppPermission.procurementPoCreate);
+      if (!budgetAuthorized) {
+        setState(() {
+          _loading = false;
+          _error = 'Purchase Management is not authorized for this Zone Manager.';
+          _all = const [];
+        });
+        return;
+      }
+    }
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final state = context.read<AppState>();
       if (state.projects.isEmpty) {
         await state.fetchLiveData(silent: true, liteOnly: true);
       }
@@ -761,12 +785,35 @@ class _LitePurchaseWeeklyReportScreenState
   }
 
   Future<void> _load() async {
+    if (!widget.persona.canAccessFinance) {
+      setState(() {
+        _loading = false;
+        _error = 'Purchase Management is not authorized for ${widget.persona.title}.';
+        _all = const [];
+      });
+      return;
+    }
+    final state = context.read<AppState>();
+    if (widget.persona == LitePersona.projectManager) {
+      final budgetAuthorized =
+          state.hasPermission(AppPermission.financeBudgetView) ||
+          state.hasPermission(AppPermission.procurementRequestCreate) ||
+          state.hasPermission(AppPermission.procurementRequestReview) ||
+          state.hasPermission(AppPermission.procurementPoCreate);
+      if (!budgetAuthorized) {
+        setState(() {
+          _loading = false;
+          _error = 'Purchase Management is not authorized for this Zone Manager.';
+          _all = const [];
+        });
+        return;
+      }
+    }
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final state = context.read<AppState>();
       if (state.projects.isEmpty) {
         await state.fetchLiveData(silent: true, liteOnly: true);
       }
@@ -855,12 +902,35 @@ class _LitePurchaseMonthlyReportScreenState
   }
 
   Future<void> _load() async {
+    if (!widget.persona.canAccessFinance) {
+      setState(() {
+        _loading = false;
+        _error = 'Purchase Management is not authorized for ${widget.persona.title}.';
+        _all = const [];
+      });
+      return;
+    }
+    final state = context.read<AppState>();
+    if (widget.persona == LitePersona.projectManager) {
+      final budgetAuthorized =
+          state.hasPermission(AppPermission.financeBudgetView) ||
+          state.hasPermission(AppPermission.procurementRequestCreate) ||
+          state.hasPermission(AppPermission.procurementRequestReview) ||
+          state.hasPermission(AppPermission.procurementPoCreate);
+      if (!budgetAuthorized) {
+        setState(() {
+          _loading = false;
+          _error = 'Purchase Management is not authorized for this Zone Manager.';
+          _all = const [];
+        });
+        return;
+      }
+    }
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final state = context.read<AppState>();
       if (state.projects.isEmpty) {
         await state.fetchLiveData(silent: true, liteOnly: true);
       }

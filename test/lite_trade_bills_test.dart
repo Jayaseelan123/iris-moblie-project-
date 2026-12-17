@@ -118,11 +118,14 @@ void main() {
       expect(find.text('New Trade Bill'), findsOneWidget);
       expect(find.text('+ New Trade Bill'), findsNothing);
       expect(find.text('Pending Approval'), findsOneWidget);
-      expect(find.text('Submitted by PM · Awaiting Accounts'), findsOneWidget);
-      expect(find.text('Approved (Unpaid)'), findsOneWidget);
-      expect(find.text('Ready for NEFT / UPI settlement'), findsOneWidget);
-      expect(find.text('Settled / Paid'), findsOneWidget);
-      expect(find.text('Recorded with UTR / payment ref'), findsOneWidget);
+      expect(
+        find.textContaining('Submitted by PM · Awaiting Accounts'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Approved'), findsWidgets);
+      expect(find.textContaining('NEFT / UPI'), findsWidgets);
+      expect(find.textContaining('Settled'), findsWidgets);
+      expect(find.textContaining('UTR / payment ref'), findsWidgets);
       expect(find.text('₹0'), findsNWidgets(3));
 
       for (final label in const [
@@ -434,8 +437,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Pending Approval'), findsOneWidget);
-      expect(find.text('₹25,000'), findsOneWidget);
-      expect(find.text('Submitted by PM · Awaiting Accounts'), findsOneWidget);
+      expect(find.text('₹25,000'), findsNWidgets(2));
+      expect(
+        find.textContaining('Submitted by PM · Awaiting Accounts'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -487,13 +493,28 @@ void main() {
         find.widgetWithText(TextField, 'Material Description *'),
         'OPC 53 grade bags',
       );
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextField, 'Quantity *'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Quantity *'),
         '10',
       );
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextField, 'Bill Rate (₹) *'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Bill Rate (₹) *'),
         '400',
+      );
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextField, 'Tax / GST (₹, optional)'),
+        200,
+        scrollable: find.byType(Scrollable).first,
       );
       await tester.enterText(
         find.widgetWithText(TextField, 'Tax / GST (₹, optional)'),

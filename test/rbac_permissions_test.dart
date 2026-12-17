@@ -15,7 +15,7 @@ void main() {
         'organization_owner',
         'organization_admin',
         'promoter_developer',
-        'Zone_manager',
+        'project_manager',
         'architect_design_engineer',
         'civil_site_engineer',
         'site_supervisor',
@@ -97,51 +97,51 @@ void main() {
       );
     });
 
-    test('Zone-scoped role overrides organization role when active', () {
-      const ZoneA = RbacContext(
+    test('Project-scoped role overrides organization role when active', () {
+      const zoneA = RbacContext(
         organizationId: 'org-1',
         organizationRoleId: 'auditor_client',
-        ZoneId: 'proj-a',
-        ZoneRoleId: 'Zone_manager',
+        projectId: 'proj-a',
+        projectRoleId: 'project_manager',
       );
-      expect(ZoneA.can(AppPermission.boqApprove), isTrue);
+      expect(zoneA.can(AppPermission.boqApprove), isTrue);
 
-      const ZoneB = RbacContext(
+      const zoneB = RbacContext(
         organizationId: 'org-1',
         organizationRoleId: 'auditor_client',
-        ZoneId: 'proj-b',
-        ZoneRoleId: null,
+        projectId: 'proj-b',
+        projectRoleId: null,
       );
-      expect(ZoneB.can(AppPermission.boqApprove), isFalse);
+      expect(zoneB.can(AppPermission.boqApprove), isFalse);
     });
 
     test('Explicit backend permissions override role baseline', () {
       const ctx = RbacContext(
         organizationRoleId: 'organization_admin',
-        explicitPermissions: {AppPermission.ZoneView, AppPermission.reportView},
+        explicitPermissions: {AppPermission.projectView, AppPermission.reportView},
       );
-      expect(ctx.can(AppPermission.ZoneView), isTrue);
+      expect(ctx.can(AppPermission.projectView), isTrue);
       expect(ctx.can(AppPermission.financePaymentApprove), isFalse);
     });
 
-    test('MembershipResolver parses permissions and ZoneRoles from auth/me', () {
+    test('MembershipResolver parses permissions and projectRoles from auth/me', () {
       final lookup = MembershipResolver.fromMe({
         'user': {'id': 'u1', 'authUserId': 'auth-1'},
         'organizations': [
           {
             'id': 'org-1',
             'name': 'IRIS Org',
-            'roleId': 'Zone_manager',
+            'roleId': 'project_manager',
             'status': 'active',
-            'permissions': ['Zone.view', 'boq.approve'],
-            'ZoneRoles': {'proj-1': 'finance_manager'},
+            'permissions': ['project.view', 'boq.approve'],
+            'projectRoles': {'proj-1': 'finance_manager'},
           },
         ],
       }, 'auth-1');
 
       expect(lookup, isNotNull);
-      expect(lookup!.memberships.single.permissions, ['Zone.view', 'boq.approve']);
-      expect(lookup.memberships.single.ZoneRoles, {'proj-1': 'finance_manager'});
+      expect(lookup!.memberships.single.permissions, ['project.view', 'boq.approve']);
+      expect(lookup.memberships.single.projectRoles, {'proj-1': 'finance_manager'});
     });
 
     testWidgets('PermissionGate renders child only when permission is granted', (tester) async {

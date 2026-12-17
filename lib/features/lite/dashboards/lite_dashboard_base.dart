@@ -49,7 +49,19 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget>
       error = null;
     });
     try {
-      final orgId = context.read<AppState>().user?.organizationId;
+      final appState = context.read<AppState>();
+      final orgId = appState.user?.organizationId;
+      final pmHasFinance =
+          appState.hasPermission(AppPermission.financeInvoiceCreate) ||
+          appState.hasPermission(AppPermission.financeInvoiceReview) ||
+          appState.hasPermission(AppPermission.financeInvoiceApprove) ||
+          appState.hasPermission(AppPermission.financeBudgetView) ||
+          appState.hasPermission(AppPermission.procurementRequestCreate) ||
+          appState.hasPermission(AppPermission.procurementRequestReview) ||
+          appState.hasPermission(AppPermission.procurementPoCreate);
+      final canSeeFinanceData = persona == LitePersona.projectManager
+          ? pmHasFinance
+          : persona.canAccessFinance;
       // Seeded / offline sessions have no org — render KPIs from AppState only.
       if (orgId == null || orgId.isEmpty) {
         if (!mounted) return;
@@ -63,9 +75,10 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget>
       if (!mounted) return;
       setState(() {
         // Never surface cached/financial summary fields to non-finance personas.
-        overview =
-            persona.canAccessFinance ? data : Map<String, dynamic>.from(data)
-              ..removeWhere((key, _) {
+        overview = canSeeFinanceData
+            ? data
+            : Map<String, dynamic>.from(data)
+          ..removeWhere((key, _) {
                 final k = key.toLowerCase();
                 return k.contains('bill') ||
                     k.contains('finance') ||
@@ -104,16 +117,24 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget>
   }
 
   List<_QuickActionItem> _quickActions(AppState state) {
-    final financeAuthorized =
-        state.hasPermission(AppPermission.financeBudgetView) ||
+    final invoiceAuthorized =
         state.hasPermission(AppPermission.financeInvoiceCreate) ||
         state.hasPermission(AppPermission.financeInvoiceReview) ||
         state.hasPermission(AppPermission.financeInvoiceApprove) ||
         persona == LitePersona.accountsManager ||
         persona == LitePersona.organizationAdmin;
+    final budgetAuthorized =
+        state.hasPermission(AppPermission.financeBudgetView) ||
+        state.hasPermission(AppPermission.procurementRequestCreate) ||
+        state.hasPermission(AppPermission.procurementRequestReview) ||
+        state.hasPermission(AppPermission.procurementPoCreate) ||
+        persona == LitePersona.accountsManager ||
+        persona == LitePersona.organizationAdmin;
     final allowed = LiteModuleCatalog.authorizedModules(
       persona,
-      financeAuthorized: financeAuthorized,
+      financeAuthorized: invoiceAuthorized || budgetAuthorized,
+      invoiceAuthorized: invoiceAuthorized,
+      budgetAuthorized: budgetAuthorized,
     ).toSet();
 
     final candidates = <_QuickActionItem>[

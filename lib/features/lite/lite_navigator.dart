@@ -39,16 +39,24 @@ class LiteNavigator {
     bool replace = false,
   }) {
     final state = context.read<AppState>();
-    final financeAuthorized =
-        state.hasPermission(AppPermission.financeBudgetView) ||
+    final invoiceAuthorized =
         state.hasPermission(AppPermission.financeInvoiceCreate) ||
         state.hasPermission(AppPermission.financeInvoiceReview) ||
         state.hasPermission(AppPermission.financeInvoiceApprove) ||
         persona == LitePersona.accountsManager ||
         persona == LitePersona.organizationAdmin;
+    final budgetAuthorized =
+        state.hasPermission(AppPermission.financeBudgetView) ||
+        state.hasPermission(AppPermission.procurementRequestCreate) ||
+        state.hasPermission(AppPermission.procurementRequestReview) ||
+        state.hasPermission(AppPermission.procurementPoCreate) ||
+        persona == LitePersona.accountsManager ||
+        persona == LitePersona.organizationAdmin;
     final allowed = LiteModuleCatalog.authorizedModules(
       persona,
-      financeAuthorized: financeAuthorized,
+      financeAuthorized: invoiceAuthorized || budgetAuthorized,
+      invoiceAuthorized: invoiceAuthorized,
+      budgetAuthorized: budgetAuthorized,
     ).contains(module);
     if (!allowed || !LiteModuleCatalog.allows(persona, module)) {
       IrisMessenger.info(context, IrisMessages.moduleUnavailable);

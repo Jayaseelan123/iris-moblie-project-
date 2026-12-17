@@ -1,0 +1,9 @@
+# IRIS Lite — Verified Screen Inventory (Web & Flutter)
+
+## 1. Web `apps/web/app/**/page.tsx` (38 Routes — SOURCE VERIFIED)
+- **Auth / Gates (10):** `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/create-team`, `/invitations/accept`, `/pending-approval`, `/suspended`, `/mobile-only`.
+- **Tenant & Platform Routes (28):** `/dashboard`, `/operations`, `/projects`, `/projects/[projectId]`, `/projects/[projectId]/takeoff`, `/projects/[projectId]/specifications`, `/projects/[projectId]/boq`, `/projects/[projectId]/estimates`, `/projects/[projectId]/budget`, `/projects/[projectId]/variance`, `/sites`, `/sites/[siteId]`, `/team`, `/approvals`, `/procurement`, `/workforce`, `/finance/invoices`, `/finance/bills`, `/finance/payments`, `/finance/claims`, `/finance/petty-cash`, `/plan`, `/plan/invoices/[invoiceId]`, `/billing`, `/settings/audit-logs`, `/subcontractor`, `/admin`, `/platform`.
+
+## 2. Flutter `LiteNavigator` (`lib/features/lite/lite_navigator.dart`) (22 `LiteModule` + Nested)
+- **Module Targets:** `LiteOverviewScreen`, `LiteProjectsSitesScreen` / `ProjectsScreen` / `SitesScreen`, `LiteTeamRolesScreen` / `UsersScreen`, `LiteDrawingsScreen`, `LiteDailyLogScreen`, `LiteWeeklyReportsScreen`, `LiteTradeBillsScreen`, `LiteHeadcountScreen`, `LiteCementScreen`, `CivilSiteChecksHubScreen`, `LiteLearningScreen`, `LiteCalculatorsScreen`, `LiteNotificationsScreen`, `LitePlanBillingScreen` / `ProfileScreen`, `LitePurchaseScreen`, `LiteStorageScreen`, `LitePurchaseWeeklyReportScreen`, `LitePurchaseMonthlyReportScreen`, `LiteStorageWeeklyReportScreen`, `LiteStorageMonthlyReportScreen`.
+- **Nested Screens:** `ManualCheckScreen`, `DrawingViewerScreen`, `SitePhotoVerificationScreen`, `WeeklyReportWizardScreen`, `NewTradeBillWithEvidenceScreen`, `SiteApprovalDetailScreen`, `ProjectPlanUpgradeScreen`, `ConstructionLearningScreen`.

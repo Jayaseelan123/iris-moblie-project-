@@ -258,7 +258,13 @@ class _LoginScreenState extends State<LoginScreen> {
             MaterialPageRoute(builder: (_) => widget.returnTo!),
           );
         } else {
-          context.go(AppRoutes.dashboard);
+          String? from;
+          try {
+            from = GoRouterState.of(context).uri.queryParameters['from'];
+          } catch (_) {
+            from = null;
+          }
+          context.go(AppRoutes.sanitizeRedirectTarget(from));
         }
         return;
       }
