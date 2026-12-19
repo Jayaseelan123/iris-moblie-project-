@@ -87,18 +87,17 @@ void main() {
       final sidebarFinder = find.byType(LiteSidebarDrawer);
       for (final label in const [
         'Overview',
-        'Operations',
-        'Notifications',
-        'Zones',
-        'Sites',
+        'Projects',
         'Drawings',
         'Daily Logs',
         'Weekly Reports',
+        'Procurement',
+        'Store',
         'Trade Bills',
         'Tools',
         'Learning',
         'Team',
-        'Settings',
+        'Plan',
       ]) {
         expect(
           find.descendant(

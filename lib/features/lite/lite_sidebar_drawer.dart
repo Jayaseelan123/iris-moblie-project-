@@ -63,6 +63,115 @@ class LiteSidebarState {
 class LiteSidebarBuilder {
   LiteSidebarBuilder._();
 
+  /// Single-level main modules for Organisation Admin only (no nested subtopics).
+  static const List<LiteSidebarGroup> _orgAdminCatalog = [
+    LiteSidebarGroup(
+      id: 'org_admin_main',
+      title: '',
+      icon: Icons.dashboard_outlined,
+      items: [
+        LiteSidebarItem(
+          module: LiteModule.overview,
+          label: 'Overview',
+          icon: Icons.dashboard_outlined,
+          requiredAnyPermissions: [],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.projects,
+          label: 'Projects',
+          icon: Icons.business_center_outlined,
+          requiredAnyPermissions: [AppPermission.projectView],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.drawings,
+          label: 'Drawings',
+          icon: Icons.architecture_outlined,
+          requiredAnyPermissions: [
+            AppPermission.designView,
+            AppPermission.projectView,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.dailyLogs,
+          label: 'Daily Logs',
+          icon: Icons.event_available_outlined,
+          requiredAnyPermissions: [
+            AppPermission.executionView,
+            AppPermission.executionDailyReportCreate,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.weeklyReports,
+          label: 'Weekly Reports',
+          icon: Icons.bar_chart_rounded,
+          requiredAnyPermissions: [
+            AppPermission.reportView,
+            AppPermission.executionView,
+            AppPermission.financeBudgetView,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.purchaseManagement,
+          label: 'Procurement',
+          icon: Icons.shopping_bag_outlined,
+          requiredAnyPermissions: [
+            AppPermission.financeBudgetView,
+            AppPermission.procurementRequestCreate,
+            AppPermission.procurementRequestReview,
+            AppPermission.procurementPoCreate,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.storageManagement,
+          label: 'Store',
+          icon: Icons.cloud_outlined,
+          requiredAnyPermissions: [
+            AppPermission.executionView,
+            AppPermission.projectView,
+            AppPermission.designView,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.tradeBills,
+          label: 'Trade Bills',
+          icon: Icons.receipt_long_outlined,
+          requiredAnyPermissions: [
+            AppPermission.financeInvoiceReview,
+            AppPermission.financeInvoiceApprove,
+            AppPermission.financeInvoiceCreate,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.calculators,
+          label: 'Tools',
+          icon: Icons.calculate_outlined,
+          requiredAnyPermissions: [],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.learning,
+          label: 'Learning',
+          icon: Icons.menu_book_outlined,
+          requiredAnyPermissions: [],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.team,
+          label: 'Team',
+          icon: Icons.groups_outlined,
+          requiredAnyPermissions: [
+            AppPermission.membershipView,
+            AppPermission.organizationMemberManage,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.settings,
+          label: 'Plan',
+          icon: Icons.workspace_premium_outlined,
+          requiredAnyPermissions: [],
+        ),
+      ],
+    ),
+  ];
+
   static const List<LiteSidebarGroup> _catalog = [
     LiteSidebarGroup(
       id: 'workspace',
@@ -74,15 +183,6 @@ class LiteSidebarBuilder {
           label: 'Overview',
           icon: Icons.dashboard_outlined,
           requiredAnyPermissions: [],
-        ),
-        LiteSidebarItem(
-          module: LiteModule.operations,
-          label: 'Operations',
-          icon: Icons.construction_outlined,
-          requiredAnyPermissions: [
-            AppPermission.executionView,
-            AppPermission.projectView,
-          ],
         ),
         LiteSidebarItem(
           module: LiteModule.notifications,
@@ -238,50 +338,6 @@ class LiteSidebarBuilder {
             AppPermission.procurementPoCreate,
           ],
         ),
-        LiteSidebarItem(
-          module: LiteModule.purchaseWeeklyReports,
-          label: 'Purchase Weekly Reports',
-          icon: Icons.receipt_outlined,
-          requiredAnyPermissions: [
-            AppPermission.financeBudgetView,
-            AppPermission.procurementRequestCreate,
-            AppPermission.procurementRequestReview,
-            AppPermission.procurementPoCreate,
-          ],
-        ),
-        LiteSidebarItem(
-          module: LiteModule.purchaseMonthlyReports,
-          label: 'Purchase Monthly Reports',
-          icon: Icons.calendar_month_outlined,
-          requiredAnyPermissions: [
-            AppPermission.financeBudgetView,
-            AppPermission.procurementRequestCreate,
-            AppPermission.procurementRequestReview,
-            AppPermission.procurementPoCreate,
-          ],
-        ),
-        LiteSidebarItem(
-          module: LiteModule.storageWeeklyReports,
-          label: 'Storage Weekly Reports',
-          icon: Icons.sd_storage_outlined,
-          requiredAnyPermissions: [
-            AppPermission.executionView,
-            AppPermission.projectView,
-            AppPermission.designView,
-            AppPermission.reportView,
-          ],
-        ),
-        LiteSidebarItem(
-          module: LiteModule.storageMonthlyReports,
-          label: 'Storage Monthly Reports',
-          icon: Icons.storage_outlined,
-          requiredAnyPermissions: [
-            AppPermission.executionView,
-            AppPermission.projectView,
-            AppPermission.designView,
-            AppPermission.reportView,
-          ],
-        ),
       ],
     ),
     LiteSidebarGroup(
@@ -391,8 +447,11 @@ class LiteSidebarBuilder {
       budgetAuthorized: budgetAuthorized,
     ).toSet();
 
+    final catalog = persona == LitePersona.organizationAdmin
+        ? _orgAdminCatalog
+        : _catalog;
     final authorizedGroups = <LiteSidebarGroup>[];
-    for (final group in _catalog) {
+    for (final group in catalog) {
       final visibleItems = <LiteSidebarItem>[];
       for (final item in group.items) {
         if (!LiteModuleCatalog.allows(persona, item.module)) continue;
@@ -649,25 +708,32 @@ class LiteSidebarDrawer extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
-                            child: Text(
-                              sidebarState.groups[groupIndex].title
-                                  .toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.6,
-                                color:
-                                    AppColors.textMuted.withValues(alpha: 0.9),
+                          if (sidebarState.groups[groupIndex].title
+                              .trim()
+                              .isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+                              child: Text(
+                                sidebarState.groups[groupIndex].title
+                                    .toUpperCase(),
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.6,
+                                  color: AppColors.textMuted.withValues(
+                                    alpha: 0.9,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
                           for (final item
                               in sidebarState.groups[groupIndex].items) ...[
                             _SidebarItemTile(
                               item: item,
                               selected: item.module == _normalizedActive,
+                              attachTourKey:
+                                  _normalizedActive == LiteModule.overview &&
+                                  TickerMode.valuesOf(context).enabled,
                               onTap: () => _navigateTo(context, item.module),
                             ),
                             const SizedBox(height: 4),
@@ -741,16 +807,17 @@ class _SidebarItemTile extends StatelessWidget {
   const _SidebarItemTile({
     required this.item,
     required this.selected,
+    required this.attachTourKey,
     required this.onTap,
   });
 
   final LiteSidebarItem item;
   final bool selected;
+  final bool attachTourKey;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final attachTourKey = ModalRoute.of(context)?.isCurrent ?? true;
     return Material(
       key: attachTourKey ? GuidedTourTargets.drawer(item.module) : null,
       color: selected ? AppColors.primary : Colors.transparent,

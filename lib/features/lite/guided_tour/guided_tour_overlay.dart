@@ -146,7 +146,10 @@ class _TooltipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const cardWidth = 320.0;
+    final effectiveWidth = math.min(
+      320.0,
+      math.max(160.0, screenSize.width - 24),
+    );
     final progress = totalSteps == 0 ? 0.0 : (stepIndex + 1) / totalSteps;
 
     double top;
@@ -159,18 +162,20 @@ class _TooltipCard extends StatelessWidget {
           ? below
           : math.max(safePadding.top + 12, above);
     }
-    top = top.clamp(
-      safePadding.top + 8,
+    final minTop = safePadding.top + 8;
+    final maxTop = math.max(
+      minTop,
       screenSize.height - safePadding.bottom - 220,
     );
+    top = top.clamp(minTop, maxTop);
 
-    final left = ((screenSize.width - cardWidth) / 2)
-        .clamp(12.0, screenSize.width - cardWidth - 12);
+    final maxLeft = math.max(12.0, screenSize.width - effectiveWidth - 12);
+    final left = ((screenSize.width - effectiveWidth) / 2).clamp(12.0, maxLeft);
 
     return Positioned(
       left: left,
       top: top,
-      width: cardWidth,
+      width: effectiveWidth,
       child: Material(
         elevation: 8,
         borderRadius: BorderRadius.circular(16),

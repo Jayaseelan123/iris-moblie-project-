@@ -6,6 +6,7 @@ import '../../../core/api/lite_api.dart';
 import '../../../core/auth/rbac_permissions.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/errors/app_failure.dart';
+import '../../../core/models/models.dart';
 import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../shared/design_system/app_tokens.dart';
@@ -26,10 +27,12 @@ class LitePurchaseScreen extends StatefulWidget {
     super.key,
     required this.persona,
     @visibleForTesting this.service,
+    @visibleForTesting this.api,
   });
 
   final LitePersona persona;
   final LitePurchaseStorageService? service;
+  final LiteApi? api;
 
   @override
   State<LitePurchaseScreen> createState() => _LitePurchaseScreenState();
@@ -38,10 +41,10 @@ class LitePurchaseScreen extends StatefulWidget {
 class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
   late final LitePurchaseStorageService _service =
       widget.service ?? LitePurchaseStorageService();
+  late final LiteApi _api = widget.api ?? LiteApi();
   final _searchCtrl = TextEditingController();
 
   bool _loading = true;
-  bool _busy = false;
   String? _error;
   bool _poDisabled = false;
   List<LitePurchaseRecord> _all = const [];
@@ -120,187 +123,14 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
       return;
     }
 
-    var selectedProjectId = projects.first.id;
-    var selectedCategory = 'materials';
-    final partyCtrl = TextEditingController();
-    final titleCtrl = TextEditingController();
-    final amountCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
-    final dateCtrl = TextEditingController(
-      text: DateTime.now().toIso8601String().split('T').first,
-    );
-    String? formError;
-
     final created = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) => AlertDialog(
-          title: const Text('New Purchase / Trade Bill'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: selectedProjectId,
-                  decoration: const InputDecoration(labelText: 'Zone *'),
-                  items: projects
-                      .map(
-                        (p) => DropdownMenuItem(
-                          value: p.id,
-                          child: Text(p.name, overflow: TextOverflow.ellipsis),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setModal(() => selectedProjectId = v);
-                  },
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: partyCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Vendor / Party Name *',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: titleCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Material / Purchase Title *',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: selectedCategory,
-                  decoration: const InputDecoration(labelText: 'Category *'),
-                  items:
-                      const [
-                            'materials',
-                            'masonry',
-                            'steel',
-                            'shuttering',
-                            'electrical',
-                            'plumbing',
-                          ]
-                          .map(
-                            (c) => DropdownMenuItem(
-                              value: c,
-                              child: Text(c.toUpperCase()),
-                            ),
-                          )
-                          .toList(),
-                  onChanged: (v) {
-                    if (v != null) setModal(() => selectedCategory = v);
-                  },
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: amountCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: const InputDecoration(labelText: 'Amount (₹) *'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: dateCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Purchase Date (YYYY-MM-DD) *',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: descCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Material Description *',
-                  ),
-                ),
-                if (formError != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    formError!,
-                    style: const TextStyle(
-                      color: AppColors.danger,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () async {
-                final party = partyCtrl.text.trim();
-                final title = titleCtrl.text.trim();
-                final desc = descCtrl.text.trim();
-                final amt = double.tryParse(amountCtrl.text.trim());
-                final dateStr = dateCtrl.text.trim();
-                if (party.isEmpty) {
-                  setModal(
-                    () => formError = 'Vendor / Party name is required.',
-                  );
-                  return;
-                }
-                if (title.isEmpty) {
-                  setModal(
-                    () => formError = 'Material / Purchase title is required.',
-                  );
-                  return;
-                }
-                if (amt == null || amt <= 0) {
-                  setModal(() => formError = 'Amount must be greater than 0.');
-                  return;
-                }
-                if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(dateStr) ||
-                    DateTime.tryParse(dateStr) == null) {
-                  setModal(() => formError = 'Date must be valid YYYY-MM-DD.');
-                  return;
-                }
-                if (desc.isEmpty) {
-                  setModal(() => formError = 'Description is required.');
-                  return;
-                }
-                setState(() => _busy = true);
-                try {
-                  final eventId = LiteOfflineStore.instance.newClientEventId();
-                  await LiteApi().createTradeBill(selectedProjectId, {
-                    'partyName': party,
-                    'title': title,
-                    'amount': amt,
-                    'baseAmount': amt,
-                    'tradeCategory': selectedCategory,
-                    'description': desc,
-                    'billDate': dateStr,
-                    'status': 'draft',
-                  }, clientEventId: eventId);
-                  if (ctx.mounted) Navigator.of(ctx).pop(true);
-                } catch (e) {
-                  setModal(() => formError = AppFailure.fromAny(e).userMessage);
-                } finally {
-                  if (mounted) setState(() => _busy = false);
-                }
-              },
-              child: const Text('Save Draft'),
-            ),
-          ],
-        ),
+      builder: (_) => _CreatePurchaseBillDialog(
+        projects: projects,
+        api: _api,
       ),
     );
-    partyCtrl.dispose();
-    titleCtrl.dispose();
-    amountCtrl.dispose();
-    descCtrl.dispose();
-    dateCtrl.dispose();
-    if (created == true) {
+    if (created == true && mounted) {
       await _load();
     }
   }
@@ -342,7 +172,7 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
       title: 'Purchase Management',
       onRefresh: _load,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _busy ? null : _openCreateDialog,
+        onPressed: _loading ? null : _openCreateDialog,
         icon: const Icon(Icons.add_rounded),
         label: const Text('New Purchase'),
       ),
@@ -594,34 +424,11 @@ class _LitePurchaseDetailScreenState extends State<LitePurchaseDetailScreen> {
   Future<void> _transition(String action) async {
     String? utr;
     if (action == 'paid') {
-      final utrCtrl = TextEditingController();
       utr = await showDialog<String>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Record Settlement'),
-          content: TextField(
-            controller: utrCtrl,
-            decoration: const InputDecoration(
-              labelText: 'UTR / Payment Reference *',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (utrCtrl.text.trim().isEmpty) return;
-                Navigator.pop(ctx, utrCtrl.text.trim());
-              },
-              child: const Text('Confirm'),
-            ),
-          ],
-        ),
+        builder: (_) => const _SettlementReferenceDialog(),
       );
-      utrCtrl.dispose();
-      if (utr == null || utr.isEmpty) return;
+      if (utr == null || utr.isEmpty || !mounted) return;
     }
 
     setState(() {
@@ -640,7 +447,7 @@ class _LitePurchaseDetailScreenState extends State<LitePurchaseDetailScreen> {
         await LiteApi().decideTradeBill(
           widget.record.projectId,
           widget.record.id,
-          decision: action,
+          decision: action == 'approved' ? 'approve' : 'reject',
           clientEventId: eventId,
         );
       } else {
@@ -1250,6 +1057,276 @@ class _DetailRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+const List<({String id, String label})> _kPurchaseTradeCategories = [
+  (id: 'procurement', label: 'Procurement / Materials'),
+  (id: 'shuttering', label: 'Shuttering / Formwork'),
+  (id: 'ceiling_plastering', label: 'Ceiling Plastering'),
+  (id: 'wall_plastering', label: 'Wall Plastering'),
+  (id: 'waterproofing', label: 'Waterproofing'),
+  (id: 'tile_laying', label: 'Tile Laying'),
+];
+
+class _CreatePurchaseBillDialog extends StatefulWidget {
+  const _CreatePurchaseBillDialog({
+    required this.projects,
+    required this.api,
+  });
+
+  final List<Project> projects;
+  final LiteApi api;
+
+  @override
+  State<_CreatePurchaseBillDialog> createState() =>
+      _CreatePurchaseBillDialogState();
+}
+
+class _CreatePurchaseBillDialogState extends State<_CreatePurchaseBillDialog> {
+  late String _selectedProjectId = widget.projects.first.id;
+  String _selectedCategory = _kPurchaseTradeCategories.first.id;
+  final _partyCtrl = TextEditingController();
+  final _titleCtrl = TextEditingController();
+  final _amountCtrl = TextEditingController();
+  final _descCtrl = TextEditingController();
+  late final _dateCtrl = TextEditingController(
+    text: DateTime.now().toIso8601String().split('T').first,
+  );
+  String? _formError;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _partyCtrl.dispose();
+    _titleCtrl.dispose();
+    _amountCtrl.dispose();
+    _descCtrl.dispose();
+    _dateCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final party = _partyCtrl.text.trim();
+    final title = _titleCtrl.text.trim();
+    final desc = _descCtrl.text.trim();
+    final amt = double.tryParse(_amountCtrl.text.trim());
+    final dateStr = _dateCtrl.text.trim();
+    final allowedCategories = {
+      for (final c in _kPurchaseTradeCategories) c.id,
+    };
+
+    if (party.isEmpty) {
+      setState(() => _formError = 'Vendor / Party name is required.');
+      return;
+    }
+    if (title.isEmpty) {
+      setState(() => _formError = 'Material / Purchase title is required.');
+      return;
+    }
+    if (!allowedCategories.contains(_selectedCategory)) {
+      setState(() => _formError = 'Select a valid trade category.');
+      return;
+    }
+    if (amt == null || amt <= 0) {
+      setState(() => _formError = 'Amount must be greater than 0.');
+      return;
+    }
+    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(dateStr) ||
+        DateTime.tryParse(dateStr) == null) {
+      setState(() => _formError = 'Date must be valid YYYY-MM-DD.');
+      return;
+    }
+    if (desc.isEmpty) {
+      setState(() => _formError = 'Description is required.');
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _formError = null;
+    });
+    try {
+      final eventId = LiteOfflineStore.instance.newClientEventId();
+      await widget.api.createTradeBill(_selectedProjectId, {
+        'partyName': party,
+        'title': title,
+        'amount': amt,
+        'baseAmount': amt,
+        'tradeCategory': _selectedCategory,
+        'description': desc,
+        'billDate': dateStr,
+        'status': 'draft',
+      }, clientEventId: eventId);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _formError = AppFailure.fromAny(e).userMessage;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('New Purchase / Trade Bill'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _selectedProjectId,
+              decoration: const InputDecoration(labelText: 'Zone *'),
+              items: widget.projects
+                  .map(
+                    (p) => DropdownMenuItem(
+                      value: p.id,
+                      child: Text(p.name, overflow: TextOverflow.ellipsis),
+                    ),
+                  )
+                  .toList(),
+              onChanged: _submitting
+                  ? null
+                  : (v) {
+                      if (v != null) setState(() => _selectedProjectId = v);
+                    },
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _partyCtrl,
+              enabled: !_submitting,
+              decoration: const InputDecoration(
+                labelText: 'Vendor / Party Name *',
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _titleCtrl,
+              enabled: !_submitting,
+              decoration: const InputDecoration(
+                labelText: 'Material / Purchase Title *',
+              ),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _selectedCategory,
+              decoration: const InputDecoration(labelText: 'Category *'),
+              items: _kPurchaseTradeCategories
+                  .map(
+                    (c) => DropdownMenuItem(
+                      value: c.id,
+                      child: Text(c.label),
+                    ),
+                  )
+                  .toList(),
+              onChanged: _submitting
+                  ? null
+                  : (v) {
+                      if (v != null) setState(() => _selectedCategory = v);
+                    },
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _amountCtrl,
+              enabled: !_submitting,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(labelText: 'Amount (₹) *'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _dateCtrl,
+              enabled: !_submitting,
+              decoration: const InputDecoration(
+                labelText: 'Purchase Date (YYYY-MM-DD) *',
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _descCtrl,
+              enabled: !_submitting,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Material Description *',
+              ),
+            ),
+            if (_formError != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _formError!,
+                style: const TextStyle(
+                  color: AppColors.danger,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _submitting ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submitting ? null : _submit,
+          child: Text(_submitting ? 'Saving…' : 'Save Draft'),
+        ),
+      ],
+    );
+  }
+}
+
+class _SettlementReferenceDialog extends StatefulWidget {
+  const _SettlementReferenceDialog();
+
+  @override
+  State<_SettlementReferenceDialog> createState() =>
+      _SettlementReferenceDialogState();
+}
+
+class _SettlementReferenceDialogState
+    extends State<_SettlementReferenceDialog> {
+  final _utrCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _utrCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Record Settlement'),
+      content: TextField(
+        controller: _utrCtrl,
+        decoration: const InputDecoration(
+          labelText: 'UTR / Payment Reference *',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_utrCtrl.text.trim().isEmpty) return;
+            Navigator.pop(context, _utrCtrl.text.trim());
+          },
+          child: const Text('Confirm'),
+        ),
+      ],
     );
   }
 }

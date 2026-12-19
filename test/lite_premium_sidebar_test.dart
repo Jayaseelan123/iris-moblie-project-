@@ -52,20 +52,17 @@ void main() {
       // Core + previously hidden modules must be discoverable (ISSUE-NAV-01).
       const expectedLabels = [
         'Overview',
-        'Operations',
-        'Notifications',
-        'Zones',
-        'Sites',
-        'Team',
+        'Projects',
         'Drawings',
         'Daily Logs',
         'Weekly Reports',
+        'Procurement',
+        'Store',
         'Trade Bills',
-        'Purchase Management',
-        'Storage Management',
         'Tools',
         'Learning',
-        'Settings',
+        'Team',
+        'Plan',
       ];
       for (final label in expectedLabels) {
         expect(
@@ -75,7 +72,7 @@ void main() {
         );
       }
 
-      // 2. Sites highlights its own drawer item (no longer remapped to Zones)
+      // 2. Projects highlights its own drawer item
       await tester.pumpWidget(
         ChangeNotifierProvider<AppState>.value(
           value: state,
@@ -83,20 +80,20 @@ void main() {
             home: Scaffold(
               body: LiteSidebarDrawer(
                 persona: LitePersona.organizationAdmin,
-                activeModule: LiteModule.sites,
+                activeModule: LiteModule.projects,
               ),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      final sitesMaterial = tester.widget<Material>(
+      final projectsMaterial = tester.widget<Material>(
         find.ancestor(
-          of: find.text('Sites'),
+          of: find.text('Projects'),
           matching: find.byType(Material),
         ).first,
       );
-      expect(sitesMaterial.color, isNot(Colors.transparent));
+      expect(projectsMaterial.color, isNot(Colors.transparent));
 
       // 3. Site Engineer & Design Team do not see Trade Bills
       for (final persona in const [

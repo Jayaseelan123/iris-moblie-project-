@@ -287,7 +287,9 @@ class BackendApi {
       final payload = res.data;
       final data = payload is Map && payload['data'] is Map
           ? Map<String, dynamic>.from(payload['data'] as Map)
-          : <String, dynamic>{};
+          : (payload is Map
+              ? Map<String, dynamic>.from(payload)
+              : <String, dynamic>{});
       return ApiResult(ok: true, statusCode: res.statusCode, message: '', data: data);
     } on AppFailure catch (f) {
       return ApiResult(
@@ -318,7 +320,9 @@ class BackendApi {
       final payload = res.data;
       final data = payload is Map && payload['data'] is Map
           ? Map<String, dynamic>.from(payload['data'] as Map)
-          : <String, dynamic>{};
+          : (payload is Map
+              ? Map<String, dynamic>.from(payload)
+              : <String, dynamic>{});
       return ApiResult(ok: true, statusCode: res.statusCode, message: '', data: data);
     } on AppFailure catch (f) {
       return ApiResult(

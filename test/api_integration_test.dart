@@ -309,7 +309,188 @@ void main() {
       await Future.wait([api.createLiveVendor(vendor), api.createLiveVendor(vendor)]);
       expect(backend.requests, hasLength(1));
     });
-run the 
+run the # IRIS LITE — SIDEBAR SUBTOPICS REMOVAL
+## Flutter Mobile Application ONLY | All Five Roles | UI ONLY
+
+### OBJECTIVE
+
+Inspect the existing IRIS Lite Flutter Mobile Application and remove only the nested subtopics/submenu items displayed underneath the main sidebar modules.
+
+**Keep the main sidebar module items exactly as they are. Remove only their child submenu entries.**
+
+### 1. ROLES TO CHECK
+
+Apply this sidebar UI change to all five existing IRIS Lite roles:
+
+1. Organisation Admin — `organization_owner`, `organization_admin`
+2. Design Team — `architect_design_engineer`
+3. Project Manager — `project_manager`, `main_engineer_project_manager`
+4. Accounts Manager — `finance_manager`
+5. Site Engineer — `civil_site_engineer`
+
+Inspect each role's actual sidebar separately. Display only the main modules authorized for that role.
+
+### 2. REMOVE ONLY SIDEBAR SUBTOPICS
+
+Identify and remove:
+
+- Nested sidebar items.
+- Child menu entries.
+- Expandable submenu lists.
+- Secondary navigation topics displayed underneath parent modules.
+- Unnecessary submenu separators, indentation and expansion indicators.
+
+Do not remove the parent module itself.
+
+### 3. KEEP ALL MAIN SIDEBAR MODULES
+
+Preserve all existing authorized main sidebar modules, their names, icons, order and primary navigation destinations.
+
+For example, when a parent module has child topics:
+
+**Before:**
+- Projects
+  - Project Overview
+  - Project Details
+  - Project Reports
+- Drawings
+  - Drawing List
+  - Drawing Revisions
+- Daily Logs
+  - Daily Log List
+  - Create Daily Log
+
+**After:**
+- Projects
+- Drawings
+- Daily Logs
+
+The example is illustrative. Inspect the actual sidebar and apply the same rule to its existing items.
+
+### 4. PRESERVE ALL PAGES AND FUNCTIONALITIES
+
+This is a sidebar presentation change only.
+
+Do NOT:
+
+- Delete any module.
+- Delete any subpage or screen.
+- Delete any route.
+- Delete any navigation destination.
+- Delete any API integration.
+- Remove any form or action.
+- Remove any permissions.
+- Change role access.
+- Modify dashboard content.
+- Modify bottom navigation.
+- Modify backend or database.
+- Change business logic.
+
+All existing child pages must continue to work through their existing parent-module screens, buttons, tabs or other authorized navigation paths.
+
+If a child page currently has no other way to access it, document that finding. Do not silently break its accessibility or invent a new navigation flow.
+
+### 5. SIDEBAR UI AFTER THE CHANGE
+
+Ensure the sidebar displays:
+
+- Main module icon.
+- Main module name.
+- Clear selected/active state.
+- Consistent spacing.
+- Proper alignment.
+- Clean vertical layout.
+- Scroll behavior when required.
+
+Remove unused submenu spacing and expansion indicators.
+
+Do not leave empty submenu containers or blank spaces.
+
+### 6. ROLE-BASED PERMISSION PRESERVATION
+
+For each role:
+
+- Keep only its existing authorized main modules.
+- Preserve current role-based visibility.
+- Preserve existing route guards.
+- Preserve direct route authorization.
+- Do not grant additional permissions.
+- Do not expose another role's modules.
+
+The same sidebar design rule must apply consistently, but the actual module list must remain role-specific.
+
+### 7. IMPLEMENTATION PROCESS
+
+Follow this order:
+
+1. Inspect existing sidebar widgets and components.
+2. Identify parent modules and nested child items.
+3. Inspect sidebar implementation for all five roles.
+4. Record the current main module list.
+5. Remove only the nested submenu presentation.
+6. Preserve parent module click/navigation behavior.
+7. Preserve all existing page routes and permissions.
+8. Remove unused submenu-only UI spacing and indicators.
+9. Verify every role's sidebar.
+10. Test main module navigation and existing child-page access.
+
+### 8. TESTING
+
+Verify separately for all five roles:
+
+- Main sidebar modules are still displayed.
+- Only authorized modules are displayed.
+- No nested subtopics appear.
+- Parent module navigation still works.
+- Existing module pages still open.
+- Existing child pages remain accessible through supported navigation.
+- Active module highlighting works.
+- Sidebar scrolling works.
+- No blank spaces or layout overflow appear.
+- No permission or route behavior has changed.
+
+Run:
+
+`flutter analyze`
+
+Run the relevant sidebar, role-permission and navigation tests.
+
+### 9. FINAL REPORT
+
+Create:
+
+`docs/IRIS_LITE_SIDEBAR_SUBTOPICS_REMOVAL_REPORT.md`
+
+Include:
+- Sidebar files inspected.
+- Five role-wise sidebar results.
+- Main modules preserved.
+- Subtopics removed.
+- Existing routes preserved.
+- Child-page accessibility verification.
+- Tests executed and results.
+- Any remaining issues.
+
+### FINAL STRICT REQUIREMENTS
+
+**REMOVE ONLY SIDEBAR SUBTOPICS.**
+
+- Keep all main sidebar modules.
+- Keep all existing pages and subpages.
+- Keep every existing functionality.
+- Keep existing role permissions.
+- Keep existing navigation destinations.
+- Keep the change limited to Flutter Mobile sidebar UI.
+
+Do not redesign the dashboard or other screens.
+
+Do not delete actual module functionality simply because its submenu item is removed.
+
+**EXPECTED RESULT:**
+
+`SIDEBAR → MAIN MODULES ONLY → NO NESTED SUBTOPICS`
+
+**IRIS LITE MOBILE ONLY. ALL FIVE ROLES. SIDEBAR UI ONLY. NO UNRELATED CHANGES.**
     test('invalid input and actions without a route send nothing', () async {
       final (api, backend) = connect((_) => ok({}));
       expect(await api.updateLiveZone(Zone.fromJson({'id': 'x', 'name': 'N', 'status': 'Almost done'})), isFalse);

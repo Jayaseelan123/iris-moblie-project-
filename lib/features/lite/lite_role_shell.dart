@@ -135,17 +135,36 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
     });
   }
 
-  void _ensureTourController(AppState state) {
-    if (_tour != null) return;
-    final financeAuthorized =
-        state.hasPermission(AppPermission.financeBudgetView) ||
+  ({bool financeAuthorized, bool invoiceAuthorized, bool budgetAuthorized})
+  _financeAccessFlags(AppState state) {
+    final invoiceAuthorized =
+        state.hasPermission(AppPermission.financeInvoiceCreate) ||
         state.hasPermission(AppPermission.financeInvoiceReview) ||
         state.hasPermission(AppPermission.financeInvoiceApprove) ||
         widget.persona == LitePersona.accountsManager ||
         widget.persona == LitePersona.organizationAdmin;
+    final budgetAuthorized =
+        state.hasPermission(AppPermission.financeBudgetView) ||
+        state.hasPermission(AppPermission.procurementRequestCreate) ||
+        state.hasPermission(AppPermission.procurementRequestReview) ||
+        state.hasPermission(AppPermission.procurementPoCreate) ||
+        widget.persona == LitePersona.accountsManager ||
+        widget.persona == LitePersona.organizationAdmin;
+    return (
+      financeAuthorized: invoiceAuthorized || budgetAuthorized,
+      invoiceAuthorized: invoiceAuthorized,
+      budgetAuthorized: budgetAuthorized,
+    );
+  }
+
+  void _ensureTourController(AppState state) {
+    if (_tour != null) return;
+    final access = _financeAccessFlags(state);
     final allowed = LiteModuleCatalog.authorizedModules(
       widget.persona,
-      financeAuthorized: financeAuthorized,
+      financeAuthorized: access.financeAuthorized,
+      invoiceAuthorized: access.invoiceAuthorized,
+      budgetAuthorized: access.budgetAuthorized,
     ).toSet();
     _tour = GuidedTourController(
       persona: widget.persona,
@@ -154,7 +173,7 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
       selectTab: (module) async {
         final tabs = LiteModuleCatalog.authorizedPrimaryTabs(
           widget.persona,
-          financeAuthorized: financeAuthorized,
+          financeAuthorized: access.financeAuthorized,
         );
         final i = tabs.indexOf(module);
         if (i >= 0 && mounted) {
@@ -202,15 +221,10 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    final financeAuthorized =
-        state.hasPermission(AppPermission.financeBudgetView) ||
-        state.hasPermission(AppPermission.financeInvoiceReview) ||
-        state.hasPermission(AppPermission.financeInvoiceApprove) ||
-        widget.persona == LitePersona.accountsManager ||
-        widget.persona == LitePersona.organizationAdmin;
+    final access = _financeAccessFlags(state);
     final tabs = LiteModuleCatalog.authorizedPrimaryTabs(
       widget.persona,
-      financeAuthorized: financeAuthorized,
+      financeAuthorized: access.financeAuthorized,
     );
     final safeIndex = tabs.isEmpty ? 0 : _index.clamp(0, tabs.length - 1);
     final screens = [for (final m in tabs) _screenFor(m)];

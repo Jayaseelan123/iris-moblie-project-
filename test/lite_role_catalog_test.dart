@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fudho_app/app/router/app_router.dart';
 import 'package:fudho_app/core/auth/rbac_permissions.dart';
 import 'package:fudho_app/features/lite/lite_modules.dart';
 import 'package:fudho_app/features/lite/lite_persona.dart';
@@ -176,5 +177,14 @@ void main() {
     expect(nonFinanceModules, isNot(contains(LiteModule.purchaseWeeklyReports)));
     expect(nonFinanceModules, isNot(contains(LiteModule.purchaseMonthlyReports)));
     expect(nonFinanceModules, contains(LiteModule.weeklyReports));
+  });
+
+  test('AppRoutes.sanitizeRedirectTarget preserves /lite paths and blocks external URLs', () {
+    expect(AppRoutes.sanitizeRedirectTarget('/lite/projects'), '/lite/projects');
+    expect(AppRoutes.sanitizeRedirectTarget('/lite/bills'), '/lite/bills');
+    expect(AppRoutes.sanitizeRedirectTarget('/dashboard'), '/dashboard');
+    expect(AppRoutes.sanitizeRedirectTarget('/login'), AppRoutes.dashboard);
+    expect(AppRoutes.sanitizeRedirectTarget('https://evil.com/lite'), AppRoutes.dashboard);
+    expect(AppRoutes.sanitizeRedirectTarget(null), AppRoutes.dashboard);
   });
 }

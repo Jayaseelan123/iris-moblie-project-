@@ -523,20 +523,6 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget>
                             ),
                           ],
                         ],
-
-                        // 6. Authorized Modules Grid
-                        const SizedBox(height: 18),
-                        Text('Authorized modules', style: AppTokens.h2),
-                        const SizedBox(height: 10),
-                        LiteModuleGrid(
-                          persona: persona,
-                          exclude: const {LiteModule.overview},
-                          onOpen: (m) => LiteNavigator.open(
-                            context,
-                            persona: persona,
-                            module: m,
-                          ),
-                        ),
                       ],
                     ),
                   ),

@@ -127,6 +127,11 @@ class _LoginScreenState extends State<LoginScreen> {
           ? raw
           : 'Your organisation registration was not approved.';
     }
+    if (code == 'EMAIL_NOT_CONFIRMED' ||
+        lower.contains('confirm') ||
+        lower.contains('verif')) {
+      return raw;
+    }
     if (status == 429 || lower.contains('too many')) {
       return 'Too many attempts, try again later';
     }
@@ -141,9 +146,6 @@ class _LoginScreenState extends State<LoginScreen> {
         lower.contains('timeout') ||
         status == null && lower.contains('unable to reach')) {
       return 'Network error';
-    }
-    if (lower.contains('confirm') || lower.contains('verif')) {
-      return raw;
     }
     // Never reveal whether email or password was wrong.
     return 'Invalid email or password';

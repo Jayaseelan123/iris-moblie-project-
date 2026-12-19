@@ -1084,8 +1084,15 @@ class _SiteApprovalDetailScreenState extends State<SiteApprovalDetailScreen> {
     final currentUserId = context.read<AppState>().user?.id ?? '';
     final submittedById = _readStr(b, [
       'submittedByUserId',
+      'submitted_by_user_id',
+      'submittedBy',
+      'submitted_by',
       'createdByUserId',
+      'created_by_user_id',
+      'createdBy',
+      'created_by',
       'signedByUserId',
+      'signed_by_user_id',
     ]);
     final isSelfSubmission =
         currentUserId.isNotEmpty &&

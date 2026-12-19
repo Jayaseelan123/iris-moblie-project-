@@ -175,23 +175,84 @@ void main() {
     final items = LiteSidebarBuilder.orderedFlatItems(state);
     final labels = items.map((e) => e.label).toList();
     // ISSUE-NAV-01: drawer exposes full authorized catalog, not a 10-item lock.
-    expect(labels, containsAll([
+    expect(labels, [
       'Overview',
-      'Operations',
-      'Notifications',
-      'Zones',
-      'Sites',
-      'Team',
+      'Projects',
       'Drawings',
       'Daily Logs',
       'Weekly Reports',
+      'Procurement',
+      'Store',
       'Trade Bills',
-      'Purchase Management',
-      'Storage Management',
       'Tools',
       'Learning',
-      'Settings',
-    ]));
-    expect(labels, isNot(contains('Plan')));
+      'Team',
+      'Plan',
+    ]);
+    expect(state.groups.length, 1);
+    expect(state.groups.first.title, isEmpty);
+  });
+
+  testWidgets('All 5 role sidebars show main modules only and exclude nested subtopics', (tester) async {
+    const subtopicModules = {
+      LiteModule.purchaseWeeklyReports,
+      LiteModule.purchaseMonthlyReports,
+      LiteModule.storageWeeklyReports,
+      LiteModule.storageMonthlyReports,
+    };
+    final roleConfigs = <LitePersona, String>{
+      LitePersona.organizationAdmin: 'organization_admin',
+      LitePersona.designTeam: 'architect_design_engineer',
+      LitePersona.projectManager: 'project_manager',
+      LitePersona.accountsManager: 'finance_manager',
+      LitePersona.siteEngineer: 'civil_site_engineer',
+    };
+
+    for (final entry in roleConfigs.entries) {
+      final persona = entry.key;
+      final roleId = entry.value;
+      final perms = RbacContext.permissionsForRole(roleId);
+      final sidebarState = LiteSidebarBuilder.build(
+        persona: persona,
+        rbac: RbacContext(
+          organizationId: 'org-1',
+          organizationRoleId: roleId,
+          explicitPermissions: perms,
+        ),
+        isLoading: false,
+      );
+      expect(sidebarState.status, LiteSidebarStatus.ready);
+      final modules = LiteSidebarBuilder.orderedFlatItems(sidebarState)
+          .map((e) => e.module)
+          .toSet();
+      expect(modules, contains(LiteModule.overview));
+      expect(modules, contains(LiteModule.settings));
+      for (final sub in subtopicModules) {
+        expect(modules, isNot(contains(sub)));
+      }
+
+      final appState = AppState();
+      addTearDown(appState.dispose);
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: appState,
+          child: MaterialApp(
+            home: Scaffold(
+              body: LiteSidebarDrawer(
+                persona: persona,
+                activeModule: LiteModule.overview,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Purchase Weekly Reports'), findsNothing);
+      expect(find.text('Purchase Monthly Reports'), findsNothing);
+      expect(find.text('Storage Weekly Reports'), findsNothing);
+      expect(find.text('Storage Monthly Reports'), findsNothing);
+      expect(find.text('Operations'), findsNothing);
+    }
   });
 }

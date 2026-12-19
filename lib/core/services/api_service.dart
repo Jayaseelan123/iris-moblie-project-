@@ -423,8 +423,22 @@ class ApiService {
       AppLogger.info('ApiService', 'Login successful');
       return {'success': true, 'user': _currentUser, 'statusCode': 200};
     } on AuthException catch (e) {
-      AppLogger.warn('ApiService', 'Login rejected by auth provider');
+      AppLogger.warn(
+        'ApiService',
+        'Login rejected by auth provider (${e.statusCode ?? 'auth'})',
+      );
       final lower = e.message.toLowerCase();
+      if (lower.contains('email not confirmed') ||
+          lower.contains('confirm') ||
+          lower.contains('verif')) {
+        return {
+          'success': false,
+          'statusCode': 403,
+          'code': 'EMAIL_NOT_CONFIRMED',
+          'message':
+              'Please confirm your email address before signing in. Check your inbox or resend the confirmation email.',
+        };
+      }
       if (lower.contains('disabled') ||
           lower.contains('banned') ||
           lower.contains('inactive')) {

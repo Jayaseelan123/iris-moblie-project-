@@ -595,10 +595,7 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
       context,
       document: artifact,
       onUploadRevision: _isOrgAdmin && _canUpload
-          ? () {
-              Navigator.of(context).pop();
-              _openOrgAdminUploadModal(parentRow: row);
-            }
+          ? () => _openOrgAdminUploadModal(parentRow: row)
           : null,
     );
   }

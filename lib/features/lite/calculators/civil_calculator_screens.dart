@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/design_system/app_tokens.dart';
 import '../design_system/iris_lite_ui.dart';
+import '../lite_modules.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import 'civil_calculator_engine.dart';
@@ -265,6 +266,8 @@ class _LengthDiagonalCalculatorScreenState
     return LiteScaffold(
       persona: widget.persona,
       title: 'Length & Diagonal',
+      activeModule: LiteModule.calculators,
+      showBackButton: true,
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
@@ -642,6 +645,8 @@ class _AreaCalculatorScreenState extends State<AreaCalculatorScreen> {
     return LiteScaffold(
       persona: widget.persona,
       title: 'Area Calculator',
+      activeModule: LiteModule.calculators,
+      showBackButton: true,
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
@@ -1032,6 +1037,8 @@ class _VolumeCalculatorScreenState extends State<VolumeCalculatorScreen> {
     return LiteScaffold(
       persona: widget.persona,
       title: 'Volume Calculator',
+      activeModule: LiteModule.calculators,
+      showBackButton: true,
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
@@ -1325,6 +1332,8 @@ class _ConcreteConstructionScreenState
     return LiteScaffold(
       persona: widget.persona,
       title: 'Concrete & Construction',
+      activeModule: LiteModule.calculators,
+      showBackButton: true,
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
@@ -1613,6 +1622,8 @@ class _WeightMaterialScreenState extends State<WeightMaterialScreen> {
     return LiteScaffold(
       persona: widget.persona,
       title: 'Weight & Material',
+      activeModule: LiteModule.calculators,
+      showBackButton: true,
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [
@@ -1892,6 +1903,8 @@ class _IndianUnitConverterScreenState extends State<IndianUnitConverterScreen> {
     return LiteScaffold(
       persona: widget.persona,
       title: 'Indian Civil Unit Converter',
+      activeModule: LiteModule.calculators,
+      showBackButton: true,
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.md),
         children: [

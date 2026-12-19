@@ -63,25 +63,30 @@ class MembershipResolver {
   /// `GET /api/v1/auth/me`, the same source the web application uses. A
   /// refusal is final; a temporary failure is reported, not treated as "none".
   Future<MembershipLookup> resolve(String authUserId) async {
-    final result = await backend.me();
-    final status = result.statusCode;
-    if (result.ok) {
-      final parsed = fromMe(result.data, authUserId);
-      if (parsed != null) return parsed;
-      AppLogger.warn('Membership', 'auth/me reply had an unexpected shape');
-    } else if (status == 403 && _blockedCodes.containsKey(result.code)) {
-      return MembershipLookup(
-        error: _blockedCodes[result.code],
-        blocked: true,
-        denied: true,
-        registrationPaymentRequired:
-            result.code == 'REGISTRATION_PAYMENT_REQUIRED',
-        code: result.code,
-      );
-    } else if (status == 401 || status == 403) {
-      return MembershipLookup(error: result.message, denied: true);
-    } else {
-      AppLogger.warn('Membership', 'auth/me unavailable (HTTP $status)');
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final result = await backend.me();
+      final status = result.statusCode;
+      if (result.ok) {
+        final parsed = fromMe(result.data, authUserId);
+        if (parsed != null) return parsed;
+        AppLogger.warn('Membership', 'auth/me reply had an unexpected shape');
+      } else if (status == 403 && _blockedCodes.containsKey(result.code)) {
+        return MembershipLookup(
+          error: _blockedCodes[result.code],
+          blocked: true,
+          denied: true,
+          registrationPaymentRequired:
+              result.code == 'REGISTRATION_PAYMENT_REQUIRED',
+          code: result.code,
+        );
+      } else if (status == 401 || status == 403) {
+        return MembershipLookup(error: result.message, denied: true);
+      } else {
+        AppLogger.warn('Membership', 'auth/me unavailable (HTTP $status)');
+      }
+      if (attempt == 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+      }
     }
     return const MembershipLookup(
       error: 'Your organization could not be loaded. Check your connection.',

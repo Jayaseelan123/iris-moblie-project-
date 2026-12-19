@@ -57,6 +57,7 @@ class LiteScaffold extends StatelessWidget {
       return LiteModule.learning;
     }
     if (lower.contains('team')) return LiteModule.team;
+    if (lower.contains('storage')) return LiteModule.storageManagement;
     if (lower.contains('plan') || lower.contains('profile')) {
       return LiteModule.settings;
     }
@@ -92,6 +93,11 @@ class LiteScaffold extends StatelessWidget {
           )
         : null;
 
+    final attachHeaderTourKey =
+        !showBackButton &&
+        TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.of(context)?.isCurrent ?? true);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: (showBackButton || isWidePersistent)
@@ -103,9 +109,9 @@ class LiteScaffold extends StatelessWidget {
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight + 4),
         child: KeyedSubtree(
-          key: showBackButton
-              ? null
-              : GuidedTourTargets.screenHeader(resolvedActive),
+          key: attachHeaderTourKey
+              ? GuidedTourTargets.screenHeader(resolvedActive)
+              : null,
           child: IrisAppHeader(
             title: title,
             subtitle: persona.title,

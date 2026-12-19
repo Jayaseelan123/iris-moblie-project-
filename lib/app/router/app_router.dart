@@ -59,14 +59,27 @@ bool _isProtectedLocation(String loc) {
 }
 
 LiteModule? _liteModuleForSection(String? section) => switch (section) {
-  'projects' => LiteModule.projects,
+  'overview' => LiteModule.overview,
+  'projects' || 'zones' => LiteModule.projects,
+  'sites' => LiteModule.sites,
+  'team' => LiteModule.team,
   'drawings' => LiteModule.drawings,
   'daily-logs' => LiteModule.dailyLogs,
   'weekly-reports' => LiteModule.weeklyReports,
-  'bills' => LiteModule.tradeBills,
-  'tools' => LiteModule.calculators,
+  'bills' || 'trade-bills' => LiteModule.tradeBills,
+  'headcount' => LiteModule.headcount,
+  'cement' || 'cement-register' => LiteModule.cementRegister,
+  'site-checks' => LiteModule.siteChecks,
+  'tools' || 'calculators' => LiteModule.calculators,
   'learning' => LiteModule.learning,
-  'plan' => LiteModule.settings,
+  'notifications' => LiteModule.notifications,
+  'plan' || 'settings' || 'billing' => LiteModule.settings,
+  'purchase' || 'procurement' => LiteModule.purchaseManagement,
+  'purchase-weekly-reports' => LiteModule.purchaseWeeklyReports,
+  'purchase-monthly-reports' => LiteModule.purchaseMonthlyReports,
+  'storage' || 'store' => LiteModule.storageManagement,
+  'storage-weekly-reports' => LiteModule.storageWeeklyReports,
+  'storage-monthly-reports' => LiteModule.storageMonthlyReports,
   _ => null,
 };
 

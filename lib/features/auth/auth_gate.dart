@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/auth/membership_resolver.dart';
 import '../../core/providers/app_state.dart';
 import '../../core/services/api_service.dart';
 import 'login_screen.dart';
@@ -24,6 +25,7 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   bool _checked = false;
   bool _checking = false;
+  bool _wasSignedIn = false;
   bool _paymentRequired = false;
   bool _pendingApproval = false;
   bool _rejected = false;
@@ -55,12 +57,33 @@ class _AuthGateState extends State<AuthGate> {
     setState(() => _checking = true);
     final api = ApiService();
 
-    // 1) Registration fee gate (Bearer or payment access token).
+    // 1) Restore session & verify memberships first so active org users do not
+    //    probe `/auth/registration-payment/status` unnecessarily.
     final pendingToken = await api.readStoredRegistrationPaymentToken();
-    final knownOrg = appState.hasOrganization;
-    final hasOrg = knownOrg ||
-        api.activeOrganizationId != null ||
-        api.memberships.isNotEmpty;
+    final hasPendingToken = pendingToken != null && pendingToken.isNotEmpty;
+
+    if (!api.hasSupabaseSession) {
+      await api.tryRestoreSession();
+      if (!mounted) return;
+    }
+
+    MembershipLookup? lookup;
+    if (!hasPendingToken) {
+      lookup = await api.refreshMemberships();
+      if (!mounted) return;
+      if (lookup.memberships.isNotEmpty && lookup.isResolved) {
+        setState(() {
+          _paymentRequired = false;
+          _pendingApproval = false;
+          _rejected = false;
+          _webAccessBlocked = false;
+          _blockMessage = null;
+          _checking = false;
+          _checked = true;
+        });
+        return;
+      }
+    }
 
     var paymentRequired = false;
     String? token = pendingToken;
@@ -69,7 +92,14 @@ class _AuthGateState extends State<AuthGate> {
     String? paymentRef;
 
     final shouldProbePayment =
-        !hasOrg || (pendingToken != null && pendingToken.isNotEmpty);
+        hasPendingToken ||
+        (lookup != null &&
+            (lookup.registrationPaymentRequired ||
+                lookup.code == 'REGISTRATION_PAYMENT_REQUIRED' ||
+                (lookup.isResolved &&
+                    lookup.memberships.isEmpty &&
+                    !lookup.blocked &&
+                    !lookup.denied)));
 
     if (shouldProbePayment) {
       final status = await api.getRegistrationPaymentStatus(
@@ -119,22 +149,22 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     // 2) Super Admin approval gate — never trust local org cache alone.
-    final lookup = await api.refreshMemberships();
+    final resolvedLookup = lookup ?? await api.refreshMemberships();
     if (!mounted) return;
 
-    final pending = lookup.code == 'ORGANIZATION_PENDING_APPROVAL' ||
-        (lookup.blocked &&
-            !lookup.registrationPaymentRequired &&
-            (lookup.error ?? '')
+    final pending = resolvedLookup.code == 'ORGANIZATION_PENDING_APPROVAL' ||
+        (resolvedLookup.blocked &&
+            !resolvedLookup.registrationPaymentRequired &&
+            (resolvedLookup.error ?? '')
                 .toLowerCase()
                 .contains('waiting for approval'));
-    final rejected = lookup.code == 'ORGANIZATION_REJECTED' ||
-        (lookup.blocked &&
-            (lookup.error ?? '').toLowerCase().contains('not approved'));
-    final webBlocked = lookup.code == 'WEB_ACCESS_BLOCKED';
+    final rejected = resolvedLookup.code == 'ORGANIZATION_REJECTED' ||
+        (resolvedLookup.blocked &&
+            (resolvedLookup.error ?? '').toLowerCase().contains('not approved'));
+    final webBlocked = resolvedLookup.code == 'WEB_ACCESS_BLOCKED';
 
     // Usable memberships → dashboard.
-    if (lookup.memberships.isNotEmpty && lookup.isResolved) {
+    if (resolvedLookup.memberships.isNotEmpty && resolvedLookup.isResolved) {
       setState(() {
         _paymentRequired = false;
         _pendingApproval = false;
@@ -157,9 +187,7 @@ class _AuthGateState extends State<AuthGate> {
       _webAccessBlocked = webBlocked;
       _email = email;
       _organizationName = null;
-      _blockMessage = (pending || rejected || webBlocked)
-          ? lookup.error
-          : lookup.error;
+      _blockMessage = resolvedLookup.error;
       _paidAtIso = paidAt;
       _paymentReference = paymentRef;
       _checking = false;
@@ -172,7 +200,17 @@ class _AuthGateState extends State<AuthGate> {
     final state = context.watch<AppState>();
     final signedIn = state.isAuthenticated || ApiService().isAuthenticated;
     if (!signedIn) {
+      _wasSignedIn = false;
       return LoginScreen(returnTo: widget.child);
+    }
+    if (!_wasSignedIn) {
+      _wasSignedIn = true;
+      if (_checked && !_checking) {
+        _checked = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _checkAccessGates();
+        });
+      }
     }
     if (!_checked || _checking) {
       return const Scaffold(

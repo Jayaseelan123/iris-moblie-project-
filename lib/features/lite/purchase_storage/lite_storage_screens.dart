@@ -232,6 +232,7 @@ class _LiteStorageScreenState extends State<LiteStorageScreen> {
     return LiteScaffold(
       persona: widget.persona,
       title: 'Storage Management',
+      activeModule: LiteModule.storageManagement,
       onRefresh: _load,
       floatingActionButton: _tab == 0
           ? FloatingActionButton.extended(
@@ -640,6 +641,7 @@ class _LiteStorageWeeklyReportScreenState
       persona: widget.persona,
       title: 'Storage Weekly Report',
       activeModule: LiteModule.storageWeeklyReports,
+      showBackButton: true,
       onRefresh: _load,
       body: _loading
           ? const LiteStateView.loading()
@@ -751,6 +753,7 @@ class _LiteStorageMonthlyReportScreenState
       persona: widget.persona,
       title: 'Storage Monthly Report',
       activeModule: LiteModule.storageMonthlyReports,
+      showBackButton: true,
       onRefresh: _load,
       body: _loading
           ? const LiteStateView.loading()

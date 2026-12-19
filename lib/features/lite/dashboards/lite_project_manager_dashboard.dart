@@ -34,7 +34,7 @@ class _LiteProjectManagerDashboardState
         children: [
           LiteKpiChip(
             label: 'Zones',
-            value: metric(const ['project_count', 'Projects_count'],
+            value: metric(const ['project_count', 'projects_count'],
                 '${state.projects.length}'),
             color: AppColors.kpiProgress,
           ),

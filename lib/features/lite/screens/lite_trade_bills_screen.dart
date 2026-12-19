@@ -548,7 +548,7 @@ class _LiteTradeBillsScreenState extends State<LiteTradeBillsScreen> {
         '${bill['submitted_at'] ?? bill['created_at'] ?? bill['createdAt'] ?? ''}';
     final currentUserId = context.read<AppState>().user?.id.trim() ?? '';
     final submittedById =
-        '${bill['submitted_by'] ?? bill['submittedBy'] ?? bill['created_by'] ?? bill['createdBy'] ?? ''}'
+        '${bill['submitted_by'] ?? bill['submittedBy'] ?? bill['submittedByUserId'] ?? bill['created_by'] ?? bill['createdBy'] ?? bill['createdByUserId'] ?? bill['signedByUserId'] ?? ''}'
             .trim();
     final isSelfSubmission =
         currentUserId.isNotEmpty &&
