@@ -33,7 +33,7 @@ void main() {
         LiteModuleCatalog.primaryTabs(LitePersona.projectManager)
             .map((m) => m.tabLabel)
             .toList(),
-        ['Home', 'Zones', 'Daily Log', 'Reports', 'Profile'],
+        ['Home', 'Zones', 'Drawings', 'Daily Log', 'Reports'],
       );
       expect(
         LiteModuleCatalog.primaryTabs(LitePersona.accountsManager)

@@ -99,18 +99,7 @@ class LiteScaffold extends StatelessWidget {
         resolvedActive != LiteModule.learning &&
         LiteModuleCatalog.allows(persona, LiteModule.learning);
 
-    String orgName = '';
-    try {
-      orgName = context.select<AppState, String>(
-        (s) => s.organizationName.trim(),
-      );
-    } catch (_) {
-      orgName = '';
-    }
-    final headerSubtitle =
-        (orgName.isNotEmpty && orgName.toLowerCase() != 'workspace')
-        ? orgName
-        : persona.title;
+    final headerSubtitle = persona.title;
 
     final attachHeaderTourKey =
         !showBackButton &&
@@ -255,14 +244,81 @@ class LiteStateView extends StatelessWidget {
           );
         }
 
+        final lower = message.toLowerCase();
+        final isAiDisabled = lower.contains('ai features are disabled');
+        final isUnauthorized =
+            !_isLoading &&
+            (lower.contains('session has expired') ||
+                lower.contains('unauthorized'));
+        final isNotFound =
+            !_isLoading &&
+            (lower.contains('not found') || lower.contains('404'));
+        final isAccessDenied =
+            !_isLoading &&
+            !isAiDisabled &&
+            !isUnauthorized &&
+            (lower.contains('access denied') ||
+                lower.contains('do not have permission') ||
+                lower.contains('do not have access') ||
+                lower.contains('not available for your role') ||
+                lower.contains('access restricted') ||
+                lower.contains('forbidden'));
+
+        if (isAccessDenied) {
+          LitePersona? resolvedPersona;
+          try {
+            resolvedPersona = LitePersonaResolver.resolve(
+              context.read<AppState>(),
+            );
+          } catch (_) {
+            resolvedPersona = null;
+          }
+          final safeReason = message.replaceAll(
+            RegExp(
+              r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
+            ),
+            'selected item',
+          );
+          return _AccessDeniedBody(
+            roleTitle: resolvedPersona?.title,
+            reason: safeReason,
+            onRetry: onRetry,
+            hasBoundedHeight: hasBoundedHeight,
+            physics: physics,
+          );
+        }
+
+        final displayIcon = isUnauthorized
+            ? Icons.lock_clock_outlined
+            : isNotFound
+            ? Icons.search_off_rounded
+            : isAiDisabled
+            ? Icons.info_outline_rounded
+            : icon;
+
         return ListView(
           shrinkWrap: !hasBoundedHeight,
           physics: physics,
           padding: const EdgeInsets.all(AppTokens.lg),
           children: [
             SizedBox(height: hasBoundedHeight ? 80 : 24),
-            Icon(icon, size: 42, color: AppColors.textMuted),
+            Icon(displayIcon, size: 42, color: AppColors.textMuted),
             const SizedBox(height: 12),
+            if (isUnauthorized) ...[
+              Text(
+                'Session Expired',
+                textAlign: TextAlign.center,
+                style: AppTokens.h2,
+              ),
+              const SizedBox(height: 6),
+            ] else if (isNotFound) ...[
+              Text(
+                'Resource Not Found',
+                textAlign: TextAlign.center,
+                style: AppTokens.h2,
+              ),
+              const SizedBox(height: 6),
+            ],
             Text(
               message,
               textAlign: TextAlign.center,
@@ -272,7 +328,7 @@ class LiteStateView extends StatelessWidget {
               const SizedBox(height: 16),
               Center(
                 child: IrisPrimaryButton(
-                  label: 'Retry',
+                  label: isUnauthorized ? 'Refresh Session' : 'Retry',
                   onPressed: onRetry,
                 ),
               ),
@@ -280,6 +336,188 @@ class LiteStateView extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _AccessDeniedBody extends StatelessWidget {
+  const _AccessDeniedBody({
+    this.moduleLabel,
+    this.roleTitle,
+    required this.reason,
+    this.onRetry,
+    required this.hasBoundedHeight,
+    required this.physics,
+  });
+
+  final String? moduleLabel;
+  final String? roleTitle;
+  final String reason;
+  final VoidCallback? onRetry;
+  final bool hasBoundedHeight;
+  final ScrollPhysics physics;
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = Navigator.of(context);
+    final canPop = nav.canPop();
+    return ListView(
+      shrinkWrap: !hasBoundedHeight,
+      physics: physics,
+      padding: const EdgeInsets.all(AppTokens.lg),
+      children: [
+        SizedBox(height: hasBoundedHeight ? 36 : 16),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Container(
+              padding: const EdgeInsets.all(22),
+              decoration: IrisCardDecoration.surface(elevated: true),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: AppColors.dangerBg,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(
+                        Icons.lock_outline_rounded,
+                        size: 28,
+                        color: AppColors.danger,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Access Restricted',
+                    textAlign: TextAlign.center,
+                    style: AppTokens.h2,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "You don't have permission to access this module with your current role.",
+                    textAlign: TextAlign.center,
+                    style: AppTokens.body.copyWith(
+                      color: AppColors.textSecondary,
+                      height: 1.4,
+                    ),
+                  ),
+                  if ((moduleLabel != null && moduleLabel!.isNotEmpty) ||
+                      (roleTitle != null && roleTitle!.isNotEmpty)) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (moduleLabel != null && moduleLabel!.isNotEmpty)
+                            Text(
+                              'Module: $moduleLabel',
+                              style: AppTokens.caption.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          if (roleTitle != null && roleTitle!.isNotEmpty) ...[
+                            if (moduleLabel != null && moduleLabel!.isNotEmpty)
+                              const SizedBox(height: 4),
+                            Text(
+                              'Current role: $roleTitle',
+                              style: AppTokens.caption.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ],
+                          if (reason.trim().isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              reason.trim(),
+                              style: AppTokens.caption,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    onPressed: () {
+                      if (canPop) {
+                        nav.popUntil((route) => route.isFirst);
+                      } else if (onRetry != null) {
+                        onRetry!();
+                      }
+                    },
+                    icon: const Icon(Icons.dashboard_outlined, size: 18),
+                    label: const Text('Go to Overview'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                  if (canPop) ...[
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: () => nav.maybePop(),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                      label: const Text('Go Back'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: AppColors.border),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Dedicated Access Denied screen for restricted routes in IRIS Lite.
+class LiteAccessDeniedScreen extends StatelessWidget {
+  const LiteAccessDeniedScreen({
+    super.key,
+    required this.persona,
+    required this.module,
+    this.reason =
+        'Your current role or subscription does not include access to this module.',
+  });
+
+  final LitePersona persona;
+  final LiteModule module;
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) {
+    return LiteScaffold(
+      persona: persona,
+      title: module.label,
+      activeModule: module,
+      showBackButton: true,
+      showModuleGuide: false,
+      body: _AccessDeniedBody(
+        moduleLabel: module.label,
+        roleTitle: persona.title,
+        reason: reason,
+        hasBoundedHeight: true,
+        physics: const AlwaysScrollableScrollPhysics(),
+      ),
     );
   }
 }

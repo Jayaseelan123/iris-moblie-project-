@@ -170,7 +170,9 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
 
     return LiteScaffold(
       persona: widget.persona,
-      title: 'Projects & Sites',
+      title: widget.persona == LitePersona.projectManager
+          ? 'Projects'
+          : 'Projects & Sites',
       activeModule: LiteModule.projects,
       onRefresh: _refresh,
       actions: [

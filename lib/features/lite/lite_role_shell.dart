@@ -354,7 +354,9 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
     return switch (module) {
       LiteModule.operations => const OperationsScreen(),
       LiteModule.projects || LiteModule.sites =>
-        widget.persona == LitePersona.organizationAdmin
+        (widget.persona == LitePersona.organizationAdmin ||
+                (widget.persona == LitePersona.projectManager &&
+                    module == LiteModule.projects))
             ? LiteProjectsSitesScreen(persona: widget.persona)
             : (module == LiteModule.projects
                   ? const ProjectsScreen()

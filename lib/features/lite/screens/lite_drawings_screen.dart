@@ -157,19 +157,39 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
           }
         }
       } else {
+        var answered = 0;
+        var forbidden = 0;
         for (final project in projects.take(8)) {
-          final docs = await _api.projectDocuments(project.id);
-          for (final doc in docs) {
-            final id = '${doc['id'] ?? ''}';
-            if (id.isEmpty) continue;
-            final row = _DrawingRow.fromApi(
-              projectId: project.id,
-              projectName: project.name,
-              doc: doc,
-            );
-            collected.add(row);
-            cacheRows.add(row.toCache());
+          try {
+            final docs = await _api.projectDocuments(project.id);
+            answered++;
+            for (final doc in docs) {
+              final id = '${doc['id'] ?? ''}';
+              if (id.isEmpty) continue;
+              final row = _DrawingRow.fromApi(
+                projectId: project.id,
+                projectName: project.name,
+                doc: doc,
+              );
+              collected.add(row);
+              cacheRows.add(row.toCache());
+            }
+          } on AppFailure catch (f) {
+            if (f.statusCode == 403) {
+              forbidden++;
+              continue;
+            }
+            if (f.statusCode == 404) {
+              continue;
+            }
+            rethrow;
           }
+        }
+        if (answered == 0 && forbidden > 0) {
+          throw const ForbiddenFailure(
+            'You do not have access to drawings for the available projects.',
+            statusCode: 403,
+          );
         }
       }
 
@@ -186,11 +206,15 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
         _loading = false;
       });
     } catch (e) {
-      if (_isOrgAdmin) {
+      final failure = AppFailure.fromAny(e);
+      if (_isOrgAdmin ||
+          failure is ForbiddenFailure ||
+          failure is UnauthorizedFailure) {
         if (!mounted) return;
         setState(() {
+          _rows = const [];
           _loading = false;
-          _error = AppFailure.fromAny(e).userMessage;
+          _error = failure.userMessage;
         });
         return;
       }
@@ -199,7 +223,7 @@ class _LiteDrawingsScreenState extends State<LiteDrawingsScreen> {
       setState(() {
         _rows = [for (final doc in cached) _DrawingRow.fromCache(doc)];
         _loading = false;
-        _error = cached.isEmpty ? AppFailure.fromAny(e).userMessage : null;
+        _error = cached.isEmpty ? failure.userMessage : null;
       });
     }
   }

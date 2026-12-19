@@ -1001,7 +1001,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     // Stage 2c: Heavier per-Project fan-outs (estimates/takeoffs/documents/boq).
     await loadIfAllowed<List<ProjectArtifact>>(
       DataSource.estimates,
-      canDesign || canBoq,
+      !liteOnly && (canDesign || canBoq),
       api.fetchLiveEstimates,
       (v) => _estimates = v,
       const [],
@@ -1009,7 +1009,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (generation != _generation) return;
     await loadIfAllowed<List<ProjectArtifact>>(
       DataSource.takeoffs,
-      canDesign || canBoq,
+      !liteOnly && (canDesign || canBoq),
       api.fetchLiveTakeoffs,
       (v) => _takeoffs = v,
       const [],
@@ -1025,7 +1025,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (generation != _generation) return;
     await loadIfAllowed<List<BoqItemRecord>>(
       DataSource.boq,
-      canBoq,
+      !liteOnly && canBoq,
       () => api.fetchLiveBoqItems(_projects.map((p) => p.id).toList()),
       (v) => _boqItems = v,
       const [],

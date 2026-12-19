@@ -11,7 +11,7 @@ enum LitePersona {
   String get title => switch (this) {
         LitePersona.organizationAdmin => 'Organization Admin',
         LitePersona.designTeam => 'Design Team',
-        LitePersona.projectManager => 'Zone Manager',
+        LitePersona.projectManager => 'Project Manager',
         LitePersona.accountsManager => 'Accounts Manager',
         LitePersona.siteEngineer => 'Site Engineer',
       };

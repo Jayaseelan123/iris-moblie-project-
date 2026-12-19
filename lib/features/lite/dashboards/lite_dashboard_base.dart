@@ -199,12 +199,6 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget>
     final quickActions = _quickActions(state);
     final previewSites = state.sites.take(3).toList();
 
-    final orgName = state.organizationName.trim();
-    final headerSubtitle =
-        (orgName.isNotEmpty && orgName.toLowerCase() != 'workspace')
-        ? orgName
-        : 'IRIS Construction';
-
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: LiteSidebarDrawer(persona: persona),
@@ -255,19 +249,19 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                persona.title,
+                              const Text(
+                                'Overview',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 15,
+                                style: TextStyle(
+                                  fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
                                   letterSpacing: -0.2,
                                 ),
                               ),
                               Text(
-                                headerSubtitle,
+                                persona.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -327,7 +321,7 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget>
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
-                await state.fetchLiveData(force: true);
+                await state.fetchLiveData(force: true, liteOnly: true);
                 await load();
               },
               child: loading

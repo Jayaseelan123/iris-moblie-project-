@@ -10,6 +10,7 @@ import '../../features/sites/sites_screen.dart';
 import '../../features/users/users_screen.dart';
 import 'lite_modules.dart';
 import 'lite_persona.dart';
+import 'lite_widgets.dart';
 import 'screens/lite_calculators_screen.dart';
 import 'screens/lite_cement_screen.dart';
 import 'screens/lite_daily_log_screen.dart';
@@ -38,6 +39,7 @@ class LiteNavigator {
     required LiteModule module,
     bool replace = false,
     String? initialTab,
+    bool fromDeepLink = false,
   }) {
     final state = context.read<AppState>();
     final invoiceAuthorized =
@@ -60,7 +62,19 @@ class LiteNavigator {
       budgetAuthorized: budgetAuthorized,
     ).contains(module);
     if (!allowed || !LiteModuleCatalog.allows(persona, module)) {
-      IrisMessenger.info(context, IrisMessages.moduleUnavailable);
+      if (fromDeepLink) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => LiteAccessDeniedScreen(
+              persona: persona,
+              module: module,
+              reason: IrisMessages.moduleUnavailable,
+            ),
+          ),
+        );
+      } else {
+        IrisMessenger.info(context, IrisMessages.moduleUnavailable);
+      }
       return;
     }
 
@@ -68,7 +82,9 @@ class LiteNavigator {
       LiteModule.overview => LiteOverviewScreen(persona: persona),
       LiteModule.operations => const OperationsScreen(),
       LiteModule.projects || LiteModule.sites =>
-        persona == LitePersona.organizationAdmin
+        (persona == LitePersona.organizationAdmin ||
+                (persona == LitePersona.projectManager &&
+                    module == LiteModule.projects))
             ? LiteProjectsSitesScreen(persona: persona)
             : (module == LiteModule.projects
                   ? const ProjectsScreen()

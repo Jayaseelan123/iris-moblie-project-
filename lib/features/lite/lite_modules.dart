@@ -145,24 +145,15 @@ class LiteModuleCatalog {
       case LitePersona.projectManager:
         return const [
           LiteModule.overview,
-          LiteModule.operations,
           LiteModule.projects,
-          LiteModule.sites,
-          LiteModule.team,
           LiteModule.drawings,
           LiteModule.dailyLogs,
           LiteModule.weeklyReports,
-          LiteModule.tradeBills,
-          LiteModule.learning,
-          LiteModule.calculators,
-          LiteModule.notifications,
-          LiteModule.settings,
           LiteModule.purchaseManagement,
           LiteModule.storageManagement,
-          LiteModule.purchaseWeeklyReports,
-          LiteModule.purchaseMonthlyReports,
-          LiteModule.storageWeeklyReports,
-          LiteModule.storageMonthlyReports,
+          LiteModule.tradeBills,
+          LiteModule.calculators,
+          LiteModule.learning,
         ];
       case LitePersona.accountsManager:
         return const [
@@ -223,9 +214,9 @@ class LiteModuleCatalog {
         return const [
           LiteModule.overview,
           LiteModule.projects,
+          LiteModule.drawings,
           LiteModule.dailyLogs,
           LiteModule.weeklyReports,
-          LiteModule.settings,
         ];
       case LitePersona.accountsManager:
         return const [

@@ -223,6 +223,19 @@ sealed class AppFailure implements Exception {
     if (statusCode == 404) {
       return _defaultMessageForStatus(404);
     }
+    if (statusCode == 403) {
+      final msg = message.trim();
+      final lower = msg.toLowerCase();
+      final hasUuid = RegExp(
+        r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
+      ).hasMatch(msg);
+      if (hasUuid || lower.contains('access denied')) {
+        return lower.contains('project')
+            ? 'You do not have access to this project with your current role.'
+            : _defaultMessageForStatus(403);
+      }
+      return msg.isNotEmpty ? msg : _defaultMessageForStatus(403);
+    }
     if (statusCode == 409) {
       return message.trim().isNotEmpty
           ? message.trim()

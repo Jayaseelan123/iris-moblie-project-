@@ -82,7 +82,7 @@ class _LiteOrgAdminDashboardState extends State<LiteOrgAdminDashboard> {
   }
 
   Future<void> _refresh() async {
-    await context.read<AppState>().fetchLiveData(force: true);
+    await context.read<AppState>().fetchLiveData(force: true, liteOnly: true);
     await _load();
   }
 

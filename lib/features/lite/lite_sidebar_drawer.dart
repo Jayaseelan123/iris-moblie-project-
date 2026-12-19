@@ -171,6 +171,100 @@ class LiteSidebarBuilder {
     ),
   ];
 
+  /// Single-level 10-module navigation for Project Manager only.
+  static const List<LiteSidebarGroup> _projectManagerCatalog = [
+    LiteSidebarGroup(
+      id: 'project_manager_main',
+      title: '',
+      icon: Icons.dashboard_outlined,
+      items: [
+        LiteSidebarItem(
+          module: LiteModule.overview,
+          label: 'Overview',
+          icon: Icons.dashboard_outlined,
+          requiredAnyPermissions: [],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.projects,
+          label: 'Projects',
+          icon: Icons.business_center_outlined,
+          requiredAnyPermissions: [AppPermission.projectView],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.drawings,
+          label: 'Drawings',
+          icon: Icons.architecture_outlined,
+          requiredAnyPermissions: [
+            AppPermission.designView,
+            AppPermission.projectView,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.dailyLogs,
+          label: 'Daily Logs',
+          icon: Icons.event_available_outlined,
+          requiredAnyPermissions: [
+            AppPermission.executionView,
+            AppPermission.executionDailyReportCreate,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.weeklyReports,
+          label: 'Weekly Reports',
+          icon: Icons.bar_chart_rounded,
+          requiredAnyPermissions: [
+            AppPermission.reportView,
+            AppPermission.executionView,
+            AppPermission.financeBudgetView,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.purchaseManagement,
+          label: 'Procurement',
+          icon: Icons.shopping_bag_outlined,
+          requiredAnyPermissions: [
+            AppPermission.financeBudgetView,
+            AppPermission.procurementRequestCreate,
+            AppPermission.procurementRequestReview,
+            AppPermission.procurementPoCreate,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.storageManagement,
+          label: 'Store',
+          icon: Icons.cloud_outlined,
+          requiredAnyPermissions: [
+            AppPermission.executionView,
+            AppPermission.projectView,
+            AppPermission.designView,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.tradeBills,
+          label: 'Trade Bills',
+          icon: Icons.receipt_long_outlined,
+          requiredAnyPermissions: [
+            AppPermission.financeInvoiceReview,
+            AppPermission.financeInvoiceApprove,
+            AppPermission.financeInvoiceCreate,
+          ],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.calculators,
+          label: 'Tools',
+          icon: Icons.calculate_outlined,
+          requiredAnyPermissions: [],
+        ),
+        LiteSidebarItem(
+          module: LiteModule.learning,
+          label: 'Learning',
+          icon: Icons.school_outlined,
+          requiredAnyPermissions: [],
+        ),
+      ],
+    ),
+  ];
+
   static const List<LiteSidebarGroup> _catalog = [
     LiteSidebarGroup(
       id: 'workspace',
@@ -446,9 +540,11 @@ class LiteSidebarBuilder {
       budgetAuthorized: budgetAuthorized,
     ).toSet();
 
-    final catalog = persona == LitePersona.organizationAdmin
-        ? _orgAdminCatalog
-        : _catalog;
+    final catalog = switch (persona) {
+      LitePersona.organizationAdmin => _orgAdminCatalog,
+      LitePersona.projectManager => _projectManagerCatalog,
+      _ => _catalog,
+    };
     final authorizedGroups = <LiteSidebarGroup>[];
     for (final group in catalog) {
       final visibleItems = <LiteSidebarItem>[];

@@ -15,8 +15,12 @@ void main() {
       expect(persona.showAi, isFalse);
       final modules = LiteModuleCatalog.modulesFor(persona);
       expect(modules, isNotEmpty);
-      expect(modules.contains(LiteModule.settings), isTrue);
-      expect(modules.contains(LiteModule.notifications), isTrue);
+      if (persona == LitePersona.projectManager) {
+        expect(modules.length, 10);
+      } else {
+        expect(modules.contains(LiteModule.settings), isTrue);
+        expect(modules.contains(LiteModule.notifications), isTrue);
+      }
 
       if (persona == LitePersona.designTeam ||
           persona == LitePersona.siteEngineer) {
@@ -35,7 +39,7 @@ void main() {
     );
     expect(
       LiteModuleCatalog.modulesFor(LitePersona.projectManager),
-      contains(LiteModule.operations),
+      isNot(contains(LiteModule.operations)),
     );
     expect(
       LiteModuleCatalog.modulesFor(LitePersona.siteEngineer),

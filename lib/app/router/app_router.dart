@@ -215,6 +215,7 @@ class _RoleAwareHomeState extends State<_RoleAwareHome> {
               persona: persona,
               module: target,
               initialTab: widget.initialTab,
+              fromDeepLink: true,
             );
           }
         });
