@@ -156,6 +156,11 @@ void main() {
       expect(find.text('Area Calculator'), findsOneWidget);
       expect(find.text('Volume Calculator'), findsOneWidget);
       expect(find.text('Concrete & Construction Calculator'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Weight & Material Calculator'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Weight & Material Calculator'), findsOneWidget);
 
       await tester.scrollUntilVisible(
@@ -166,7 +171,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Indian Civil Unit Converter'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Weight & Material Calculator'));
+      await tester.scrollUntilVisible(
+        find.text('Weight & Material Calculator'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Weight & Material Calculator'));
       await tester.pumpAndSettle();
       expect(find.textContaining('IS 1786'), findsWidgets);

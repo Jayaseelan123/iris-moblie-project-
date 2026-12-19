@@ -10,6 +10,7 @@ import 'design_system/iris_lite_ui.dart';
 import 'guided_tour/contextual_help_button.dart';
 import 'guided_tour/guided_tour_targets.dart';
 import 'lite_modules.dart';
+import 'lite_navigator.dart';
 import 'lite_persona.dart';
 import 'lite_sidebar_drawer.dart';
 
@@ -93,6 +94,24 @@ class LiteScaffold extends StatelessWidget {
           )
         : null;
 
+    final showLearningAction =
+        !showBackButton &&
+        resolvedActive != LiteModule.learning &&
+        LiteModuleCatalog.allows(persona, LiteModule.learning);
+
+    String orgName = '';
+    try {
+      orgName = context.select<AppState, String>(
+        (s) => s.organizationName.trim(),
+      );
+    } catch (_) {
+      orgName = '';
+    }
+    final headerSubtitle =
+        (orgName.isNotEmpty && orgName.toLowerCase() != 'workspace')
+        ? orgName
+        : persona.title;
+
     final attachHeaderTourKey =
         !showBackButton &&
         TickerMode.valuesOf(context).enabled &&
@@ -107,17 +126,45 @@ class LiteScaffold extends StatelessWidget {
               activeModule: resolvedActive,
             ),
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight + 4),
+        preferredSize: const Size.fromHeight(61),
         child: KeyedSubtree(
           key: attachHeaderTourKey
               ? GuidedTourTargets.screenHeader(resolvedActive)
               : null,
           child: IrisAppHeader(
             title: title,
-            subtitle: persona.title,
-            leading: showBackButton ? const BackButton() : null,
-            automaticallyImplyLeading: !showBackButton,
+            subtitle: headerSubtitle,
+            leading: showBackButton
+                ? const BackButton(color: AppColors.textPrimary)
+                : isWidePersistent
+                ? null
+                : Builder(
+                    builder: (ctx) => IconButton(
+                      tooltip: 'Open navigation menu',
+                      onPressed: () => Scaffold.of(ctx).openDrawer(),
+                      icon: const Icon(
+                        Icons.menu_rounded,
+                        size: 22,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+            automaticallyImplyLeading: false,
             actions: [
+              if (showLearningAction)
+                IconButton(
+                  tooltip: 'Learning & IS Codes',
+                  onPressed: () => LiteNavigator.open(
+                    context,
+                    persona: persona,
+                    module: LiteModule.learning,
+                  ),
+                  icon: const Icon(
+                    Icons.school_outlined,
+                    size: 21,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ?guideAction,
               ...?actions,
             ],

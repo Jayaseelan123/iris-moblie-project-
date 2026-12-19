@@ -9,7 +9,6 @@ import '../../core/providers/app_state.dart';
 import '../../features/organization/select_organization_screen.dart';
 import '../../shared/components/iris_brand_logo.dart';
 import '../../shared/components/sign_out_dialog.dart';
-import '../../shared/design_system/app_tokens.dart';
 import 'guided_tour/guided_tour_targets.dart';
 import 'lite_modules.dart';
 import 'lite_navigator.dart';
@@ -534,89 +533,106 @@ class LiteSidebarDrawer extends StatelessWidget {
 
     final content = Column(
       children: [
-        // Compact branded sidebar header
+        // Enterprise branded sidebar header
         Container(
           width: double.infinity,
           padding: EdgeInsets.only(
-            top: MediaQuery.of(context).padding.top + 12,
-            bottom: 14,
-            left: 14,
+            top: MediaQuery.of(context).padding.top + 14,
+            bottom: 16,
+            left: 16,
             right: 14,
           ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.primary,
-                AppColors.primary.withValues(alpha: 0.88),
-              ],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+          decoration: const BoxDecoration(
+            color: AppColors.primaryDark,
+            border: Border(bottom: BorderSide(color: AppColors.primary)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                    ),
-                    child: const IrisBrandLogo(
-                      size: 22,
-                      isDarkBackground: true,
-                      showSubtitle: false,
-                      isVertical: false,
-                    ),
+                  const IrisBrandLogo(
+                    size: 24,
+                    isDarkBackground: true,
+                    showSubtitle: false,
+                    isVertical: false,
                   ),
                   const SizedBox(width: 10),
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        persona.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.2,
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.2),
+                          ),
+                        ),
+                        child: Text(
+                          persona.title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.15,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ),
+                  if (state.memberships.length > 1)
+                    IconButton(
+                      tooltip: 'Switch workspace',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () {
+                        if (!isPersistent) Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SelectOrganizationScreen(),
+                          ),
+                        );
+                      },
+                      icon: Icon(
+                        Icons.swap_horiz_rounded,
+                        size: 18,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
+                    ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Text(
-                displayName.isNotEmpty && displayName != orgName
-                    ? '$orgName · $displayName'
-                    : orgName,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.94),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                orgName,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.1,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
+              if (displayName.isNotEmpty && displayName != orgName) ...[
+                const SizedBox(height: 2),
+                Text(
+                  displayName,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.78),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ],
           ),
         ),
@@ -826,20 +842,20 @@ class _SidebarItemTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             children: [
               Icon(
                 item.icon,
-                size: 17,
+                size: 18,
                 color: selected ? Colors.white : AppColors.textSecondary,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 11),
               Expanded(
                 child: Text(
                   item.label,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     color: selected ? Colors.white : AppColors.textPrimary,
                   ),

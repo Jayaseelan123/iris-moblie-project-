@@ -53,9 +53,13 @@ class LiteApi {
     return _asMap(data);
   }
 
-  Future<Json> dailyHeadcount(String siteId) async {
+  Future<Json> dailyHeadcount(String siteId, {String? date}) async {
+    final query = <String, String>{
+      if (date != null && date.isNotEmpty) 'date': date,
+    };
     final data = await _iris.read(
       '/sites/${Uri.encodeComponent(siteId)}/daily-headcount',
+      query,
     );
     return _asMap(data);
   }
@@ -80,9 +84,13 @@ class LiteApi {
     return _asMap(data);
   }
 
-  Future<Json> cementRegister(String siteId) async {
+  Future<Json> cementRegister(String siteId, {String? date}) async {
+    final query = <String, String>{
+      if (date != null && date.isNotEmpty) 'date': date,
+    };
     final data = await _iris.read(
       '/sites/${Uri.encodeComponent(siteId)}/cement-register',
+      query,
     );
     return _asMap(data);
   }

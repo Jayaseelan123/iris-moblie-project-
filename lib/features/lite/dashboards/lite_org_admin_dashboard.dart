@@ -9,13 +9,13 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/models/models.dart';
 import '../../../core/models/overview_records.dart';
 import '../../../core/providers/app_state.dart';
+import '../../../shared/components/iris_brand_logo.dart';
 import '../../../shared/design_system/app_tokens.dart';
 import '../lite_modules.dart';
 import '../lite_navigator.dart';
 import '../lite_persona.dart';
 import '../lite_sidebar_drawer.dart';
 import '../lite_widgets.dart';
-import '../screens/lite_manual_check_screen.dart';
 
 class LiteOrgAdminDashboard extends StatefulWidget {
   const LiteOrgAdminDashboard({
@@ -291,131 +291,143 @@ class _LiteOrgAdminDashboardState extends State<LiteOrgAdminDashboard> {
             // 1. Fixed Top Application Header
             Container(
               width: double.infinity,
-              padding: EdgeInsets.fromLTRB(
-                isNarrow ? 6 : 12,
-                8,
-                isNarrow ? 6 : 12,
-                8,
-              ),
               decoration: const BoxDecoration(
                 color: AppColors.surface,
                 border: Border(bottom: BorderSide(color: AppColors.border)),
               ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  child: Row(
-                    children: [
-                      if (!isWidePersistent)
-                        Builder(
-                          builder: (ctx) => IconButton(
-                            tooltip: 'Open navigation menu',
-                            onPressed: () => Scaffold.of(ctx).openDrawer(),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    isNarrow ? 4 : 8,
+                    8,
+                    isNarrow ? 8 : 12,
+                    8,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: Row(
+                        children: [
+                          if (!isWidePersistent)
+                            Builder(
+                              builder: (ctx) => IconButton(
+                                tooltip: 'Open navigation menu',
+                                onPressed: () => Scaffold.of(ctx).openDrawer(),
+                                icon: const Icon(
+                                  Icons.menu_rounded,
+                                  size: 22,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: AppColors.background,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: const IrisBrandLogo(size: 24),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 2,
+                                  crossAxisAlignment:
+                                      WrapCrossAlignment.center,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryLight,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: const Text(
+                                        'IRIS Lite',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                    const Text(
+                                      'Organization Admin',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textPrimary,
+                                        letterSpacing: -0.2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (orgName.trim().isNotEmpty &&
+                                    orgName.trim().toLowerCase() != 'workspace')
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 1),
+                                    child: Text(
+                                      orgName.trim(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Notifications',
+                            onPressed: () => LiteNavigator.open(
+                              context,
+                              persona: widget.persona,
+                              module: LiteModule.notifications,
+                            ),
                             icon: const Icon(
-                              Icons.menu_rounded,
+                              Icons.notifications_none_rounded,
+                              size: 22,
                               color: AppColors.textPrimary,
                             ),
                           ),
-                        ),
-                      Expanded(
-                        child: isNarrow
-                            ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryLight,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: const Text(
-                                      'IRIS Lite',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  const Text(
-                                    'Organization Admin',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : Wrap(
-                                spacing: 8,
-                                runSpacing: 4,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryLight,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: const Text(
-                                      'IRIS Lite',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
-                                  ),
-                                  const Text(
-                                    'Organization Admin',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
+                          const SizedBox(width: 2),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => LiteNavigator.open(
+                              context,
+                              persona: widget.persona,
+                              module: LiteModule.settings,
+                            ),
+                            child: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: AppColors.primary,
+                              child: Text(
+                                initials,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                      ),
-                      IconButton(
-                        tooltip: 'Notifications',
-                        onPressed: () => LiteNavigator.open(
-                          context,
-                          persona: widget.persona,
-                          module: LiteModule.notifications,
-                        ),
-                        icon: const Icon(
-                          Icons.notifications_none_rounded,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundColor: AppColors.primary,
-                        child: Text(
-                          initials,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -512,18 +524,6 @@ class _LiteOrgAdminDashboardState extends State<LiteOrgAdminDashboard> {
                                             'Civil Calculators ↗',
                                           ),
                                         ),
-                                        OutlinedButton(
-                                          onPressed: () => Navigator.of(context)
-                                              .push<void>(
-                                                MaterialPageRoute(
-                                                  builder: (_) =>
-                                                      ManualCheckScreen(
-                                                        persona: widget.persona,
-                                                      ),
-                                                ),
-                                              ),
-                                          child: const Text('Manual Check ↗'),
-                                        ),
                                       ],
                                     ),
                                   ],
@@ -548,19 +548,29 @@ class _LiteOrgAdminDashboardState extends State<LiteOrgAdminDashboard> {
                             else ...[
                               // 3. Operations Summary Cards
                               if (isDesktop) ...[
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    for (
-                                      var i = 0;
-                                      i < summaryCards.length;
-                                      i++
-                                    ) ...[
-                                      if (i > 0) const SizedBox(width: 12),
-                                      Expanded(child: summaryCards[i]),
+                                for (
+                                  var rowStart = 0;
+                                  rowStart < summaryCards.length;
+                                  rowStart += 4
+                                ) ...[
+                                  if (rowStart > 0) const SizedBox(height: 12),
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      for (var col = 0; col < 4; col++) ...[
+                                        if (col > 0) const SizedBox(width: 12),
+                                        Expanded(
+                                          child:
+                                              rowStart + col <
+                                                  summaryCards.length
+                                              ? summaryCards[rowStart + col]
+                                              : const SizedBox.shrink(),
+                                        ),
+                                      ],
                                     ],
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ] else if (!isTablet) ...[
                                 for (
                                   var i = 0;
@@ -734,62 +744,6 @@ class _LiteOrgAdminDashboardState extends State<LiteOrgAdminDashboard> {
                                         'IS-Code Reference Tables & Site Videos ↗',
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 14),
-
-                              // 7. Purchase & Storage Operations (Org Admin)
-                              Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surface,
-                                  borderRadius: BorderRadius.circular(
-                                    AppTokens.radiusMd,
-                                  ),
-                                  border: Border.all(color: AppColors.border),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Purchase & Storage Operations',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    for (final mod in const [
-                                      LiteModule.purchaseManagement,
-                                      LiteModule.storageManagement,
-                                      LiteModule.purchaseWeeklyReports,
-                                      LiteModule.purchaseMonthlyReports,
-                                      LiteModule.storageWeeklyReports,
-                                      LiteModule.storageMonthlyReports,
-                                    ])
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 8,
-                                        ),
-                                        child: OutlinedButton.icon(
-                                          style: OutlinedButton.styleFrom(
-                                            alignment: Alignment.centerLeft,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 14,
-                                              vertical: 12,
-                                            ),
-                                          ),
-                                          onPressed: () => LiteNavigator.open(
-                                            context,
-                                            persona: widget.persona,
-                                            module: mod,
-                                          ),
-                                          icon: Icon(mod.icon, size: 18),
-                                          label: Text('${mod.label} ↗'),
-                                        ),
-                                      ),
                                   ],
                                 ),
                               ),

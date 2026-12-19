@@ -9,6 +9,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/models/models.dart';
 import '../../../core/offline/lite_offline_store.dart';
 import '../../../core/providers/app_state.dart';
+import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
 import '../design_system/iris_lite_ui.dart';
 import '../lite_modules.dart';
@@ -26,11 +27,13 @@ class LitePurchaseScreen extends StatefulWidget {
   const LitePurchaseScreen({
     super.key,
     required this.persona,
+    this.initialTab,
     @visibleForTesting this.service,
     @visibleForTesting this.api,
   });
 
   final LitePersona persona;
+  final String? initialTab;
   final LitePurchaseStorageService? service;
   final LiteApi? api;
 
@@ -48,8 +51,22 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
   String? _error;
   bool _poDisabled = false;
   List<LitePurchaseRecord> _all = const [];
+  List<VendorItem> _vendors = const [];
+  List<({SiteItem site, int closingBags})> _lowStockAlerts = const [];
   String _statusFilter = 'all';
+  String _indentScope = 'open';
   String _projectFilter = 'all';
+  late String _activeTab = _normalizeTab(widget.initialTab);
+
+  static const int _lowStockThresholdBags = 25;
+
+  static String _normalizeTab(String? raw) => switch (raw?.toLowerCase()) {
+    'indents' || 'all' => 'indents',
+    'pos' => 'pos',
+    'vendors' => 'vendors',
+    'alerts' => 'alerts',
+    _ => 'indents',
+  };
 
   @override
   void initState() {
@@ -97,10 +114,26 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
         await state.fetchLiveData(silent: true, liteOnly: true);
       }
       final res = await _service.loadPurchases(state.projects);
+      final vendors = await ApiService().fetchLiveVendors();
+      final alerts = <({SiteItem site, int closingBags})>[];
+      for (final s in state.sites.take(12)) {
+        try {
+          final cem = await _api.cementRegister(s.id);
+          final o = (num.tryParse('${cem['opening'] ?? cem['opening_balance'] ?? 0}') ?? 0).round();
+          final r = (num.tryParse('${cem['received'] ?? cem['received_qty'] ?? 0}') ?? 0).round();
+          final u = (num.tryParse('${cem['used'] ?? cem['used_qty'] ?? 0}') ?? 0).round();
+          final closing = (num.tryParse('${cem['closing'] ?? (o + r - u)}') ?? (o + r - u)).round();
+          if (cem.isNotEmpty && closing <= _lowStockThresholdBags) {
+            alerts.add((site: s, closingBags: closing));
+          }
+        } catch (_) {}
+      }
       if (!mounted) return;
       setState(() {
         _all = res.records;
         _poDisabled = res.purchaseOrdersDisabled;
+        _vendors = vendors ?? state.vendors;
+        _lowStockAlerts = alerts;
         _loading = false;
       });
     } catch (e) {
@@ -135,11 +168,55 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
     }
   }
 
+  Future<void> _openAddVendorDialog() async {
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _AddVendorDialog(),
+    );
+    if (created == true && mounted) {
+      await _load();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final projects = context.watch<AppState>().projects;
     final query = _searchCtrl.text.trim().toLowerCase();
+    final indentsAll = _all.where((r) => r.source != 'purchase_order').toList();
+    final openIndentsList = indentsAll
+        .where(
+          (r) =>
+              r.normalizedStatus == 'draft' ||
+              r.normalizedStatus == 'submitted',
+        )
+        .toList();
+    final poRecords = _all.where((r) => r.source == 'purchase_order').toList();
+    final draftPoCount =
+        poRecords.where((r) => r.normalizedStatus == 'draft').length;
+    final pendingPoCount =
+        poRecords.where((r) => r.normalizedStatus == 'submitted').length;
+    final awaitingDeliveryCount =
+        poRecords.where((r) => r.normalizedStatus == 'approved').length;
+    final activeApprovedVendors = _vendors
+        .where((v) {
+          final st = v.status.trim().toLowerCase();
+          return st.isEmpty || st == 'approved' || st == 'active';
+        })
+        .length;
+
     final filtered = _all.where((r) {
+      final isPo = r.source == 'purchase_order';
+      if (_activeTab == 'pos' && !isPo) {
+        return false;
+      }
+      if (_activeTab == 'indents') {
+        if (isPo) return false;
+        if (_indentScope == 'open' &&
+            r.normalizedStatus != 'draft' &&
+            r.normalizedStatus != 'submitted') {
+          return false;
+        }
+      }
       if (_projectFilter != 'all' && r.projectId != _projectFilter) {
         return false;
       }
@@ -152,6 +229,23 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
             r.referenceNumber.toLowerCase().contains(query);
       }
       return true;
+    }).toList();
+
+    final filteredVendors = _vendors.where((v) {
+      if (query.isEmpty) return true;
+      return v.name.toLowerCase().contains(query) ||
+          v.category.toLowerCase().contains(query) ||
+          v.contactPerson.toLowerCase().contains(query) ||
+          v.email.toLowerCase().contains(query);
+    }).toList();
+
+    final filteredAlerts = _lowStockAlerts.where((a) {
+      if (_projectFilter != 'all' && a.site.projectId != _projectFilter) {
+        return false;
+      }
+      if (query.isEmpty) return true;
+      return a.site.name.toLowerCase().contains(query) ||
+          a.site.projectName.toLowerCase().contains(query);
     }).toList();
 
     final summary = LitePurchaseStorageService.summarizePurchases(_all);
@@ -183,11 +277,132 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
-                const IrisPageHeader(
-                  title: 'Purchase Management',
+                IrisPageHeader(
+                  eyebrow: 'IRIS Lite · Non-AI Procurement',
+                  title: 'Procurement & Vendors',
                   description:
-                      'Track purchase records, approvals, and authorized spend by zone.',
+                      'Manage site material indents, deterministic Purchase Orders, approved vendors, and low-stock replenishment.',
+                  actions: [
+                    IrisSecondaryButton(
+                      label: '+ Add Vendor',
+                      icon: Icons.storefront_outlined,
+                      onPressed: _loading ? null : _openAddVendorDialog,
+                    ),
+                    IrisPrimaryButton(
+                      label: '+ Create Draft PO',
+                      icon: Icons.add_rounded,
+                      onPressed: _loading ? null : _openCreateDialog,
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 12),
+                IrisStatRow(
+                  children: [
+                    IrisStatCard(
+                      label: 'Open Indents',
+                      value: '${openIndentsList.length}',
+                      icon: Icons.assignment_outlined,
+                      background: AppColors.infoBg,
+                      foreground: AppColors.info,
+                    ),
+                    IrisStatCard(
+                      label: 'Draft & Pending POs',
+                      value: '${draftPoCount + pendingPoCount}',
+                      icon: Icons.shopping_bag_outlined,
+                      background: AppColors.primaryLight,
+                      foreground: AppColors.primary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                IrisStatRow(
+                  children: [
+                    IrisStatCard(
+                      label: 'Awaiting Delivery',
+                      value: '$awaitingDeliveryCount',
+                      icon: Icons.local_shipping_outlined,
+                      background: AppColors.kpiActualBg,
+                      foreground: AppColors.kpiActual,
+                    ),
+                    IrisStatCard(
+                      label: 'Low-Stock Alerts',
+                      value: '${_lowStockAlerts.length}',
+                      icon: Icons.warning_amber_rounded,
+                      background: AppColors.dangerBg,
+                      foreground: AppColors.danger,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'POs: $draftPoCount draft · $pendingPoCount pending · Approved Vendors: $activeApprovedVendors',
+                  style: AppTokens.caption,
+                ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final tab in [
+                        (
+                          id: 'indents',
+                          label: 'Material Indents (${indentsAll.length})',
+                        ),
+                        (
+                          id: 'pos',
+                          label: 'Purchase Orders (${poRecords.length})',
+                        ),
+                        (
+                          id: 'vendors',
+                          label: 'Vendors (${_vendors.length})',
+                        ),
+                        (
+                          id: 'alerts',
+                          label:
+                              'Low-Stock Site Alerts (${_lowStockAlerts.length})',
+                        ),
+                      ]) ...[
+                        ChoiceChip(
+                          label: Text(tab.label),
+                          selected: _activeTab == tab.id,
+                          onSelected: (_) =>
+                              setState(() => _activeTab = tab.id),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
+                ),
+                if (_activeTab == 'indents') ...[
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Site Material Indents',
+                    style: AppTokens.h2,
+                  ),
+                  const SizedBox(height: 2),
+                  const Text(
+                    'Raised by Store Managers & Site Engineers.',
+                    style: AppTokens.caption,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Open'),
+                        selected: _indentScope == 'open',
+                        onSelected: (_) =>
+                            setState(() => _indentScope = 'open'),
+                      ),
+                      ChoiceChip(
+                        label: const Text('All'),
+                        selected: _indentScope == 'all',
+                        onSelected: (_) =>
+                            setState(() => _indentScope = 'all'),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 12),
                 if (_poDisabled)
                   Container(
@@ -367,7 +582,65 @@ class _LitePurchaseScreenState extends State<LitePurchaseScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                if (filtered.isEmpty)
+                if (_activeTab == 'vendors') ...[
+                  if (filteredVendors.isEmpty)
+                    const LiteStateView.empty(
+                      'No vendors found matching the search.',
+                    )
+                  else
+                    for (final v in filteredVendors)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: ListTile(
+                          leading: const Icon(
+                            Icons.storefront_outlined,
+                            color: AppColors.primary,
+                          ),
+                          title: Text(
+                            v.name,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: Text(
+                            '${v.category.isEmpty ? 'General' : v.category} · ${v.contactPerson.isEmpty ? v.email : v.contactPerson}',
+                            style: AppTokens.caption,
+                          ),
+                          trailing: IrisStatusBadge(
+                            label: v.status.isEmpty ? 'Active' : v.status,
+                            tone: IrisStatusBadge.toneForStatus(
+                              v.status.isEmpty ? 'active' : v.status,
+                            ),
+                          ),
+                        ),
+                      ),
+                ] else if (_activeTab == 'alerts') ...[
+                  if (filteredAlerts.isEmpty)
+                    const LiteStateView.empty(
+                      'No low-stock site alerts below 25 bags.',
+                    )
+                  else
+                    for (final alert in filteredAlerts)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: ListTile(
+                          leading: const Icon(
+                            Icons.warning_amber_rounded,
+                            color: AppColors.danger,
+                          ),
+                          title: Text(
+                            '${alert.site.name} (${alert.site.projectName})',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: Text(
+                            'Cement stock: ${alert.closingBags} bags · Min threshold: $_lowStockThresholdBags bags · Replenish: ${(_lowStockThresholdBags * 2 - alert.closingBags).clamp(1, 500)} bags',
+                            style: AppTokens.caption,
+                          ),
+                          trailing: TextButton(
+                            onPressed: _openCreateDialog,
+                            child: const Text('Draft PO'),
+                          ),
+                        ),
+                      ),
+                ] else if (filtered.isEmpty)
                   const LiteStateView.empty(
                     'No purchase records match the selected filters.',
                   )
@@ -1325,6 +1598,141 @@ class _SettlementReferenceDialogState
             Navigator.pop(context, _utrCtrl.text.trim());
           },
           child: const Text('Confirm'),
+        ),
+      ],
+    );
+  }
+}
+
+class _AddVendorDialog extends StatefulWidget {
+  const _AddVendorDialog();
+
+  @override
+  State<_AddVendorDialog> createState() => _AddVendorDialogState();
+}
+
+class _AddVendorDialogState extends State<_AddVendorDialog> {
+  final _nameCtrl = TextEditingController();
+  final _contactCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  String _category = 'materials';
+  String? _error;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _contactCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final name = _nameCtrl.text.trim();
+    if (name.isEmpty) {
+      setState(() => _error = 'Vendor name is required.');
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    final ok = await ApiService().createLiveVendor(
+      VendorItem(
+        id: '',
+        name: name,
+        category: _category,
+        contactPerson: _contactCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
+        phone: _phoneCtrl.text.trim(),
+      ),
+    );
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() {
+        _submitting = false;
+        _error = ApiService().lastMutationError ?? 'Could not create vendor.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Add Vendor'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _nameCtrl,
+              enabled: !_submitting,
+              decoration: const InputDecoration(labelText: 'Vendor Name *'),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _category,
+              decoration: const InputDecoration(labelText: 'Category'),
+              items: const [
+                DropdownMenuItem(value: 'materials', child: Text('Materials')),
+                DropdownMenuItem(
+                  value: 'subcontractor',
+                  child: Text('Subcontractor'),
+                ),
+                DropdownMenuItem(value: 'equipment', child: Text('Equipment')),
+              ],
+              onChanged: _submitting
+                  ? null
+                  : (v) {
+                      if (v != null) setState(() => _category = v);
+                    },
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _contactCtrl,
+              enabled: !_submitting,
+              decoration: const InputDecoration(labelText: 'Contact Person'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _emailCtrl,
+              enabled: !_submitting,
+              decoration: const InputDecoration(labelText: 'Email'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _phoneCtrl,
+              enabled: !_submitting,
+              decoration: const InputDecoration(labelText: 'Phone'),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _error!,
+                style: const TextStyle(
+                  color: AppColors.danger,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _submitting ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submitting ? null : _submit,
+          child: Text(_submitting ? 'Saving…' : 'Add Vendor'),
         ),
       ],
     );

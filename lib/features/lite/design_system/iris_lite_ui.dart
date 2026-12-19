@@ -33,7 +33,7 @@ class IrisCardDecoration {
   }
 }
 
-/// Compact app header: official IRIS logo + branding + optional actions.
+/// Compact enterprise app header: menu/back + official IRIS logo + title + workspace subtitle + actions.
 class IrisAppHeader extends StatelessWidget implements PreferredSizeWidget {
   const IrisAppHeader({
     super.key,
@@ -51,23 +51,33 @@ class IrisAppHeader extends StatelessWidget implements PreferredSizeWidget {
   final bool automaticallyImplyLeading;
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 4);
+  Size get preferredSize => const Size.fromHeight(61);
 
   @override
   Widget build(BuildContext context) {
+    final hasSubtitle = subtitle != null && subtitle!.trim().isNotEmpty;
     return AppBar(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      scrolledUnderElevation: 0.5,
-      shadowColor: Colors.black.withValues(alpha: 0.06),
+      scrolledUnderElevation: 0,
+      toolbarHeight: 60,
       centerTitle: false,
       automaticallyImplyLeading: automaticallyImplyLeading,
       leading: leading,
-      titleSpacing: 8,
+      leadingWidth: leading == null && !automaticallyImplyLeading ? 0 : 48,
+      titleSpacing: (leading == null && !automaticallyImplyLeading) ? 16 : 4,
       title: Row(
         children: [
-          const IrisBrandLogo(size: 28),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: const IrisBrandLogo(size: 24),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -79,21 +89,23 @@ class IrisAppHeader extends StatelessWidget implements PreferredSizeWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
-                    letterSpacing: -0.2,
+                    letterSpacing: -0.25,
+                    height: 1.2,
                   ),
                 ),
-                if (subtitle != null && subtitle!.trim().isNotEmpty)
+                if (hasSubtitle)
                   Text(
                     subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textSecondary,
+                      height: 1.25,
                     ),
                   ),
               ],
@@ -101,7 +113,13 @@ class IrisAppHeader extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      actions: actions,
+      actions: actions == null || actions!.isEmpty
+          ? null
+          : [...actions!, const SizedBox(width: 6)],
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(height: 1, thickness: 1, color: AppColors.border),
+      ),
     );
   }
 }

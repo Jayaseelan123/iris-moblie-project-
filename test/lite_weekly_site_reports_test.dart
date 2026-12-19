@@ -103,14 +103,14 @@ class _FakeWeeklyReportsApi extends LiteApi {
   };
 
   @override
-  Future<Json> cementRegister(String projectId) async => {
+  Future<Json> cementRegister(String projectId, {String? date}) async => {
     'items': [
       {'opening': 120, 'received': 80, 'used': 50},
     ],
   };
 
   @override
-  Future<Json> dailyHeadcount(String projectId) async => {
+  Future<Json> dailyHeadcount(String projectId, {String? date}) async => {
     'items': [
       {'trade': 'Mason', 'headcount': 6},
       {'trade': 'Helper', 'headcount': 10},
@@ -648,7 +648,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('+ Step-by-Step Report'), findsOneWidget);
+      expect(find.text('+ Step-by-Step Report'), findsNothing);
       expect(find.text('+ Compile Weekly Report'), findsOneWidget);
       expect(find.text('Total: 1'), findsOneWidget);
       expect(find.text('Draft: 1'), findsOneWidget);

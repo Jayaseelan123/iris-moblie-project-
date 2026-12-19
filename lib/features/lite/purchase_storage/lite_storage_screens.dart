@@ -11,6 +11,7 @@ import '../../../core/services/api_service.dart';
 import '../../../shared/design_system/app_tokens.dart';
 import '../design_system/iris_lite_ui.dart';
 import '../lite_modules.dart';
+import '../lite_navigator.dart';
 import '../lite_persona.dart';
 import '../lite_widgets.dart';
 import 'lite_purchase_storage_service.dart';
@@ -41,6 +42,9 @@ class _LiteStorageScreenState extends State<LiteStorageScreen> {
   bool _uploading = false;
   String? _error;
   String? _uploadError;
+  int _posAwaitingDelivery = 0;
+
+  static const int _lowStockThresholdBags = 25;
   LiteStorageSnapshot? _snapshot;
 
   int _tab = 0; // 0 = Digital File Storage, 1 = Material Storage / Inventory
@@ -75,9 +79,19 @@ class _LiteStorageScreenState extends State<LiteStorageScreen> {
         projects: state.projects,
         sites: state.sites,
       );
+      var awaitingDelivery = 0;
+      try {
+        final pos = await ApiService().fetchLivePurchaseOrders();
+        if (pos != null) {
+          awaitingDelivery = pos
+              .where((p) => p.status.trim().toLowerCase() == 'approved')
+              .length;
+        }
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
         _snapshot = snap;
+        _posAwaitingDelivery = awaitingDelivery;
         _loading = false;
       });
     } catch (e) {
@@ -229,12 +243,17 @@ class _LiteStorageScreenState extends State<LiteStorageScreen> {
     final snap = _snapshot;
     final projects = context.watch<AppState>().projects;
 
+    final stocks = snap?.materialStocks ?? const <LiteMaterialStockRecord>[];
+    final lowStockItems =
+        stocks.where((s) => s.closingBags <= _lowStockThresholdBags).toList();
+    final isOrgAdmin = widget.persona == LitePersona.organizationAdmin;
+
     return LiteScaffold(
       persona: widget.persona,
-      title: 'Storage Management',
+      title: 'Site Store & Delivery Receipts',
       activeModule: LiteModule.storageManagement,
       onRefresh: _load,
-      floatingActionButton: _tab == 0
+      floatingActionButton: (_tab == 0 && !isOrgAdmin)
           ? FloatingActionButton.extended(
               onPressed: _uploading ? null : _uploadFile,
               icon: const Icon(Icons.upload_file_rounded),
@@ -250,12 +269,107 @@ class _LiteStorageScreenState extends State<LiteStorageScreen> {
           : ListView(
               padding: const EdgeInsets.all(AppTokens.md),
               children: [
-                const IrisPageHeader(
-                  title: 'Storage Management',
+                IrisPageHeader(
+                  eyebrow: 'IRIS Lite · Read-Only Store Oversight',
+                  title: 'Site Store & Delivery Receipts',
                   description:
-                      'Digital file storage capacity and material inventory by zone.',
+                      'Monitor site stock balances, reorder alerts, and Goods Receipt Notes (GRNs) captured by Store Managers on mobile.',
+                  actions: [
+                    IrisSecondaryButton(
+                      label: 'Open Procurement ↗',
+                      icon: Icons.shopping_bag_outlined,
+                      onPressed: () => LiteNavigator.open(
+                        context,
+                        persona: widget.persona,
+                        module: LiteModule.purchaseManagement,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.infoBg,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: AppColors.info.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: const Text(
+                    'Mobile-first store capture: Store Managers record live-camera GRN deliveries, daily stock inward/outward counts, and site indents in the IRIS Mobile App. This desktop screen provides read-only oversight.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w500,
+                      height: 1.35,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
+                IrisStatRow(
+                  children: [
+                    IrisStatCard(
+                      label: 'Low-Stock Alerts',
+                      value: '${lowStockItems.length}',
+                      icon: Icons.warning_amber_rounded,
+                      background: AppColors.dangerBg,
+                      foreground: AppColors.danger,
+                    ),
+                    IrisStatCard(
+                      label: 'Delivery Receipts (GRNs)',
+                      value: '0',
+                      icon: Icons.receipt_long_outlined,
+                      background: AppColors.primaryLight,
+                      foreground: AppColors.primary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                IrisStatRow(
+                  children: [
+                    IrisStatCard(
+                      label: 'POs Awaiting Delivery',
+                      value: '$_posAwaitingDelivery',
+                      icon: Icons.local_shipping_outlined,
+                      background: AppColors.kpiActualBg,
+                      foreground: AppColors.kpiActual,
+                    ),
+                    IrisStatCard(
+                      label: 'Sites Monitored',
+                      value: '${stocks.length}',
+                      icon: Icons.domain_rounded,
+                      background: AppColors.infoBg,
+                      foreground: AppColors.info,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    TextButton(
+                      onPressed: () => LiteNavigator.open(
+                        context,
+                        persona: widget.persona,
+                        module: LiteModule.purchaseManagement,
+                        initialTab: 'alerts',
+                      ),
+                      child: const Text('View Low-Stock Alerts ↗'),
+                    ),
+                    TextButton(
+                      onPressed: () => LiteNavigator.open(
+                        context,
+                        persona: widget.persona,
+                        module: LiteModule.purchaseManagement,
+                        initialTab: 'pos',
+                      ),
+                      child: const Text('View Awaiting POs ↗'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 IrisFilterChips(
                   options: const [
                     'A. Digital File Storage',
@@ -523,43 +637,117 @@ class _MaterialInventoryBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (stocks.isEmpty) {
-      return const LiteStateView.empty(
-        'No physical site material stock records found.',
-      );
-    }
+    final lowStockAlerts = stocks
+        .where((s) => s.closingBags <= 25)
+        .toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Physical Site Cement / Material Stock (Separated from Digital Storage)',
+          'Site Stock Balances (Read-Only)',
+          style: AppTokens.h2,
+        ),
+        const SizedBox(height: 2),
+        const Text(
+          'Live stock quantities & reorder thresholds.',
           style: AppTokens.caption,
         ),
         const SizedBox(height: 10),
-        for (final s in stocks)
-          Card(
-            margin: const EdgeInsets.only(bottom: 8),
-            child: ListTile(
-              leading: const Icon(
-                Icons.inventory_2_outlined,
-                color: AppColors.primary,
-              ),
-              title: Text(
-                '${s.siteName} (${s.projectName})',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              subtitle: Text(
-                'Opening: ${s.openingBags} · Received: ${s.receivedBags} · Issued: ${s.issuedBags} bags',
-              ),
-              trailing: Text(
-                '${s.closingBags} bags',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
+        if (stocks.isEmpty)
+          const LiteStateView.empty(
+            'No catalog materials configured for this site yet.',
+          )
+        else
+          for (final s in stocks)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                leading: const Icon(
+                  Icons.inventory_2_outlined,
                   color: AppColors.primary,
+                ),
+                title: Text(
+                  '${s.siteName} (${s.projectName})',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  'Opening: ${s.openingBags} · Received: ${s.receivedBags} · Issued: ${s.issuedBags} bags · Threshold: 25 bags',
+                ),
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${s.closingBags} bags',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: s.closingBags <= 25
+                            ? AppColors.danger
+                            : AppColors.primary,
+                      ),
+                    ),
+                    Text(
+                      s.closingBags <= 25 ? 'Low Stock' : 'In Stock',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: s.closingBags <= 25
+                            ? AppColors.danger
+                            : AppColors.kpiActual,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
+        const SizedBox(height: 16),
+        const Text(
+          'Reorder Alerts Across Sites',
+          style: AppTokens.h2,
+        ),
+        const SizedBox(height: 2),
+        const Text(
+          'Items requiring replenishment from Procurement.',
+          style: AppTokens.caption,
+        ),
+        const SizedBox(height: 10),
+        if (lowStockAlerts.isEmpty)
+          const LiteStateView.empty('No active low-stock alerts.')
+        else
+          for (final a in lowStockAlerts)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                leading: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.danger,
+                ),
+                title: Text(
+                  '${a.siteName} (${a.projectName})',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  'Available: ${a.closingBags} bags · Reorder threshold: 25 bags · Replenish: ${(50 - a.closingBags).clamp(1, 500)} bags',
+                ),
+                trailing: const IrisStatusBadge(
+                  label: 'Reorder',
+                  tone: IrisBadgeTone.danger,
+                ),
+              ),
+            ),
+        const SizedBox(height: 16),
+        const Text(
+          'Goods Receipt Notes (GRNs)',
+          style: AppTokens.h2,
+        ),
+        const SizedBox(height: 2),
+        const Text(
+          'Verified deliveries logged at site stores.',
+          style: AppTokens.caption,
+        ),
+        const SizedBox(height: 10),
+        const LiteStateView.empty('No delivery receipts recorded yet.'),
       ],
     );
   }

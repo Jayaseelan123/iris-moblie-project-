@@ -177,16 +177,21 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
         if (isOrgAdmin)
           IconButton(
             tooltip: 'Plan & Upgrade',
+            visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).push<void>(
               MaterialPageRoute<void>(
                 builder: (_) =>
                     ProjectPlanUpgradeScreen(persona: widget.persona),
               ),
             ),
-            icon: const Icon(Icons.workspace_premium_outlined),
+            icon: const Icon(Icons.workspace_premium_outlined, size: 22),
           ),
         IconButton(
-          icon: Icon(_showSearch ? Icons.search_off_rounded : Icons.search_rounded),
+          icon: Icon(
+            _showSearch ? Icons.search_off_rounded : Icons.search_rounded,
+            size: 22,
+          ),
+          visualDensity: VisualDensity.compact,
           tooltip: _showSearch ? 'Hide search' : 'Search',
           onPressed: () {
             setState(() {
@@ -229,76 +234,95 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                IrisStatRow(
-                  children: [
-                    IrisStatCard(
-                      label: 'Total Projects',
-                      value: '${projects.length}',
-                      icon: Icons.business_center_outlined,
-                      background: AppColors.kpiProgressBg,
-                      foreground: AppColors.kpiProgress,
-                    ),
-                    IrisStatCard(
-                      label: 'Active',
-                      value: '$activeCount',
-                      icon: Icons.play_circle_outline,
-                      background: AppColors.kpiActualBg,
-                      foreground: AppColors.kpiActual,
-                    ),
-                    IrisStatCard(
-                      label: 'Total Sites',
-                      value: '${sites.length}',
-                      icon: Icons.location_on_outlined,
-                      background: AppColors.kpiWorkforceBg,
-                      foreground: AppColors.kpiWorkforce,
-                    ),
-                    IrisStatCard(
-                      label: 'Team',
-                      value: '${state.activeMembers.length}',
-                      icon: Icons.groups_2_outlined,
-                      background: AppColors.primaryLight,
-                      foreground: AppColors.primary,
-                    ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final statCards = [
+                      IrisStatCard(
+                        label: 'Total Projects',
+                        value: '${projects.length}',
+                        icon: Icons.business_center_outlined,
+                        background: AppColors.kpiProgressBg,
+                        foreground: AppColors.kpiProgress,
+                      ),
+                      IrisStatCard(
+                        label: 'Active',
+                        value: '$activeCount',
+                        icon: Icons.play_circle_outline,
+                        background: AppColors.kpiActualBg,
+                        foreground: AppColors.kpiActual,
+                      ),
+                      IrisStatCard(
+                        label: 'Total Sites',
+                        value: '${sites.length}',
+                        icon: Icons.location_on_outlined,
+                        background: AppColors.kpiWorkforceBg,
+                        foreground: AppColors.kpiWorkforce,
+                      ),
+                      IrisStatCard(
+                        label: 'Team',
+                        value: '${state.activeMembers.length}',
+                        icon: Icons.groups_2_outlined,
+                        background: AppColors.primaryLight,
+                        foreground: AppColors.primary,
+                      ),
+                    ];
+                    if (constraints.maxWidth >= 600) {
+                      return IrisStatRow(children: statCards);
+                    }
+                    return Column(
+                      children: [
+                        IrisStatRow(children: [statCards[0], statCards[1]]),
+                        const SizedBox(height: 10),
+                        IrisStatRow(children: [statCards[2], statCards[3]]),
+                      ],
+                    );
+                  },
                 ),
                 if (isOrgAdmin) ...[
                   const SizedBox(height: 12),
                   IrisModuleCard(
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.workspace_premium_outlined,
-                            color: AppColors.primary,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Subscription: ${LitePlan.planId} (${LitePlan.monthlyLabel}/mo)',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final compact = constraints.maxWidth < 360;
+                        final infoRow = Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryLight,
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                              Text(
-                                'Zones: ${projects.length} · Sites: ${sites.length} · Team: ${state.activeMembers.length} · 0 AI credits',
-                                style: AppTokens.caption,
+                              child: const Icon(
+                                Icons.workspace_premium_outlined,
+                                color: AppColors.primary,
+                                size: 20,
                               ),
-                            ],
-                          ),
-                        ),
-                        IrisSecondaryButton(
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Subscription: ${LitePlan.planId} (${LitePlan.monthlyLabel}/mo)',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Zones: ${projects.length} · Sites: ${sites.length} · Team: ${state.activeMembers.length} · 0 AI credits',
+                                    style: AppTokens.caption,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                        final planBtn = IrisSecondaryButton(
                           label: 'Plan',
                           onPressed: () => Navigator.of(context).push<void>(
                             MaterialPageRoute<void>(
@@ -307,8 +331,25 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        );
+                        if (compact) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              infoRow,
+                              const SizedBox(height: 10),
+                              planBtn,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: infoRow),
+                            const SizedBox(width: 10),
+                            planBtn,
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -326,10 +367,13 @@ class _LiteProjectsSitesScreenState extends State<LiteProjectsSitesScreen> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  IrisFilterChips(
-                    options: _statusOptions,
-                    selected: _statusFilter,
-                    onSelected: (v) => setState(() => _statusFilter = v),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IrisFilterChips(
+                      options: _statusOptions,
+                      selected: _statusFilter,
+                      onSelected: (v) => setState(() => _statusFilter = v),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 16),

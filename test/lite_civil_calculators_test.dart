@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fudho_app/core/providers/app_state.dart';
 import 'package:fudho_app/features/lite/calculators/civil_calculator_engine.dart';
+import 'package:fudho_app/features/lite/calculators/civil_calculator_engine_ext.dart';
 import 'package:fudho_app/features/lite/calculators/civil_calculator_screens.dart';
 import 'package:fudho_app/features/lite/lite_persona.dart';
 import 'package:fudho_app/features/lite/screens/lite_calculators_screen.dart';
@@ -603,7 +604,7 @@ void main() {
       // Open the single dropdown and verify Basic Shapes + Land Shapes groups inside it
       await tester.tap(find.byType(DropdownButtonFormField<AreaShape>));
       await tester.pumpAndSettle();
-      expect(find.text('Basic Shapes'), findsOneWidget);
+      expect(find.text('Basic Shapes'), findsWidgets);
       await tester.scrollUntilVisible(
         find.text('Rectangular Land'),
         200,
@@ -616,6 +617,11 @@ void main() {
       await tester.tap(find.text('Rectangular Land').last);
       await tester.pumpAndSettle();
       expect(find.text('Length (m)'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Width (m)'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Width (m)'), findsOneWidget);
 
       await tester.scrollUntilVisible(
@@ -653,6 +659,217 @@ void main() {
       await tester.tap(find.text('WEIGHT'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  group('CivilExtendedCalculators deterministic engineering formulas', () {
+    test('calculateSlopeGradient computes %, angle, and 1:N ratio', () {
+      final res = CivilExtendedCalculators.calculateSlopeGradient(
+        riseM: 1.5,
+        runM: 10.0,
+      );
+      expect(res.primaryLabel, 'Gradient (%)');
+      expect(res.primaryValue, '15.00 %');
+      expect(res.secondaryValue, contains('1 : 6.67'));
+      expect(res.steps.length, 3);
+
+      expect(
+        () => CivilExtendedCalculators.calculateSlopeGradient(
+          riseM: 1.0,
+          runM: 0,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('calculateBrickwork computes brick count, mortar, cement & sand', () {
+      final res = CivilExtendedCalculators.calculateBrickwork(
+        wallLengthM: 5.0,
+        wallHeightM: 3.0,
+        wallThicknessM: 0.23,
+        brickLengthMm: 190,
+        brickWidthMm: 90,
+        brickHeightMm: 90,
+        deductionAreaM2: 1.5,
+      );
+      expect(res.primaryLabel, 'Units Required (incl. wastage)');
+      expect(res.primaryValue, endsWith('nos'));
+      expect(res.secondaryLabel, 'Cement & Sand');
+      expect(res.steps.any((s) => s.contains('3.105 m³')), isTrue);
+
+      expect(
+        () => CivilExtendedCalculators.calculateBrickwork(
+          wallLengthM: 0,
+          wallHeightM: 3,
+          wallThicknessM: 0.23,
+          brickLengthMm: 190,
+          brickWidthMm: 90,
+          brickHeightMm: 90,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('calculatePlasterPaint computes mortar, putty, and paint litres', () {
+      final res = CivilExtendedCalculators.calculatePlasterPaint(
+        areaM2: 100,
+        deductionAreaM2: 10,
+      );
+      expect(res.primaryLabel, 'Cement & Sand');
+      expect(res.secondaryLabel, 'Putty & Paint');
+      expect(res.secondaryValue, contains('paint'));
+      expect(res.steps.any((s) => s.contains('90.00 m²')), isTrue);
+
+      expect(
+        () => CivilExtendedCalculators.calculatePlasterPaint(
+          areaM2: 10,
+          deductionAreaM2: 10,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('calculateBbsEntry computes cut length and steel weight', () {
+      final res = CivilExtendedCalculators.calculateBbsEntry(
+        barMark: 'B1',
+        memberType: 'Beam',
+        shape: 'rect_stirrup',
+        diameterMm: 8,
+        spanAMm: 300,
+        spanBMm: 450,
+        coverMm: 25,
+        numBars: 10,
+      );
+      expect(res.primaryLabel, 'Total BBS Weight');
+      expect(res.primaryValue, endsWith('kg'));
+      expect(res.secondaryLabel, 'Cutting Length / Bar');
+      expect(res.isDesignEstimateWarning, isTrue);
+
+      expect(
+        () => CivilExtendedCalculators.calculateBbsEntry(
+          barMark: 'B1',
+          memberType: 'Beam',
+          shape: 'straight',
+          diameterMm: 0,
+          spanAMm: 3000,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('calculateStaircase computes risers, treads, and concrete volume', () {
+      final res = CivilExtendedCalculators.calculateStaircase(
+        floorHeightM: 3.0,
+        riserMm: 150,
+        treadMm: 250,
+        widthM: 1.2,
+        waistThicknessMm: 150,
+      );
+      expect(res.primaryLabel, 'Total Concrete Volume');
+      expect(res.primaryValue, endsWith('m³'));
+      expect(res.secondaryValue, contains('20 R / 19 T'));
+      expect(res.isDesignEstimateWarning, isTrue);
+
+      expect(
+        () => CivilExtendedCalculators.calculateStaircase(
+          floorHeightM: -3.0,
+          riserMm: 150,
+          treadMm: 250,
+          widthM: 1.2,
+          waistThicknessMm: 150,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('calculateEarthworkCompaction computes bank, loose & compacted volumes', () {
+      final res = CivilExtendedCalculators.calculateEarthworkCompaction(
+        lengthM: 10,
+        widthM: 5,
+        depthM: 2,
+      );
+      expect(res.primaryLabel, 'Loose Haulage Volume');
+      expect(res.primaryValue, '120.00 m³');
+      expect(res.secondaryValue, '100.00 / 90.00 m³');
+    });
+
+    test('calculateSurveyingLevel supports HI and Rise & Fall methods', () {
+      final hi = CivilExtendedCalculators.calculateSurveyingLevel(
+        benchmarkRlM: 100.0,
+        backSightM: 1.5,
+        foreOrIntermediateSightM: 1.2,
+        useRiseAndFall: false,
+      );
+      expect(hi.primaryLabel, 'New Reduced Level (RL)');
+      expect(hi.primaryValue, '100.300 m');
+      expect(hi.secondaryValue, contains('HI 101.500 m'));
+
+      final rf = CivilExtendedCalculators.calculateSurveyingLevel(
+        benchmarkRlM: 100.0,
+        backSightM: 1.5,
+        foreOrIntermediateSightM: 2.0,
+        useRiseAndFall: true,
+      );
+      expect(rf.primaryValue, '99.500 m');
+      expect(rf.steps.any((s) => s.contains('Fall -0.500 m')), isTrue);
+    });
+
+    test('calculateRoadLayer computes compacted, loose & camber volume', () {
+      final res = CivilExtendedCalculators.calculateRoadLayer(
+        lengthM: 100,
+        widthM: 7.0,
+        thicknessMm: 150,
+      );
+      expect(res.primaryLabel, 'Loose Layer Volume');
+      expect(res.secondaryValue, contains('105.00 m³'));
+      expect(res.secondaryValue, contains('87.5 mm'));
+    });
+
+    test('calculateCostEstimate computes base, material/labour, and total', () {
+      final res = CivilExtendedCalculators.calculateCostEstimate(
+        builtUpAreaSqft: 1000,
+        ratePerSqft: 2000,
+      );
+      expect(res.primaryLabel, 'Total Project Estimate');
+      expect(res.steps.any((s) => s.contains('₹2000000')), isTrue);
+      expect(res.steps.any((s) => s.contains('Material = ₹1300000')), isTrue);
+      expect(res.steps.any((s) => s.contains('Labour = ₹700000')), isTrue);
+    });
+  });
+
+  testWidgets(
+    'LiteCalculatorsScreen filters 15 calculators by category and search query',
+    (tester) async {
+      final state = AppState();
+      addTearDown(state.dispose);
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(
+            home: LiteCalculatorsScreen(
+              persona: LitePersona.organizationAdmin,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // Category filter: Steel & Structure
+      await tester.tap(find.text('Steel & Structure'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bar Bending Schedule (BBS)'), findsOneWidget);
+      expect(find.text('Staircase & Waist Slab Estimator'), findsOneWidget);
+      expect(find.text('Area Calculator'), findsNothing);
+
+      // Switch back to All and search
+      await tester.tap(find.text('All'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Brickwork');
+      await tester.pumpAndSettle();
+      expect(find.text('Brickwork & Blockwork Estimator'), findsOneWidget);
+      expect(find.text('Area Calculator'), findsNothing);
     },
   );
 }

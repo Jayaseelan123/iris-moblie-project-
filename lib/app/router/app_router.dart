@@ -176,7 +176,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.liteSection,
         builder: (BuildContext context, GoRouterState state) {
           final module = _liteModuleForSection(state.pathParameters['section']);
-          return AuthGate(child: _RoleAwareHome(initialLiteModule: module));
+          final tab = state.uri.queryParameters['tab'];
+          return AuthGate(
+            child: _RoleAwareHome(initialLiteModule: module, initialTab: tab),
+          );
         },
       ),
     ],
@@ -185,9 +188,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
 /// Routes the five Lite personas to dedicated shells; all other roles keep ERP.
 class _RoleAwareHome extends StatefulWidget {
-  const _RoleAwareHome({this.initialLiteModule});
+  const _RoleAwareHome({this.initialLiteModule, this.initialTab});
 
   final LiteModule? initialLiteModule;
+  final String? initialTab;
 
   @override
   State<_RoleAwareHome> createState() => _RoleAwareHomeState();
@@ -206,7 +210,12 @@ class _RoleAwareHomeState extends State<_RoleAwareHome> {
         _openedInitial = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            LiteNavigator.open(context, persona: persona, module: target);
+            LiteNavigator.open(
+              context,
+              persona: persona,
+              module: target,
+              initialTab: widget.initialTab,
+            );
           }
         });
       }

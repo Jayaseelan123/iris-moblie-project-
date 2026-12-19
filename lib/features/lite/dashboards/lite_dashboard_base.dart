@@ -199,155 +199,191 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget>
     final quickActions = _quickActions(state);
     final previewSites = state.sites.take(3).toList();
 
+    final orgName = state.organizationName.trim();
+    final headerSubtitle =
+        (orgName.isNotEmpty && orgName.toLowerCase() != 'workspace')
+        ? orgName
+        : 'IRIS Construction';
+
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: LiteSidebarDrawer(persona: persona),
-      body: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
-          onRefresh: () async {
-            await state.fetchLiveData(force: true);
-            await load();
-          },
-          child: loading
-              ? const LiteStateView.loading()
-              : error != null
-              ? LiteStateView.error(error!, onRetry: load)
-              : Center(
+      body: Column(
+        children: [
+          // 1. Fixed Enterprise Top Header
+          Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              border: Border(bottom: BorderSide(color: AppColors.border)),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 12, 8),
+                child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
                       maxWidth: AppTokens.maxContentWidth,
                     ),
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                    child: Row(
                       children: [
-                        // 1. Header: IRIS brand, greeting, notifications, avatar
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(
-                              AppTokens.radiusMd,
+                        Builder(
+                          builder: (ctx) => IconButton(
+                            key: GuidedTourTargets.menuButton,
+                            tooltip: 'Open navigation menu',
+                            onPressed: () => Scaffold.of(ctx).openDrawer(),
+                            icon: const Icon(
+                              Icons.menu_rounded,
+                              size: 22,
+                              color: AppColors.textPrimary,
                             ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: AppColors.border),
                           ),
+                          child: const IrisBrandLogo(size: 24),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Row(
-                                children: [
-                                  Builder(
-                                    builder: (ctx) => IconButton(
-                                      key: GuidedTourTargets.menuButton,
-                                      tooltip: 'Open menu',
-                                      onPressed: () =>
-                                          Scaffold.of(ctx).openDrawer(),
-                                      icon: const Icon(
-                                        Icons.menu_rounded,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                  const IrisBrandLogo(size: 28),
-                                  const SizedBox(width: 10),
-                                  const Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'IRIS Construction',
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w800,
-                                            color: AppColors.textPrimary,
-                                            letterSpacing: -0.2,
-                                          ),
-                                        ),
-                                        Text(
-                                          'Intelligent Construction Management',
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w500,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    key: GuidedTourTargets.homeNotifications,
-                                    tooltip: 'Notifications',
-                                    onPressed: () => LiteNavigator.open(
-                                      context,
-                                      persona: persona,
-                                      module: LiteModule.notifications,
-                                    ),
-                                    icon: const Icon(
-                                      Icons.notifications_outlined,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  InkWell(
-                                    key: GuidedTourTargets.profileAvatar,
-                                    borderRadius: BorderRadius.circular(20),
-                                    onTap: () => LiteNavigator.open(
-                                      context,
-                                      persona: persona,
-                                      module: LiteModule.settings,
-                                    ),
-                                    child: CircleAvatar(
-                                      radius: 18,
-                                      backgroundColor: AppColors.primary,
-                                      child: Text(
-                                        initials.isEmpty ? 'IR' : initials,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                ],
+                              Text(
+                                persona.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                  letterSpacing: -0.2,
+                                ),
                               ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                                child: KeyedSubtree(
-                                  key: GuidedTourTargets.homeGreeting,
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${_greeting()}, $userName',
-                                          style: AppTokens.h1.copyWith(
-                                            fontSize: 18,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          state.organizationName,
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.primary,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                              Text(
+                                headerSubtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ],
                           ),
                         ),
+                        IconButton(
+                          key: GuidedTourTargets.homeNotifications,
+                          tooltip: 'Notifications',
+                          onPressed: () => LiteNavigator.open(
+                            context,
+                            persona: persona,
+                            module: LiteModule.notifications,
+                          ),
+                          icon: const Icon(
+                            Icons.notifications_none_rounded,
+                            size: 22,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        InkWell(
+                          key: GuidedTourTargets.profileAvatar,
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () => LiteNavigator.open(
+                            context,
+                            persona: persona,
+                            module: LiteModule.settings,
+                          ),
+                          child: CircleAvatar(
+                            radius: 16,
+                            backgroundColor: AppColors.primary,
+                            child: Text(
+                              initials.isEmpty ? 'IR' : initials,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 2. Scrollable Dashboard Body
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                await state.fetchLiveData(force: true);
+                await load();
+              },
+              child: loading
+                  ? const LiteStateView.loading()
+                  : error != null
+                  ? LiteStateView.error(error!, onRetry: load)
+                  : Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: AppTokens.maxContentWidth,
+                        ),
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                          children: [
+                            // Greeting card
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(
+                                  AppTokens.radiusMd,
+                                ),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: KeyedSubtree(
+                                key: GuidedTourTargets.homeGreeting,
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${_greeting()}, $userName',
+                                        style: AppTokens.h1.copyWith(
+                                          fontSize: 18,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        state.organizationName,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.primary,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                         const SizedBox(height: 14),
 
                         // 2. Workspace Information Card (IRIS Lite)
@@ -527,7 +563,9 @@ abstract class LiteDashboardBaseState<T extends StatefulWidget>
                     ),
                   ),
                 ),
-        ),
+              ),
+            ),
+        ],
       ),
     );
   }

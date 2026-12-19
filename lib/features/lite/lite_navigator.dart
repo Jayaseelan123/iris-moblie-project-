@@ -37,6 +37,7 @@ class LiteNavigator {
     required LitePersona persona,
     required LiteModule module,
     bool replace = false,
+    String? initialTab,
   }) {
     final state = context.read<AppState>();
     final invoiceAuthorized =
@@ -91,7 +92,10 @@ class LiteNavigator {
         persona == LitePersona.organizationAdmin
             ? LitePlanBillingScreen(persona: persona)
             : const ProfileScreen(),
-      LiteModule.purchaseManagement => LitePurchaseScreen(persona: persona),
+      LiteModule.purchaseManagement => LitePurchaseScreen(
+        persona: persona,
+        initialTab: initialTab,
+      ),
       LiteModule.storageManagement => LiteStorageScreen(persona: persona),
       LiteModule.purchaseWeeklyReports => LitePurchaseWeeklyReportScreen(
         persona: persona,

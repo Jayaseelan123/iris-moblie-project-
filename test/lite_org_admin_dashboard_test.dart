@@ -148,6 +148,13 @@ void main() {
                 'pending_trade_bills': 2,
                 'pending_trade_bills_amount': 45000,
                 'pending_weekly_reports': 1,
+                'open_indents': 5,
+                'urgent_indents': 2,
+                'draft_pos': 3,
+                'pending_pos': 4,
+                'awaiting_delivery': 6,
+                'low_stock_alerts': 1,
+                'approved_vendors': 8,
               },
             ),
           ),
@@ -187,6 +194,13 @@ void main() {
       );
       expect(find.text('Foundation Plan'), findsOneWidget);
       expect(find.text('Old Foundation Plan'), findsNothing);
+
+      // Confirm Purchase & Storage Operations sections are removed from Org Admin dashboard
+      expect(find.text('Purchase & Storage Operations'), findsNothing);
+      expect(find.text('Open Indents'), findsNothing);
+      expect(find.text('Draft & Pending POs'), findsNothing);
+      expect(find.text('Awaiting Delivery'), findsNothing);
+      expect(find.text('Low-Stock Alerts'), findsNothing);
     },
   );
 }

@@ -597,18 +597,26 @@ class LitePurchaseStorageService {
     for (final s in sites) {
       try {
         final reg = await _liteApi.cementRegister(s.id);
-        double numVal(String k1, String k2) {
-          final v = reg[k1] ?? reg[k2];
-          if (v is num) return v.toDouble();
-          return double.tryParse('$v') ?? 0;
+        double numVal(List<String> keys) {
+          for (final k in keys) {
+            final v = reg[k];
+            if (v is num) return v.toDouble();
+            if (v != null) {
+              final parsed = double.tryParse('$v');
+              if (parsed != null) return parsed;
+            }
+          }
+          return 0;
         }
 
-        final opening = numVal('openingBags', 'opening_bags');
-        final received = numVal('receivedBags', 'received_bags');
-        final issued = numVal('issuedBags', 'issued_bags');
+        final opening = numVal(const ['openingBags', 'opening_bags', 'opening', 'opening_balance']);
+        final received = numVal(const ['receivedBags', 'received_bags', 'received', 'received_qty']);
+        final issued = numVal(const ['issuedBags', 'issued_bags', 'used', 'used_qty']);
         final closing =
-            reg.containsKey('closingBags') || reg.containsKey('closing_bags')
-            ? numVal('closingBags', 'closing_bags')
+            reg.containsKey('closingBags') ||
+                reg.containsKey('closing_bags') ||
+                reg.containsKey('closing')
+            ? numVal(const ['closingBags', 'closing_bags', 'closing'])
             : (opening + received - issued);
         stocks.add(
           LiteMaterialStockRecord(

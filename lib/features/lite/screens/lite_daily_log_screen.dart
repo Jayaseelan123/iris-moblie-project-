@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -32,20 +33,40 @@ class LiteDailyLogScreen extends StatefulWidget {
     @visibleForTesting this.initialLog,
     @visibleForTesting this.initialHeadcount,
     @visibleForTesting this.initialCement,
+    @visibleForTesting this.api,
+    @visibleForTesting this.initialDate,
+    @visibleForTesting this.isOnlineOverride,
   });
 
   final LitePersona persona;
   final Map<String, dynamic>? initialLog;
   final Map<String, dynamic>? initialHeadcount;
   final Map<String, dynamic>? initialCement;
+  final LiteApi? api;
+  final DateTime? initialDate;
+  final bool? isOnlineOverride;
 
   @override
   State<LiteDailyLogScreen> createState() => _LiteDailyLogScreenState();
 }
 
 class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
-  final _api = LiteApi();
+  late final LiteApi _api = widget.api ?? LiteApi();
   final _store = LiteOfflineStore.instance;
+
+  static DateTime _localDateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static String _isoDate(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  late DateTime _selectedDate = _localDateOnly(widget.initialDate ?? DateTime.now());
+
+  DateTime get _todayLocal => _localDateOnly(DateTime.now());
+  String get _selectedDateIso => _isoDate(_selectedDate);
+  bool get _isTodaySelected => _selectedDate == _todayLocal;
+  String get _formattedSelectedDate =>
+      DateFormat('dd MMMM yyyy').format(_selectedDate);
+  String _draftKey(String siteId) => '$siteId|$_selectedDateIso';
 
   final _headcountCtrls = <String, TextEditingController>{
     for (final trade in LiteHeadcountTrades.trades)
@@ -151,6 +172,41 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
         '${toInt(data['used'] ?? data['used_qty'] ?? data['usedQty'])}';
   }
 
+  void _resetDateData() {
+    _log = const {};
+    for (final c in _headcountCtrls.values) {
+      c.text = '0';
+    }
+    _openingCtrl.text = '0';
+    _receivedCtrl.text = '0';
+    _usedCtrl.text = '0';
+    _headcountEventId = null;
+    _cementEventId = null;
+  }
+
+  Future<void> _selectDate(DateTime next) async {
+    final normalized = _localDateOnly(next);
+    if (normalized.isAfter(_todayLocal) || normalized == _selectedDate) return;
+    setState(() {
+      _selectedDate = normalized;
+      _resetDateData();
+    });
+    await _load();
+  }
+
+  Future<void> _pickDate() async {
+    final today = _todayLocal;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate.isAfter(today) ? today : _selectedDate,
+      firstDate: DateTime(2020),
+      lastDate: today,
+    );
+    if (picked != null && mounted) {
+      await _selectDate(picked);
+    }
+  }
+
   Future<void> _load() async {
     final site = _site;
     if (site == null) {
@@ -160,6 +216,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       });
       return;
     }
+    final dateIso = _selectedDateIso;
     setState(() {
       _loading = true;
       _error = null;
@@ -167,15 +224,17 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       _headcountError = null;
       _cementStatus = null;
       _cementError = null;
+      _resetDateData();
     });
     try {
       if (_isOrgAdmin) {
-        final online = await NetworkMonitor().checkOnline();
+        final online =
+            widget.isOnlineOverride ?? await NetworkMonitor().checkOnline();
         if (online) {
           final results = await Future.wait([
-            _api.dailyLog(site.id),
-            _api.dailyHeadcount(site.id),
-            _api.cementRegister(site.id),
+            _api.dailyLog(site.id, date: dateIso),
+            _api.dailyHeadcount(site.id, date: dateIso),
+            _api.cementRegister(site.id, date: dateIso),
           ]);
           if (!mounted) return;
           _log = results[0];
@@ -187,8 +246,8 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
           _applyCement(results[2]);
           setState(() => _loading = false);
         } else {
-          final hcDraft = await _store.headcountDraft(site.id);
-          final cemDraft = await _store.cementDraft(site.id);
+          final hcDraft = await _store.headcountDraft(_draftKey(site.id));
+          final cemDraft = await _store.cementDraft(_draftKey(site.id));
           if (hcDraft != null) {
             _applyTrades(hcDraft['trades']);
             _headcountEventId = hcDraft['clientEventId']?.toString();
@@ -208,7 +267,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
           });
         }
       } else {
-        final data = await _api.dailyLog(site.id);
+        final data = await _api.dailyLog(site.id, date: dateIso);
         if (!mounted) return;
         setState(() {
           _log = data;
@@ -400,7 +459,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
 
     final eventId = _headcountEventId ?? _store.newClientEventId();
     _headcountEventId = eventId;
-    final date = DateTime.now().toIso8601String().split('T').first;
+    final date = _selectedDateIso;
     final body = <String, dynamic>{
       'trades': trades,
       'date': date,
@@ -415,7 +474,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       _headcountStatus = null;
     });
 
-    await _store.saveHeadcountDraft(site.id, body);
+    await _store.saveHeadcountDraft(_draftKey(site.id), body);
     final online = await NetworkMonitor().checkOnline();
     if (!online) {
       await _store.enqueue(
@@ -441,7 +500,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
 
     try {
       await _api.putDailyHeadcount(site.id, body, clientEventId: eventId);
-      final refreshed = await _api.dailyHeadcount(site.id);
+      final refreshed = await _api.dailyHeadcount(site.id, date: date);
       _applyTrades(
         refreshed['trades'] ?? refreshed['trade_counts'] ?? refreshed['counts'],
       );
@@ -514,12 +573,13 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
 
     final eventId = _cementEventId ?? _store.newClientEventId();
     _cementEventId = eventId;
+    final date = _selectedDateIso;
     final body = <String, dynamic>{
       'opening': opening,
       'received': received,
       'used': used,
       'closing': closing,
-      'date': DateTime.now().toIso8601String().split('T').first,
+      'date': date,
       'siteId': site.id,
       'clientEventId': eventId,
       'client_event_id': eventId,
@@ -531,7 +591,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
       _cementStatus = null;
     });
 
-    await _store.saveCementDraft(site.id, body);
+    await _store.saveCementDraft(_draftKey(site.id), body);
     final online = await NetworkMonitor().checkOnline();
     if (!online) {
       await _store.enqueue(
@@ -556,7 +616,7 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
 
     try {
       await _api.putCementRegister(site.id, body, clientEventId: eventId);
-      final refreshed = await _api.cementRegister(site.id);
+      final refreshed = await _api.cementRegister(site.id, date: date);
       _applyCement(refreshed);
       if (!mounted) return;
       setState(() {
@@ -692,6 +752,20 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                       _load();
                     },
                   ),
+                  const SizedBox(height: 12),
+                  _DateSelectorCard(
+                    formattedDate: _formattedSelectedDate,
+                    isToday: _isTodaySelected,
+                    onPreviousDay: () => _selectDate(
+                      _selectedDate.subtract(const Duration(days: 1)),
+                    ),
+                    onNextDay: _isTodaySelected
+                        ? null
+                        : () => _selectDate(
+                            _selectedDate.add(const Duration(days: 1)),
+                          ),
+                    onPickDate: _pickDate,
+                  ),
                   const SizedBox(height: 14),
                   if (_error != null) ...[
                     LiteStateView.error(_error!, onRetry: _load),
@@ -729,6 +803,20 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                         ],
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  _DateSelectorCard(
+                    formattedDate: _formattedSelectedDate,
+                    isToday: _isTodaySelected,
+                    onPreviousDay: () => _selectDate(
+                      _selectedDate.subtract(const Duration(days: 1)),
+                    ),
+                    onNextDay: _isTodaySelected
+                        ? null
+                        : () => _selectDate(
+                            _selectedDate.add(const Duration(days: 1)),
+                          ),
+                    onPickDate: _pickDate,
                   ),
                   const SizedBox(height: 14),
 
@@ -799,6 +887,20 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                         ],
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  _DateSelectorCard(
+                    formattedDate: _formattedSelectedDate,
+                    isToday: _isTodaySelected,
+                    onPreviousDay: () => _selectDate(
+                      _selectedDate.subtract(const Duration(days: 1)),
+                    ),
+                    onNextDay: _isTodaySelected
+                        ? null
+                        : () => _selectDate(
+                            _selectedDate.add(const Duration(days: 1)),
+                          ),
+                    onPickDate: _pickDate,
                   ),
                   const SizedBox(height: 14),
 
@@ -898,6 +1000,20 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  _DateSelectorCard(
+                    formattedDate: _formattedSelectedDate,
+                    isToday: _isTodaySelected,
+                    onPreviousDay: () => _selectDate(
+                      _selectedDate.subtract(const Duration(days: 1)),
+                    ),
+                    onNextDay: _isTodaySelected
+                        ? null
+                        : () => _selectDate(
+                            _selectedDate.add(const Duration(days: 1)),
+                          ),
+                    onPickDate: _pickDate,
                   ),
                   const SizedBox(height: 14),
 
@@ -1059,6 +1175,20 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                           _load();
                         },
                       ),
+                      const SizedBox(height: 12),
+                      _DateSelectorCard(
+                        formattedDate: _formattedSelectedDate,
+                        isToday: _isTodaySelected,
+                        onPreviousDay: () => _selectDate(
+                          _selectedDate.subtract(const Duration(days: 1)),
+                        ),
+                        onNextDay: _isTodaySelected
+                            ? null
+                            : () => _selectDate(
+                                _selectedDate.add(const Duration(days: 1)),
+                              ),
+                        onPickDate: _pickDate,
+                      ),
                       if (_readOnly) ...[
                         const SizedBox(height: 10),
                         Container(
@@ -1075,7 +1205,21 @@ class _LiteDailyLogScreenState extends State<LiteDailyLogScreen> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
+                  _DateSelectorCard(
+                    formattedDate: _formattedSelectedDate,
+                    isToday: _isTodaySelected,
+                    onPreviousDay: () => _selectDate(
+                      _selectedDate.subtract(const Duration(days: 1)),
+                    ),
+                    onNextDay: _isTodaySelected
+                        ? null
+                        : () => _selectDate(
+                            _selectedDate.add(const Duration(days: 1)),
+                          ),
+                    onPickDate: _pickDate,
+                  ),
+                  const SizedBox(height: 14),
                       Text(
                         summary.trim().isEmpty
                             ? 'No daily summary returned for this site/date.'
@@ -1134,6 +1278,98 @@ class _CementIntField extends StatelessWidget {
         border: const OutlineInputBorder(),
       ),
       onChanged: onChanged,
+    );
+  }
+}
+
+class _DateSelectorCard extends StatelessWidget {
+  const _DateSelectorCard({
+    required this.formattedDate,
+    required this.isToday,
+    required this.onPreviousDay,
+    required this.onNextDay,
+    required this.onPickDate,
+  });
+
+  final String formattedDate;
+  final bool isToday;
+  final VoidCallback onPreviousDay;
+  final VoidCallback? onNextDay;
+  final VoidCallback onPickDate;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Previous day',
+            visualDensity: VisualDensity.compact,
+            onPressed: onPreviousDay,
+            icon: const Icon(Icons.chevron_left_rounded),
+          ),
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: onPickDate,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 15,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            formattedDate,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isToday ? 'Today · Tap to change date' : 'Tap to change date',
+                      style: AppTokens.caption.copyWith(
+                        fontSize: 11,
+                        color: isToday
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Next day',
+            visualDensity: VisualDensity.compact,
+            onPressed: onNextDay,
+            icon: const Icon(Icons.chevron_right_rounded),
+          ),
+        ],
+      ),
     );
   }
 }

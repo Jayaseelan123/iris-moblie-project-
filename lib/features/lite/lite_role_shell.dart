@@ -277,26 +277,53 @@ class _LiteRoleShellState extends State<LiteRoleShell> {
             ),
           ],
         ),
-        child: NavigationBar(
-          backgroundColor: AppColors.surface,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          height: 68,
-          indicatorColor: AppColors.primaryLight,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          selectedIndex: safeIndex,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: [
-            for (final module in tabs)
-              NavigationDestination(
-                // Single keyed icon (no selectedIcon) so the GlobalKey stays mounted.
-                icon: KeyedSubtree(
-                  key: GuidedTourTargets.tab(module),
-                  child: Icon(module.icon),
-                ),
-                label: module.tabLabel,
-              ),
-          ],
+        child: SafeArea(
+          top: false,
+          child: NavigationBarTheme(
+            data: NavigationBarThemeData(
+              labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                final selected = states.contains(WidgetState.selected);
+                return TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
+                  overflow: TextOverflow.ellipsis,
+                );
+              }),
+              iconTheme: WidgetStateProperty.resolveWith((states) {
+                final selected = states.contains(WidgetState.selected);
+                return IconThemeData(
+                  size: 22,
+                  color: selected
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
+                );
+              }),
+            ),
+            child: NavigationBar(
+              backgroundColor: AppColors.surface,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              height: 66,
+              indicatorColor: AppColors.primaryLight,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              selectedIndex: safeIndex,
+              onDestinationSelected: (i) => setState(() => _index = i),
+              destinations: [
+                for (final module in tabs)
+                  NavigationDestination(
+                    // Single keyed icon (no selectedIcon) so the GlobalKey stays mounted.
+                    icon: KeyedSubtree(
+                      key: GuidedTourTargets.tab(module),
+                      child: Icon(module.icon),
+                    ),
+                    label: module.tabLabel,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

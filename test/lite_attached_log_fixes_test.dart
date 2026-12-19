@@ -158,7 +158,7 @@ void main() {
       ];
 
       for (final cat in expectedCategories) {
-        await tester.tap(find.text('New Purchase'));
+        await tester.tap(find.text('+ Create Draft PO'));
         await tester.pumpAndSettle();
 
         await tester.enterText(
@@ -203,7 +203,7 @@ void main() {
       fakeApi.errorToThrow = const ValidationFailure(
         'tradeCategory must be one of: shuttering, procurement',
       );
-      await tester.tap(find.text('New Purchase'));
+      await tester.tap(find.text('+ Create Draft PO'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Vendor / Party Name *'),

@@ -499,14 +499,7 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
                       description:
                           'Auto-summed 7-day 14-trade man-days, cement reconciliation, and site photo totals.',
                       actions: [
-                        if (_canEdit) ...[
-                          IrisSecondaryButton(
-                            label: '+ Step-by-Step Report',
-                            icon: Icons.post_add_outlined,
-                            onPressed: _busy || activeProject == null
-                                ? null
-                                : () => _openWizard(),
-                          ),
+                        if (_canEdit)
                           IrisPrimaryButton(
                             label: _busy
                                 ? 'Compiling…'
@@ -516,7 +509,6 @@ class _LiteWeeklyReportsScreenState extends State<LiteWeeklyReportsScreen> {
                                 ? null
                                 : _compileWeeklyReport,
                           ),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 14),
